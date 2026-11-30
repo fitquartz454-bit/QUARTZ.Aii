@@ -111,7 +111,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= 2. GEMINI-STYLE CLEAN ENTRANCE / SIGN-IN ================= */
+    /* ================= 2. CLEAN SIGN-IN / REGISTER / GOOGLE ENTRANCE ================= */
     #auth-screen {
       height: 100vh;
       display: flex;
@@ -278,7 +278,6 @@
       width: 100%;
     }
 
-    /* Left Sidebar (Supports Gemini Mini-Rail & Expanded State) */
     aside {
       width: 280px;
       background: var(--bg-sidebar);
@@ -362,7 +361,6 @@
       filter: brightness(1.08);
     }
 
-    /* History Section Placed Above Options */
     .history-section {
       display: flex;
       flex-direction: column;
@@ -430,7 +428,6 @@
       font-weight: 500;
     }
 
-    /* Navigation Options (Studies & Images) */
     .rail-nav {
       display: flex;
       flex-direction: column;
@@ -598,6 +595,7 @@
       flex-direction: column;
       min-width: 0;
       background: var(--bg-main);
+      position: relative;
     }
 
     header {
@@ -683,7 +681,6 @@
       flex: 1;
     }
 
-    /* Gemini Welcome Screen (Greeting + Pill Suggestion Chips) */
     .gemini-welcome {
       margin: auto 0;
       padding: 20px 4px;
@@ -740,7 +737,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Messages */
     .msg-row {
       display: flex;
       gap: 14px;
@@ -872,6 +868,71 @@
     .spin-spark { animation: spinSpark 2s infinite linear; }
     @keyframes spinSpark { to { transform: rotate(360deg); } }
 
+    /* ================= PLUS (+) MENU POPOVER (MATCHING SCREENSHOT) ================= */
+    #plus-menu-popover {
+      display: none;
+      position: absolute;
+      left: 0;
+      bottom: 46px;
+      width: 224px;
+      background: #282A2C;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 6px;
+      z-index: 80;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+      animation: fadeSlideUp 0.14s ease;
+    }
+
+    body.light-theme #plus-menu-popover {
+      background: #FFFFFF;
+    }
+
+    .plus-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.12s;
+    }
+
+    .plus-menu-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    body.light-theme .plus-menu-item:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .plus-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .plus-menu-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 8px;
+    }
+
+    #more-tools-sub {
+      display: none;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
     /* ================= GEMINI BOTTOM PROMPT BOX ================= */
     #attach-preview-bar {
       display: none;
@@ -931,7 +992,14 @@
       justify-content: space-between;
     }
 
-    .prompt-left-tools, .prompt-right-tools {
+    .prompt-left-tools {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prompt-right-tools {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -1080,7 +1148,6 @@
 
   <!-- 3. MAIN GEMINI-STYLE WORKSPACE -->
   <div id="app-shell">
-    <!-- Left Rail (Starts in Gemini Mini-Rail style & expands on menu click) -->
     <aside id="sidebar" class="mini">
       <div class="side-top-row">
         <button class="circle-icon-btn" onclick="toggleSidebar()" title="Expand / collapse menu">
@@ -1092,7 +1159,6 @@
         </button>
       </div>
 
-      <!-- New Chat -->
       <button class="new-chat-pill rail-btn" onclick="newChat()" title="New chat">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9"></path>
@@ -1101,7 +1167,6 @@
         <span class="hide-on-mini">New chat</span>
       </button>
 
-      <!-- History Section Placed Above Options -->
       <div class="history-section hide-on-mini">
         <div class="section-header-row">
           <span class="section-title">History</span>
@@ -1110,7 +1175,6 @@
         <div id="history-list"></div>
       </div>
 
-      <!-- Options: Studies & Images -->
       <div class="rail-nav">
         <button class="rail-btn" id="nav-studies" onclick="setMode('studies')" title="Studies">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1130,7 +1194,6 @@
         </button>
       </div>
 
-      <!-- Bottom Settings & User Profile -->
       <div class="side-bottom">
         <button class="rail-btn" onclick="toggleSettingsMenu(event)" title="Settings & help">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -1156,73 +1219,58 @@
     <!-- SETTINGS POPOVER MENU -->
     <div id="settings-popover" onclick="event.stopPropagation()">
       <div class="settings-group-title">Account</div>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Usage limits')">
         <span class="settings-row-left"><span>🕒</span><span>Usage limits</span></span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Upgrade to Quartz Plus')">
         <span class="settings-row-left"><span>✦</span><span>Upgrade to Quartz Plus</span></span>
       </button>
 
       <div class="settings-group-title">Preferences</div>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Personal Intelligence')">
         <span class="settings-row-left"><span>👤</span><span>Personal Intelligence</span></span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Avatar')">
         <span class="settings-row-left"><span>☺</span><span>Avatar</span></span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Gems')">
         <span class="settings-row-left"><span>💎</span><span>Gems</span></span>
       </button>
-
       <button class="settings-row-btn" onclick="toggleAppTheme()">
         <span class="settings-row-left"><span>☀</span><span>Theme</span></span>
         <span class="settings-row-sub" id="theme-status-label">&gt;</span>
       </button>
-
       <button class="settings-row-btn" onclick="toggleWatermarkPref()">
         <span class="settings-row-left"><span>🖼</span><span>Media watermark</span></span>
         <span class="settings-row-sub" id="watermark-status-label">&gt;</span>
       </button>
-
       <button class="settings-row-btn" onclick="toggleDevModePref()">
         <span class="settings-row-left"><span>&lt;/&gt;</span><span>Developer Mode</span></span>
         <span class="settings-row-sub" id="devmode-status-label"></span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Keyboard shortcuts')">
         <span class="settings-row-left"><span>⌨</span><span>Keyboard shortcuts</span></span>
         <span class="settings-row-sub">Ctrl+/</span>
       </button>
 
       <div class="settings-group-title">Data &amp; privacy</div>
-
-      <button class="settings-row-btn" onclick="document.getElementById('file-upload').click(); closeSettingsMenu();">
+      <button class="settings-row-btn" onclick="openFilePicker('all'); closeSettingsMenu();">
         <span class="settings-row-left"><span>⤒</span><span>Import memory to Quartz</span></span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Your public links')">
         <span class="settings-row-left"><span>🔗</span><span>Your public links</span></span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Send feedback')">
         <span class="settings-row-left"><span>💬</span><span>Send feedback</span></span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Help')">
         <span class="settings-row-left"><span>?</span><span>Help</span></span>
         <span class="settings-row-sub">&gt;</span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Location')">
         <span class="settings-row-left"><span>📍</span><span>Location</span></span>
         <span class="settings-row-sub">&gt;</span>
       </button>
-
       <button class="settings-row-btn" onclick="triggerSettingAction('Quartz History')">
         <span class="settings-row-left"><span>↺</span><span>Quartz History</span></span>
         <span class="settings-row-sub">↗</span>
@@ -1230,7 +1278,7 @@
     </div>
 
     <!-- MAIN CONTENT -->
-    <main onclick="closeSettingsMenu()">
+    <main onclick="closeAllPopovers()">
       <header>
         <div class="header-left">
           <button class="gemini-brand-btn" onclick="setMode('general')">
@@ -1266,19 +1314,83 @@
           <button class="clear-link" style="color:var(--danger)" onclick="clearAttachment()">Remove ✕</button>
         </div>
 
-        <div class="gemini-prompt-box">
+        <div class="gemini-prompt-box" onclick="event.stopPropagation()">
           <textarea id="prompt-input" rows="1" placeholder="Ask Quartz"></textarea>
 
           <div class="prompt-bottom-bar">
-            <!-- Left: + Import File / Image -->
+            <!-- Left: + Button & Popover Menu -->
             <div class="prompt-left-tools">
               <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
-              <button class="prompt-icon-btn" onclick="document.getElementById('file-upload').click()" title="Add files or images">
+
+              <button class="prompt-icon-btn" id="plus-btn" onclick="togglePlusMenu(event)" title="Add files or tools">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
               </button>
+
+              <!-- PLUS (+) DROPDOWN MENU (MATCHING SCREENSHOT) -->
+              <div id="plus-menu-popover" onclick="event.stopPropagation()">
+                <button class="plus-menu-item" onclick="openFilePicker('all')">
+                  <span class="plus-menu-left">
+                    <span>📎</span>
+                    <span>Upload files</span>
+                  </span>
+                </button>
+
+                <button class="plus-menu-item" onclick="openFilePicker('doc')">
+                  <span class="plus-menu-left">
+                    <span>△</span>
+                    <span>Add from Drive</span>
+                  </span>
+                </button>
+
+                <button class="plus-menu-item" onclick="openFilePicker('image')">
+                  <span class="plus-menu-left">
+                    <span>✳</span>
+                    <span>Google Photos</span>
+                  </span>
+                </button>
+
+                <div class="plus-menu-divider"></div>
+
+                <button class="plus-menu-item" onclick="triggerSearchGoogleTool()">
+                  <span class="plus-menu-left">
+                    <span>🔍</span>
+                    <span>Search Google</span>
+                  </span>
+                </button>
+
+                <button class="plus-menu-item" onclick="triggerCreateImageTool()">
+                  <span class="plus-menu-left">
+                    <span>🖼</span>
+                    <span>Create image</span>
+                  </span>
+                </button>
+
+                <button class="plus-menu-item" onclick="toggleMoreToolsSub()">
+                  <span class="plus-menu-left">
+                    <span>•••</span>
+                    <span>More tools</span>
+                  </span>
+                  <span>&gt;</span>
+                </button>
+
+                <div id="more-tools-sub">
+                  <button class="plus-menu-item" onclick="setMode('studies'); closePlusMenu();">
+                    <span class="plus-menu-left">
+                      <span>🎓</span>
+                      <span>Studies mode</span>
+                    </span>
+                  </button>
+                  <button class="plus-menu-item" onclick="closePlusMenu(); toggleVoiceInput();">
+                    <span class="plus-menu-left">
+                      <span>🎤</span>
+                      <span>Voice input</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <!-- Right: Microphone Voice Command & Send -->
@@ -1377,8 +1489,63 @@
         <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qSparkSpin)"/>
       </svg>`;
 
+    function togglePlusMenu(e) {
+      e.stopPropagation();
+      closeSettingsMenu();
+      const pop = document.getElementById("plus-menu-popover");
+      const isOpen = pop.style.display === "block";
+      pop.style.display = isOpen ? "none" : "block";
+      if (!isOpen) {
+        document.getElementById("more-tools-sub").style.display = "none";
+      }
+    }
+
+    function closePlusMenu() {
+      const pop = document.getElementById("plus-menu-popover");
+      if (pop) pop.style.display = "none";
+    }
+
+    function toggleMoreToolsSub() {
+      const sub = document.getElementById("more-tools-sub");
+      sub.style.display = sub.style.display === "block" ? "none" : "block";
+    }
+
+    function openFilePicker(kind) {
+      closePlusMenu();
+      const input = document.getElementById("file-upload");
+      if (kind === "image") {
+        input.accept = "image/*";
+      } else if (kind === "doc") {
+        input.accept = ".txt,.md,.csv,.json,.js,.py,.html,.css";
+      } else {
+        input.accept = "image/*,.txt,.md,.csv,.json,.js,.py,.html,.css";
+      }
+      input.click();
+    }
+
+    function triggerSearchGoogleTool() {
+      closePlusMenu();
+      setMode("general");
+      const inp = document.getElementById("prompt-input");
+      if (!inp.value.trim()) {
+        inp.value = "Search and summarize: ";
+      }
+      inp.focus();
+    }
+
+    function triggerCreateImageTool() {
+      closePlusMenu();
+      setMode("image");
+      const inp = document.getElementById("prompt-input");
+      if (!inp.value.trim()) {
+        inp.value = "Draw ";
+      }
+      inp.focus();
+    }
+
     function toggleSettingsMenu(e) {
       e.stopPropagation();
+      closePlusMenu();
       const pop = document.getElementById("settings-popover");
       const sidebar = document.getElementById("sidebar");
       pop.style.left = sidebar.classList.contains("mini") ? "78px" : "290px";
@@ -1388,6 +1555,11 @@
     function closeSettingsMenu() {
       const pop = document.getElementById("settings-popover");
       if (pop) pop.style.display = "none";
+    }
+
+    function closeAllPopovers() {
+      closePlusMenu();
+      closeSettingsMenu();
     }
 
     function toggleAppTheme() {
@@ -1423,7 +1595,7 @@
         "Keyboard shortcuts": "## Keyboard shortcuts\n\n* **Enter:** Send prompt\n* **Shift + Enter:** New line\n* **Ctrl + /:** Open or close Settings menu",
         "Your public links": "## Your public links\n\n* Use **Export** in the top-right bar to save any conversation.",
         "Send feedback": "## Send feedback\n\n* Type any suggestion in the prompt bar to refine your workspace.",
-        "Help": "## Help\n\n* Click **`+`** on the bottom left of the prompt box to import files or images.\n* Click the **Microphone** on the bottom right for voice commands.\n* Select **Images** or ask for a picture to generate artwork.",
+        "Help": "## Help\n\n* Click **`+`** on the bottom left of the prompt box to import files or tools.\n* Click the **Microphone** on the bottom right for voice commands.\n* Select **Images** or ask for a picture to generate artwork.",
         "Location": "## Location\n\n* Local browser session active.",
         "Quartz History": "## Quartz History\n\n* Expand the top-left menu (`☰`) to view and switch between saved chats under **History**."
       };
@@ -1543,7 +1715,7 @@
     }
 
     function lockApp() {
-      closeSettingsMenu();
+      closeAllPopovers();
       document.getElementById("login-password").value = "";
       document.getElementById("app-shell").style.display = "none";
       document.getElementById("auth-screen").style.display = "flex";
@@ -1554,7 +1726,7 @@
     });
 
     function toggleSidebar() {
-      closeSettingsMenu();
+      closeAllPopovers();
       document.getElementById("sidebar").classList.toggle("mini");
     }
 
@@ -2055,7 +2227,7 @@
     }
 
     async function handleSend() {
-      closeSettingsMenu();
+      closeAllPopovers();
       const sendBtn = document.getElementById("send-btn");
       const text = promptEl.value.trim();
       const hasAttachment = Boolean(attachedImageDataUrl || attachedFileName);
