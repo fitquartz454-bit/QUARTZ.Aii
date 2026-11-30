@@ -9,10 +9,10 @@
       --bg-main: #09090B;
       --bg-sidebar: #050507;
       --bg-surface: #111115;
-      --bg-card: #18181D;
+      --bg-card: #16161B;
       --bg-input: #141418;
-      --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.22);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.20);
 
       --accent: #FFFFFF;
       --accent-hover: #E4E4E7;
@@ -40,8 +40,8 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.26); }
 
     /* ================= WELCOME SPLASH ANIMATION ================= */
     #welcome-splash {
@@ -153,8 +153,8 @@
     .auth-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 30px 28px;
+      border-radius: 24px;
+      padding: 32px 28px;
       width: 100%;
       max-width: 410px;
       text-align: center;
@@ -206,7 +206,7 @@
     .auth-card input {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border-strong);
       background: var(--bg-sidebar);
       color: var(--text-main);
@@ -224,9 +224,9 @@
       background: var(--accent);
       color: var(--accent-text);
       border: 1px solid var(--accent);
-      border-radius: 11px;
-      padding: 11px 16px;
-      font-size: 14px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
@@ -262,7 +262,7 @@
       background: #18181D;
       color: #FFFFFF;
       border: 1px solid var(--border-strong);
-      border-radius: 11px;
+      border-radius: 999px;
       padding: 11px 16px;
       font-size: 14px;
       font-weight: 600;
@@ -276,7 +276,7 @@
       display: none;
       margin-top: 12px;
       padding: 14px;
-      border-radius: 14px;
+      border-radius: 16px;
       background: var(--bg-sidebar);
       border: 1px solid var(--border-strong);
       text-align: left;
@@ -304,7 +304,7 @@
     }
 
     aside {
-      width: 274px;
+      width: 276px;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       display: flex;
@@ -343,9 +343,9 @@
     }
 
     .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
@@ -412,8 +412,8 @@
     }
 
     .history-item {
-      padding: 8px 11px;
-      border-radius: 9px;
+      padding: 8px 12px;
+      border-radius: 999px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
@@ -440,7 +440,7 @@
     .nav-list {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
       flex: 1;
       overflow-y: auto;
     }
@@ -449,8 +449,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 11px;
-      border-radius: 10px;
+      padding: 9px 13px;
+      border-radius: 999px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
@@ -527,18 +527,18 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
-      background: var(--bg-main);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.035), transparent 42%),
+        var(--bg-main);
     }
 
     header {
-      height: 58px;
-      padding: 0 20px;
+      height: 60px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      background: rgba(9, 9, 11, 0.9);
-      backdrop-filter: blur(10px);
+      background: transparent;
     }
 
     .header-left, .header-right {
@@ -550,19 +550,19 @@
     .mode-pill {
       font-size: 11.5px;
       font-weight: 600;
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: #18181D;
-      color: #FAFAFA;
-      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
     }
 
     .header-chip-btn {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      padding: 6px 12px;
-      border-radius: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -577,73 +577,94 @@
     #chat-box {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 20px;
+      padding: 20px 24px 28px;
       display: flex;
       flex-direction: column;
     }
 
     .chat-container {
       width: 100%;
-      max-width: 840px;
+      max-width: 780px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 22px;
       flex: 1;
     }
 
     .empty-state {
       margin: auto 0;
-      text-align: center;
-      padding: 20px;
+      text-align: left;
+      padding: 16px 4px;
+    }
+
+    .empty-greeting-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
     .empty-state h2 {
-      font-size: 30px;
+      font-size: 38px;
       font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 8px;
-      background: linear-gradient(180deg, #FFFFFF 10%, #A1A1AA 100%);
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #FFFFFF 0%, #D4D4D8 55%, #A1A1AA 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .empty-state p {
       color: var(--text-muted);
-      font-size: 14px;
-      margin-bottom: 24px;
+      font-size: 15px;
+      margin-bottom: 28px;
+      max-width: 560px;
     }
 
     .starter-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      gap: 14px;
       text-align: left;
     }
 
     .starter-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px;
+      border-radius: 20px;
+      padding: 18px;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.18s ease;
+      min-height: 124px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .starter-card:hover {
-      border-color: #FFFFFF;
+      border-color: var(--border-strong);
       background: var(--bg-card);
+      transform: translateY(-2px);
     }
 
     .starter-card strong {
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       color: #FFFFFF;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .starter-card span {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-muted);
       line-height: 1.45;
       display: block;
@@ -651,16 +672,16 @@
 
     .msg-row {
       display: flex;
-      gap: 11px;
+      gap: 14px;
       align-items: flex-start;
     }
 
     .msg-row.user { justify-content: flex-end; }
 
     .ai-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       display: flex;
@@ -671,10 +692,10 @@
     }
 
     .msg {
-      max-width: 84%;
-      padding: 13px 16px;
-      border-radius: 15px;
-      line-height: 1.6;
+      max-width: 85%;
+      padding: 14px 18px;
+      border-radius: 20px;
+      line-height: 1.65;
       font-size: 14.5px;
       word-wrap: break-word;
     }
@@ -683,7 +704,7 @@
       background: #FFFFFF;
       color: #09090B;
       font-weight: 500;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 6px;
       white-space: pre-wrap;
     }
 
@@ -691,16 +712,18 @@
       background: var(--bg-surface);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
+      border-bottom-left-radius: 6px;
     }
 
     .ai-msg img, .user-msg img {
       display: block;
-      max-width: 100%;
-      max-height: 360px;
-      border-radius: 11px;
-      margin-top: 10px;
-      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 560px;
+      max-height: 380px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-top: 12px;
+      border: 1px solid var(--border-strong);
     }
 
     .md-body p { margin-bottom: 10px; }
@@ -712,14 +735,14 @@
       background: rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
       padding: 2px 6px;
-      border-radius: 5px;
+      border-radius: 6px;
       font-family: 'Consolas', monospace;
       font-size: 13px;
     }
     .code-wrap {
       background: #070709;
       border: 1px solid var(--border-strong);
-      border-radius: 11px;
+      border-radius: 14px;
       margin: 10px 0;
       overflow: hidden;
     }
@@ -727,7 +750,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 12px;
+      padding: 7px 14px;
       background: #141418;
       border-bottom: 1px solid var(--border);
       font-size: 11.5px;
@@ -737,26 +760,26 @@
       background: #FFFFFF;
       color: #09090B;
       border: none;
-      border-radius: 6px;
-      padding: 2px 9px;
+      border-radius: 999px;
+      padding: 3px 10px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
     .code-wrap pre {
-      padding: 12px;
+      padding: 13px;
       overflow-x: auto;
       font-family: 'Consolas', monospace;
       font-size: 13px;
       color: #E4E4E7;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .msg-actions {
       display: flex;
-      gap: 10px;
-      margin-top: 8px;
-      padding-top: 6px;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
@@ -773,9 +796,9 @@
     .thinking-bubble {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px 15px;
-      border-radius: 13px;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 999px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       color: var(--text-secondary);
@@ -788,47 +811,48 @@
     /* Attachment Preview */
     #attach-preview-bar {
       display: none;
-      max-width: 840px;
+      max-width: 780px;
       margin: 0 auto 8px;
-      padding: 8px 12px;
+      padding: 8px 14px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-radius: 12px;
+      border-radius: 999px;
       align-items: center;
       justify-content: space-between;
       font-size: 12.5px;
       color: #FFFFFF;
     }
 
-    /* Bottom Floating Bar */
-    .composer-wrap { padding: 8px 20px 18px; }
+    /* Bottom Floating Composer */
+    .composer-wrap { padding: 6px 24px 20px; }
 
     .composer {
-      max-width: 840px;
+      max-width: 780px;
       margin: 0 auto;
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 8px 10px;
+      border-radius: 26px;
+      padding: 8px 10px 8px 12px;
       display: flex;
       gap: 8px;
       align-items: flex-end;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
-      transition: border-color 0.15s;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+      transition: border-color 0.15s, background 0.15s;
     }
 
     .composer:focus-within {
-      border-color: rgba(255, 255, 255, 0.45);
+      border-color: rgba(255, 255, 255, 0.42);
+      background: #17171C;
     }
 
     .tool-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-surface);
       color: var(--text-secondary);
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 500;
       display: flex;
       align-items: center;
@@ -858,7 +882,7 @@
       background: transparent;
       color: var(--text-main);
       border: none;
-      padding: 7px 4px;
+      padding: 8px 6px;
       font-size: 14.5px;
       resize: none;
       min-height: 24px;
@@ -868,15 +892,16 @@
     }
 
     #send-btn {
-      height: 36px;
+      height: 38px;
       padding: 0 18px;
-      border-radius: 10px;
+      border-radius: 999px;
       flex-shrink: 0;
     }
 
     @media (max-width: 768px) {
       aside { position: fixed; z-index: 30; height: 100vh; }
       .starter-grid { grid-template-columns: 1fr; }
+      .empty-state h2 { font-size: 30px; }
       .msg { max-width: 92%; }
     }
   </style>
@@ -1022,7 +1047,7 @@
           <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
           <button class="tool-btn" onclick="document.getElementById('file-upload').click()" title="Import file or image">+</button>
 
-          <textarea id="prompt-input" rows="1" placeholder="Ask Quartz anything, import files, or generate pictures..."></textarea>
+          <textarea id="prompt-input" rows="1" placeholder="Ask for any picture, import files, or chat with Quartz..."></textarea>
 
           <!-- Right Side: Microphone Voice Command -->
           <button class="tool-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Voice command">
@@ -1042,7 +1067,6 @@
 
   <script>
     const DEFAULT_PASSWORD = "subhan1122";
-    // Optional backend proxy endpoint if deployed separately. Empty by default for zero-error standalone run.
     const PROXY_ENDPOINT = "";
 
     const CHATS_KEY = "quartz_bw_chats";
@@ -1285,6 +1309,13 @@
       window.speechSynthesis.speak(utter);
     }
 
+    function downloadImage(dataUrl, label) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `${(label || "quartz_picture").replace(/[^a-z0-9]/gi, "_").slice(0, 32)}.png`;
+      a.click();
+    }
+
     function newChat() {
       const id = "chat_" + Date.now();
       chats.unshift({ id, title: "New chat", messages: [] });
@@ -1371,16 +1402,17 @@
         const firstName = profile?.name ? profile.name.split(" ")[0] : "there";
         container.innerHTML = `
           <div class="empty-state">
+            <div class="empty-greeting-badge">✦ Quartz Workspace</div>
             <h2>Hello, ${firstName}</h2>
-            <p>Ask Quartz anything, import files with +, use voice command on the right, or create pictures.</p>
+            <p>Ask for any picture, import files with +, use voice command on the right, or study with Quartz.</p>
             <div class="starter-grid">
               <div class="starter-card" onclick="useStarter('studies', 'Summarize key study concepts and important exam points for: ')">
                 <strong>Studies</strong>
                 <span>Structured notes, key concepts, and study breakdowns.</span>
               </div>
-              <div class="starter-card" onclick="useStarter('image', 'Minimalist monochrome architectural studio scene, dramatic light')">
+              <div class="starter-card" onclick="useStarter('image', 'Draw mountains at sunset with stars and a calm lake')">
                 <strong>Images</strong>
-                <span>Generate high-contrast pictures and visual concepts.</span>
+                <span>Generate pictures directly from any prompt you describe.</span>
               </div>
               <div class="starter-card" onclick="useStarter('general', 'Give me a clear, structured answer on: ')">
                 <strong>Quick Answer</strong>
@@ -1420,30 +1452,44 @@
         if (m.imageUrl) {
           const img = document.createElement("img");
           img.src = m.imageUrl;
-          img.alt = "Quartz picture";
+          img.alt = "Generated picture";
           bubble.appendChild(img);
         }
 
-        if (m.role !== "user" && m.text) {
+        if (m.role !== "user") {
           const actions = document.createElement("div");
           actions.className = "msg-actions";
-          const copyBtn = document.createElement("button");
-          copyBtn.className = "msg-act-btn";
-          copyBtn.innerText = "Copy";
-          copyBtn.onclick = () => {
-            navigator.clipboard.writeText(m.text);
-            copyBtn.innerText = "Copied!";
-            setTimeout(() => (copyBtn.innerText = "Copy"), 1500);
-          };
 
-          const speakBtn = document.createElement("button");
-          speakBtn.className = "msg-act-btn";
-          speakBtn.innerText = "🔊 Listen";
-          speakBtn.onclick = () => speakText(m.text);
+          if (m.text) {
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "msg-act-btn";
+            copyBtn.innerText = "Copy";
+            copyBtn.onclick = () => {
+              navigator.clipboard.writeText(m.text);
+              copyBtn.innerText = "Copied!";
+              setTimeout(() => (copyBtn.innerText = "Copy"), 1500);
+            };
 
-          actions.appendChild(copyBtn);
-          actions.appendChild(speakBtn);
-          bubble.appendChild(actions);
+            const speakBtn = document.createElement("button");
+            speakBtn.className = "msg-act-btn";
+            speakBtn.innerText = "🔊 Listen";
+            speakBtn.onclick = () => speakText(m.text);
+
+            actions.appendChild(copyBtn);
+            actions.appendChild(speakBtn);
+          }
+
+          if (m.imageUrl) {
+            const dlBtn = document.createElement("button");
+            dlBtn.className = "msg-act-btn";
+            dlBtn.innerText = "↓ Download";
+            dlBtn.onclick = () => downloadImage(m.imageUrl, m.text || "quartz_picture");
+            actions.appendChild(dlBtn);
+          }
+
+          if (actions.children.length > 0) {
+            bubble.appendChild(actions);
+          }
         }
 
         row.appendChild(bubble);
@@ -1451,7 +1497,7 @@
       });
 
       if (isThinking) {
-        const label = currentMode === "image" ? "Quartz is generating your picture..." : "Quartz is thinking...";
+        const label = currentMode === "image" ? "Quartz is drawing your picture..." : "Quartz is thinking...";
         const thinkRow = document.createElement("div");
         thinkRow.className = "msg-row ai";
         thinkRow.innerHTML = `
@@ -1463,63 +1509,164 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function createPictureCanvas(promptText) {
+    // ================= PICTURE GENERATION ENGINE =================
+    function generatePictureFromPrompt(promptText) {
       const canvas = document.createElement("canvas");
-      canvas.width = 768;
-      canvas.height = 440;
+      canvas.width = 800;
+      canvas.height = 460;
       const ctx = canvas.getContext("2d");
+      const q = promptText.toLowerCase();
 
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#050507");
-      grad.addColorStop(0.5, "#18181D");
-      grad.addColorStop(1, "#09090B");
-      ctx.fillStyle = grad;
+      // Base sky / studio background
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      skyGrad.addColorStop(0, "#050507");
+      skyGrad.addColorStop(0.55, "#141419");
+      skyGrad.addColorStop(1, "#09090B");
+      ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "rgba(255,255,255,0.10)";
-      ctx.lineWidth = 1;
-      for (let x = 40; x < canvas.width; x += 48) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 40; y < canvas.height; y += 48) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
+      // Sun / Moon / Glowing orb
+      const isNight = /\b(night|star|moon|space|galaxy)\b/.test(q);
+      const orbX = isNight ? 620 : 580;
+      const orbY = 125;
+      const orbR = isNight ? 36 : 48;
 
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+      const glow = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, orbR * 2.8);
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.35)");
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, orbR * 2.8, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "700 22px Inter, sans-serif";
-      ctx.fillText("QUARTZ PICTURE STUDIO", 68, 92);
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.fillStyle = "#D4D4D8";
-      ctx.font = "500 18px Inter, sans-serif";
-      const words = promptText.split(" ");
-      let line = "";
-      let yPos = 155;
-      for (const w of words) {
-        const testLine = line + w + " ";
-        if (ctx.measureText(testLine).width > canvas.width - 140) {
-          ctx.fillText(line.trim(), 68, yPos);
-          line = w + " ";
-          yPos += 30;
-        } else {
-          line = testLine;
+      // Stars if night/space
+      if (isNight || /\b(sky|star|dream|fantasy)\b/.test(q)) {
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        for (let i = 0; i < 45; i++) {
+          const sx = ((i * 97) % (canvas.width - 60)) + 30;
+          const sy = ((i * 53) % 190) + 25;
+          const sr = (i % 3 === 0) ? 2.2 : 1.2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
-      if (line.trim()) ctx.fillText(line.trim(), 68, yPos);
+
+      // Subject-specific artwork layers
+      if (/\b(city|building|skyline|tower|urban|street)\b/.test(q)) {
+        const buildings = [
+          { x: 60, w: 75, h: 170 },
+          { x: 148, w: 95, h: 235 },
+          { x: 256, w: 68, h: 145 },
+          { x: 338, w: 110, h: 265 },
+          { x: 462, w: 82, h: 195 },
+          { x: 558, w: 100, h: 220 },
+          { x: 672, w: 70, h: 160 }
+        ];
+        buildings.forEach((b, idx) => {
+          const yTop = canvas.height - 75 - b.h;
+          ctx.fillStyle = idx % 2 === 0 ? "#1C1C22" : "#26262E";
+          ctx.fillRect(b.x, yTop, b.w, b.h);
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.strokeRect(b.x, yTop, b.w, b.h);
+
+          // Lit windows
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          for (let wy = yTop + 14; wy < canvas.height - 92; wy += 22) {
+            for (let wx = b.x + 12; wx < b.x + b.w - 14; wx += 18) {
+              if ((wx + wy) % 3 !== 0) {
+                ctx.fillRect(wx, wy, 7, 10);
+              }
+            }
+          }
+        });
+      } else if (/\b(mountain|hill|peak|valley|cliff|landscape)\b/.test(q)) {
+        // Back mountain range
+        ctx.fillStyle = "#1D1D24";
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height - 75);
+        ctx.lineTo(180, 175);
+        ctx.lineTo(360, 275);
+        ctx.lineTo(540, 155);
+        ctx.lineTo(800, 255);
+        ctx.lineTo(800, canvas.height - 75);
+        ctx.closePath();
+        ctx.fill();
+
+        // Front dramatic peak
+        ctx.fillStyle = "#2C2C36";
+        ctx.beginPath();
+        ctx.moveTo(90, canvas.height - 75);
+        ctx.lineTo(310, 145);
+        ctx.lineTo(530, canvas.height - 75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.stroke();
+      } else if (/\b(ocean|sea|water|wave|beach|lake|river)\b/.test(q)) {
+        const waterGrad = ctx.createLinearGradient(0, 250, 0, canvas.height - 65);
+        waterGrad.addColorStop(0, "#1A1A22");
+        waterGrad.addColorStop(1, "#0B0B0E");
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, 250, canvas.width, canvas.height - 315);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.32)";
+        ctx.lineWidth = 1.6;
+        for (let wy = 270; wy < canvas.height - 80; wy += 22) {
+          ctx.beginPath();
+          for (let wx = 40; wx < canvas.width - 40; wx += 20) {
+            const offset = Math.sin((wx + wy) * 0.04) * 6;
+            if (wx === 40) ctx.moveTo(wx, wy + offset);
+            else ctx.lineTo(wx, wy + offset);
+          }
+          ctx.stroke();
+        }
+      } else {
+        // Clean geometric & botanical/abstract composition
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(240, 235, 110, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1E1E26";
+        ctx.beginPath();
+        ctx.arc(240, 235, 76, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+      }
+
+      // Ground strip
+      ctx.fillStyle = "#0D0D10";
+      ctx.fillRect(0, canvas.height - 75, canvas.width, 75);
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height - 75);
+      ctx.lineTo(canvas.width, canvas.height - 75);
+      ctx.stroke();
+
+      // Caption banner inside picture
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 18px Inter, sans-serif";
+      const cleanTitle = promptText.trim().slice(0, 68) + (promptText.trim().length > 68 ? "..." : "");
+      ctx.fillText(cleanTitle, 32, canvas.height - 38);
 
       ctx.fillStyle = "#A1A1AA";
-      ctx.font = "400 13px Inter, sans-serif";
-      ctx.fillText("Monochrome Visual Output • Quartz AI", 68, canvas.height - 64);
+      ctx.font = "500 12px Inter, sans-serif";
+      ctx.fillText("Quartz AI Picture Generator", 32, canvas.height - 16);
 
       return canvas.toDataURL("image/png");
     }
 
     function wantsPicture(promptText) {
       if (currentMode === "image") return true;
-      return /\b(picture|photo|image|draw|illustration|sketch|artwork|render)\b/i.test(promptText);
+      return /\b(picture|photo|image|draw|illustration|sketch|artwork|render|bana\s*do|tasveer)\b/i.test(promptText);
     }
 
     function buildSmartResponse(promptText, mode, fileName, fileText, hadImage) {
@@ -1603,14 +1750,14 @@
           if (data?.reply || data?.imageUrl) {
             current.messages.push({
               role: "ai",
-              text: data.reply || "Generated result:",
-              imageUrl: data.imageUrl || null
+              text: data.reply || "Generated picture:",
+              imageUrl: data.imageUrl || (wantsPicture(finalUserText) ? generatePictureFromPrompt(finalUserText) : null)
             });
           } else if (wantsPicture(finalUserText)) {
             current.messages.push({
               role: "ai",
-              text: "Generated picture for your prompt:",
-              imageUrl: createPictureCanvas(finalUserText)
+              text: `Picture generated for: **${finalUserText}**`,
+              imageUrl: generatePictureFromPrompt(finalUserText)
             });
           } else {
             current.messages.push({
@@ -1621,8 +1768,8 @@
         } else if (wantsPicture(finalUserText)) {
           current.messages.push({
             role: "ai",
-            text: "Generated picture for your prompt:",
-            imageUrl: createPictureCanvas(finalUserText)
+            text: `Picture generated for: **${finalUserText}**`,
+            imageUrl: generatePictureFromPrompt(finalUserText)
           });
         } else {
           current.messages.push({
@@ -1631,10 +1778,18 @@
           });
         }
       } catch {
-        current.messages.push({
-          role: "ai",
-          text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
-        });
+        if (wantsPicture(finalUserText)) {
+          current.messages.push({
+            role: "ai",
+            text: `Picture generated for: **${finalUserText}**`,
+            imageUrl: generatePictureFromPrompt(finalUserText)
+          });
+        } else {
+          current.messages.push({
+            role: "ai",
+            text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
+          });
+        }
       }
 
       isThinking = false;
