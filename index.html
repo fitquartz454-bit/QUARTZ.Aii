@@ -6,14 +6,14 @@
   <title>Quartz</title>
   <style>
     :root {
-      --bg-main: #131314;
-      --bg-sidebar: #1E1F20;
-      --bg-surface: #1E1F20;
-      --bg-hover: #282A2C;
+      --bg-main: #0B0B0C;
+      --bg-sidebar: #141517;
+      --bg-surface: #18191C;
+      --bg-hover: #222429;
       --bg-active: #004A77;
       --bg-active-text: #C2E7FF;
-      --bg-input: #1E1F20;
-      --bg-user-msg: #282A2C;
+      --bg-input: #18191C;
+      --bg-user-msg: #222429;
 
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
@@ -59,51 +59,102 @@
     ::-webkit-scrollbar-thumb { background: rgba(142, 145, 143, 0.25); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(142, 145, 143, 0.45); }
 
-    /* ================= 1. GEMINI-STYLE ENTRANCE SPLASH ================= */
+    /* ================= GEMINI-STYLE ENTRANCE SPLASH ================= */
     #welcome-splash {
       position: fixed;
       inset: 0;
       z-index: 150;
-      background: var(--bg-main);
+      background: radial-gradient(circle at 50% 42%, rgba(155, 114, 203, 0.14), transparent 55%), var(--bg-main);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      transition: opacity 0.55s ease, transform 0.55s ease;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
     }
 
     #welcome-splash.fade-out {
       opacity: 0;
-      transform: scale(1.02);
+      transform: scale(1.04);
+      visibility: hidden;
       pointer-events: none;
     }
 
+    .splash-aura {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #4285F4, #9B72CB, #F43F5E, #10B981, #4285F4);
+      filter: blur(42px);
+      opacity: 0;
+      animation: auraPulse 1.8s ease-in-out forwards;
+    }
+
     .splash-spark-wrap {
-      width: 72px;
-      height: 72px;
+      position: relative;
+      z-index: 2;
+      width: 84px;
+      height: 84px;
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: sparkEntrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: geminiStarMorph 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .splash-wordmark {
-      margin-top: 14px;
-      font-size: 28px;
+      position: relative;
+      z-index: 2;
+      margin-top: 16px;
+      font-size: 32px;
       font-weight: 500;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #4285F4, #9B72CB, #D96570);
+      letter-spacing: -0.025em;
+      background: linear-gradient(90deg, #4285F4 0%, #9B72CB 45%, #F43F5E 78%, #10B981 100%);
+      background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       opacity: 0;
-      animation: fadeSlideUp 0.6s ease 0.25s forwards;
+      animation: wordmarkReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards, shimmerGradient 3s linear 0.6s infinite;
     }
 
-    @keyframes sparkEntrance {
-      0% { opacity: 0; transform: scale(0.4) rotate(-35deg); }
-      65% { opacity: 1; transform: scale(1.08) rotate(5deg); }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    @keyframes auraPulse {
+      0% { opacity: 0; transform: scale(0.5); }
+      45% { opacity: 0.42; transform: scale(1.1); }
+      100% { opacity: 0.18; transform: scale(1.25); }
+    }
+
+    @keyframes geminiStarMorph {
+      0% {
+        opacity: 0;
+        transform: scale(0.25) rotate(-65deg);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(1.14) rotate(12deg);
+      }
+      80% {
+        transform: scale(0.96) rotate(-4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes wordmarkReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shimmerGradient {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
     }
 
     @keyframes fadeSlideUp {
@@ -111,169 +162,9 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= 2. CLEAN SIGN-IN / REGISTER / GOOGLE ENTRANCE ================= */
-    #auth-screen {
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      background: var(--bg-main);
-    }
-
-    .auth-card {
-      background: var(--bg-sidebar);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 36px 32px;
-      width: 100%;
-      max-width: 400px;
-      text-align: center;
-      animation: fadeSlideUp 0.45s ease;
-    }
-
-    .auth-logo-top {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    .auth-card h1 {
-      font-size: 24px;
-      font-weight: 500;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .auth-card p {
-      font-size: 13.5px;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-main);
-      padding: 4px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-      gap: 4px;
-    }
-
-    .auth-tab {
-      padding: 8px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .auth-tab.active {
-      background: var(--bg-hover);
-      color: var(--text-main);
-    }
-
-    .auth-card input {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .auth-card input:focus {
-      border-color: #8AB4F8;
-    }
-
-    .btn-gemini-primary {
-      background: #A8C7FA;
-      color: #062E6F;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 20px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .btn-gemini-primary:hover { background: #C2E7FF; }
-    .btn-gemini-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .divider-or {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 16px 0;
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    .divider-or::before,
-    .divider-or::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .btn-google {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: var(--bg-main);
-      color: var(--text-main);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .btn-google:hover { background: var(--bg-hover); }
-
-    #google-link-box {
-      display: none;
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 16px;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      text-align: left;
-    }
-
-    #google-link-box label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    #auth-error {
-      color: var(--danger);
-      font-size: 12.5px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    /* ================= 3. MAIN GEMINI WORKSPACE ================= */
+    /* ================= MAIN GEMINI WORKSPACE ================= */
     #app-shell {
-      display: none;
+      display: flex;
       height: 100vh;
       width: 100%;
     }
@@ -288,6 +179,7 @@
       transition: width 0.22s cubic-bezier(0.2, 0, 0, 1);
       flex-shrink: 0;
       z-index: 25;
+      border-right: 1px solid var(--border);
     }
 
     aside.mini {
@@ -498,7 +390,7 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: #A142F4;
+      background: linear-gradient(135deg, #4285F4, #9B72CB);
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 600;
@@ -534,7 +426,7 @@
       width: 286px;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
-      background: #1E1F20;
+      background: #18191C;
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 10px 8px;
@@ -638,6 +530,7 @@
       background: var(--bg-sidebar);
       padding: 4px 11px;
       border-radius: 999px;
+      border: 1px solid var(--border);
     }
 
     .header-right {
@@ -648,7 +541,7 @@
 
     .export-pill {
       background: var(--bg-sidebar);
-      border: none;
+      border: 1px solid var(--border);
       color: var(--text-secondary);
       padding: 7px 14px;
       border-radius: 999px;
@@ -684,12 +577,13 @@
     .gemini-welcome {
       margin: auto 0;
       padding: 20px 4px;
+      animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .hello-line {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-size: 32px;
       font-weight: 500;
       letter-spacing: -0.02em;
@@ -697,10 +591,22 @@
       margin-bottom: 4px;
     }
 
+    .hello-spark-idle {
+      display: inline-flex;
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.05); }
+    }
+
     .hello-name {
-      background: linear-gradient(90deg, #4285F4, #9B72CB, #D96570);
+      background: linear-gradient(90deg, #4285F4, #9B72CB, #F43F5E, #10B981);
+      background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      animation: shimmerGradient 4s linear infinite;
     }
 
     .where-start-line {
@@ -729,18 +635,20 @@
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.16s;
     }
 
     .gemini-chip:hover {
       background: var(--bg-hover);
       border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
 
     .msg-row {
       display: flex;
       gap: 14px;
       align-items: flex-start;
+      animation: fadeSlideUp 0.25s ease;
     }
 
     .msg-row.user { justify-content: flex-end; }
@@ -813,7 +721,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 8px 14px;
-      background: #1E1F20;
+      background: #18191C;
       border-bottom: 1px solid var(--border);
       font-size: 12px;
       color: var(--text-secondary);
@@ -865,8 +773,12 @@
       font-size: 14px;
     }
 
-    .spin-spark { animation: spinSpark 2s infinite linear; }
-    @keyframes spinSpark { to { transform: rotate(360deg); } }
+    .spin-spark { animation: spinSpark 1.8s infinite ease-in-out; }
+    @keyframes spinSpark {
+      0% { transform: rotate(0deg) scale(0.95); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(0.95); }
+    }
 
     #plus-menu-popover {
       display: none;
@@ -874,7 +786,7 @@
       left: 0;
       bottom: 46px;
       width: 224px;
-      background: #282A2C;
+      background: #222429;
       border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 6px;
@@ -1066,10 +978,11 @@
 </head>
 <body>
 
-  <!-- 1. ENTRANCE SPLASH -->
+  <!-- GEMINI-STYLE ENTRANCE SPLASH -->
   <div id="welcome-splash">
+    <div class="splash-aura"></div>
     <div class="splash-spark-wrap">
-      <svg width="64" height="64" viewBox="0 0 28 28" fill="none">
+      <svg width="72" height="72" viewBox="0 0 28 28" fill="none">
         <defs>
           <linearGradient id="qGradSplash" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#4285F4"/>
@@ -1084,67 +997,7 @@
     <div class="splash-wordmark">Quartz</div>
   </div>
 
-  <!-- 2. CLEAN SIGN-IN / REGISTER / GOOGLE ENTRANCE -->
-  <div id="auth-screen">
-    <div class="auth-card">
-      <div class="auth-logo-top">
-        <svg width="42" height="42" viewBox="0 0 28 28" fill="none">
-          <defs>
-            <linearGradient id="qGradAuth" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#4285F4"/>
-              <stop offset="38%" stop-color="#9B72CB"/>
-              <stop offset="72%" stop-color="#F43F5E"/>
-              <stop offset="100%" stop-color="#10B981"/>
-            </linearGradient>
-          </defs>
-          <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qGradAuth)"/>
-        </svg>
-      </div>
-
-      <h1>Sign in to Quartz</h1>
-      <p>Your personal AI workspace</p>
-
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
-        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</button>
-      </div>
-
-      <div id="login-panel">
-        <input type="password" id="login-password" placeholder="Enter password..." />
-        <button class="btn-gemini-primary" style="width:100%" onclick="handleLogin()">Continue</button>
-      </div>
-
-      <div id="register-panel" style="display:none;">
-        <input type="text" id="reg-name" placeholder="Your Name" />
-        <input type="email" id="reg-email" placeholder="Email Address (optional)" />
-        <input type="password" id="reg-pass" placeholder="Create Password (min 4 chars)" />
-        <button class="btn-gemini-primary" style="width:100%" onclick="handleRegister()">Create &amp; Enter</button>
-      </div>
-
-      <div class="divider-or">or</div>
-
-      <button class="btn-google" onclick="toggleGoogleLinkBox()">
-        <svg width="18" height="18" viewBox="0 0 48 48">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
-
-      <div id="google-link-box">
-        <label>Link Google Account</label>
-        <input type="text" id="google-name" placeholder="Google Display Name" style="margin-bottom:8px;" />
-        <input type="email" id="google-email" placeholder="yourname@gmail.com" style="margin-bottom:10px;" />
-        <button class="btn-gemini-primary" style="width:100%" onclick="handleGoogleLink()">Link &amp; Enter</button>
-      </div>
-
-      <div id="auth-error"></div>
-    </div>
-  </div>
-
-  <!-- 3. MAIN GEMINI-STYLE WORKSPACE -->
+  <!-- MAIN GEMINI-STYLE WORKSPACE -->
   <div id="app-shell">
     <aside id="sidebar" class="mini">
       <div class="side-top-row">
@@ -1205,35 +1058,17 @@
           <div class="profile-left">
             <div class="user-avatar-circle" id="user-initial">Q</div>
             <div class="hide-on-mini" style="min-width:0;">
-              <div class="user-name-label" id="user-display-name">Quartz User</div>
-              <div class="user-sub-label" id="user-display-email"></div>
+              <div class="user-name-label" id="user-display-name">Quartz</div>
+              <div class="user-sub-label">Personal Workspace</div>
             </div>
           </div>
-          <button class="circle-icon-btn hide-on-mini" onclick="lockApp()" title="Sign out / Lock">⎋</button>
         </div>
       </div>
     </aside>
 
     <!-- SETTINGS POPOVER MENU -->
     <div id="settings-popover" onclick="event.stopPropagation()">
-      <div class="settings-group-title">Account</div>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Usage limits')">
-        <span class="settings-row-left"><span>🕒</span><span>Usage limits</span></span>
-      </button>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Upgrade to Quartz Plus')">
-        <span class="settings-row-left"><span>✦</span><span>Upgrade to Quartz Plus</span></span>
-      </button>
-
       <div class="settings-group-title">Preferences</div>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Personal Intelligence')">
-        <span class="settings-row-left"><span>👤</span><span>Personal Intelligence</span></span>
-      </button>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Avatar')">
-        <span class="settings-row-left"><span>☺</span><span>Avatar</span></span>
-      </button>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Gems')">
-        <span class="settings-row-left"><span>💎</span><span>Gems</span></span>
-      </button>
       <button class="settings-row-btn" onclick="toggleAppTheme()">
         <span class="settings-row-left"><span>☀</span><span>Theme</span></span>
         <span class="settings-row-sub" id="theme-status-label">&gt;</span>
@@ -1253,25 +1088,11 @@
 
       <div class="settings-group-title">Data &amp; privacy</div>
       <button class="settings-row-btn" onclick="openFilePicker('all'); closeSettingsMenu();">
-        <span class="settings-row-left"><span>⤒</span><span>Import memory to Quartz</span></span>
-      </button>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Your public links')">
-        <span class="settings-row-left"><span>🔗</span><span>Your public links</span></span>
-      </button>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Send feedback')">
-        <span class="settings-row-left"><span>💬</span><span>Send feedback</span></span>
+        <span class="settings-row-left"><span>⤒</span><span>Import file to Quartz</span></span>
       </button>
       <button class="settings-row-btn" onclick="triggerSettingAction('Help')">
         <span class="settings-row-left"><span>?</span><span>Help</span></span>
         <span class="settings-row-sub">&gt;</span>
-      </button>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Location')">
-        <span class="settings-row-left"><span>📍</span><span>Location</span></span>
-        <span class="settings-row-sub">&gt;</span>
-      </button>
-      <button class="settings-row-btn" onclick="triggerSettingAction('Quartz History')">
-        <span class="settings-row-left"><span>↺</span><span>Quartz History</span></span>
-        <span class="settings-row-sub">↗</span>
       </button>
     </div>
 
@@ -1331,15 +1152,12 @@
                   <span class="plus-menu-left"><span>📎</span><span>Upload files</span></span>
                 </button>
                 <button class="plus-menu-item" onclick="openFilePicker('doc')">
-                  <span class="plus-menu-left"><span>△</span><span>Add from Drive</span></span>
+                  <span class="plus-menu-left"><span>△</span><span>Add document</span></span>
                 </button>
                 <button class="plus-menu-item" onclick="openFilePicker('image')">
-                  <span class="plus-menu-left"><span>✳</span><span>Google Photos</span></span>
+                  <span class="plus-menu-left"><span>✳</span><span>Add photo</span></span>
                 </button>
                 <div class="plus-menu-divider"></div>
-                <button class="plus-menu-item" onclick="triggerSearchGoogleTool()">
-                  <span class="plus-menu-left"><span>🔍</span><span>Search Google</span></span>
-                </button>
                 <button class="plus-menu-item" onclick="triggerCreateImageTool()">
                   <span class="plus-menu-left"><span>🖼</span><span>Create image</span></span>
                 </button>
@@ -1384,16 +1202,10 @@
   </div>
 
   <script>
-    const DEFAULT_PASSWORD = "subhan1122";
-
-    // Optional backend proxy or direct image API config:
-    // Note: Avoid putting private API keys inside public GitHub Pages HTML.
-    // Point PROXY_ENDPOINT to your own backend/worker that calls the image API securely.
     const PROXY_ENDPOINT = "";
-    const IMAGE_API_ENDPOINT = ""; // e.g. your backend endpoint returning { imageUrl: "..." } or { dataUrl: "..." }
+    const IMAGE_API_ENDPOINT = "";
 
     const CHATS_KEY = "quartz_gemini_chats";
-    const PROFILE_KEY = "quartz_gemini_profile";
     const PREFS_KEY = "quartz_gemini_prefs";
 
     function getPrefs() {
@@ -1414,15 +1226,6 @@
       document.getElementById("devmode-status-label").innerText = prefs.devMode ? "On" : "";
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      syncPrefsUI();
-      const splash = document.getElementById("welcome-splash");
-      setTimeout(() => {
-        splash.classList.add("fade-out");
-        setTimeout(() => { splash.style.display = "none"; }, 550);
-      }, 1600);
-    });
-
     let chats = loadChats();
     let activeChatId = chats.length > 0 ? chats[0].id : null;
     let currentMode = "general";
@@ -1431,6 +1234,17 @@
     let attachedImageDataUrl = null;
     let attachedFileName = null;
     let attachedFileText = null;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncPrefsUI();
+      if (!activeChatId) newChat();
+      else { renderHistory(); renderActiveChat(); }
+
+      const splash = document.getElementById("welcome-splash");
+      setTimeout(() => {
+        splash.classList.add("fade-out");
+      }, 1750);
+    });
 
     const SPARK_SVG = `
       <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
@@ -1482,33 +1296,17 @@
     function openFilePicker(kind) {
       closePlusMenu();
       const input = document.getElementById("file-upload");
-      if (kind === "image") {
-        input.accept = "image/*";
-      } else if (kind === "doc") {
-        input.accept = ".txt,.md,.csv,.json,.js,.py,.html,.css";
-      } else {
-        input.accept = "image/*,.txt,.md,.csv,.json,.js,.py,.html,.css";
-      }
+      if (kind === "image") input.accept = "image/*";
+      else if (kind === "doc") input.accept = ".txt,.md,.csv,.json,.js,.py,.html,.css";
+      else input.accept = "image/*,.txt,.md,.csv,.json,.js,.py,.html,.css";
       input.click();
-    }
-
-    function triggerSearchGoogleTool() {
-      closePlusMenu();
-      setMode("general");
-      const inp = document.getElementById("prompt-input");
-      if (!inp.value.trim()) {
-        inp.value = "Search and summarize: ";
-      }
-      inp.focus();
     }
 
     function triggerCreateImageTool() {
       closePlusMenu();
       setMode("image");
       const inp = document.getElementById("prompt-input");
-      if (!inp.value.trim()) {
-        inp.value = "Draw ";
-      }
+      if (!inp.value.trim()) inp.value = "Create an image of ";
       inp.focus();
     }
 
@@ -1556,17 +1354,8 @@
       if (!current) return;
 
       const infoMap = {
-        "Usage limits": "## Usage limits\n\n* **Status:** Active local workspace.\n* **Image Generation:** Connect a backend endpoint (`IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT`) for realistic AI image generation.",
-        "Upgrade to Quartz Plus": "## Quartz Plus\n\n* Enhanced study breakdowns, custom visual generation, and priority workspace tools.",
-        "Personal Intelligence": "## Personal Intelligence\n\n* Tailors responses to your active **Studies** or **Images** mode.",
-        "Avatar": "## Avatar\n\n* Uses your profile initial and linked Google account details.",
-        "Gems": "## Gems\n\n* Switch between **Studies** and **Images** in the left sidebar.",
         "Keyboard shortcuts": "## Keyboard shortcuts\n\n* **Enter:** Send prompt\n* **Shift + Enter:** New line\n* **Ctrl + /:** Open or close Settings menu",
-        "Your public links": "## Your public links\n\n* Use **Export** in the top-right bar to save any conversation.",
-        "Send feedback": "## Send feedback\n\n* Type any suggestion in the prompt bar to refine your workspace.",
-        "Help": "## Help\n\n* Google does not provide a direct free no-key image generation URL for static frontends.\n* Set `IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT` to your backend endpoint for real image generation.",
-        "Location": "## Location\n\n* Local browser session active.",
-        "Quartz History": "## Quartz History\n\n* Expand the top-left menu (`☰`) to view and switch between saved chats under **History**."
+        "Help": "## Help\n\n* Click **`+`** on the bottom left of the prompt box to import files or tools.\n* Click the **Microphone** on the bottom right for voice commands.\n* Switch between **Studies** and **Images** in the sidebar."
       };
 
       current.messages.push({
@@ -1584,11 +1373,6 @@
       }
     });
 
-    function getProfile() {
-      try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); }
-      catch { return null; }
-    }
-
     function loadChats() {
       try { return JSON.parse(localStorage.getItem(CHATS_KEY) || "[]"); }
       catch { return []; }
@@ -1598,101 +1382,6 @@
       localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
       renderHistory();
     }
-
-    function switchAuthTab(tab) {
-      document.getElementById("tab-login").classList.toggle("active", tab === "login");
-      document.getElementById("tab-register").classList.toggle("active", tab === "register");
-      document.getElementById("login-panel").style.display = tab === "login" ? "block" : "none";
-      document.getElementById("register-panel").style.display = tab === "register" ? "block" : "none";
-      document.getElementById("auth-error").style.display = "none";
-    }
-
-    function toggleGoogleLinkBox() {
-      const box = document.getElementById("google-link-box");
-      const saved = getProfile();
-      if (saved && saved.googleLinked) {
-        unlockWorkspace(saved);
-        return;
-      }
-      box.style.display = box.style.display === "block" ? "none" : "block";
-      document.getElementById("auth-error").style.display = "none";
-    }
-
-    function showAuthError(msg) {
-      const el = document.getElementById("auth-error");
-      el.innerText = msg;
-      el.style.display = "block";
-    }
-
-    function applyUserProfile(profile) {
-      const cleanName = profile?.name && profile.name.trim() ? profile.name.trim() : "Quartz User";
-      document.getElementById("user-display-name").innerText = cleanName;
-      document.getElementById("user-initial").innerText = cleanName[0].toUpperCase();
-      document.getElementById("user-display-email").innerText = profile?.email
-        ? (profile.googleLinked ? "Google • " + profile.email : profile.email)
-        : "";
-    }
-
-    function unlockWorkspace(profile) {
-      applyUserProfile(profile);
-      document.getElementById("auth-screen").style.display = "none";
-      document.getElementById("app-shell").style.display = "flex";
-      if (!activeChatId) newChat();
-      else { renderHistory(); renderActiveChat(); }
-    }
-
-    function handleLogin() {
-      const entered = document.getElementById("login-password").value.trim();
-      const savedProfile = getProfile();
-      const validPass = savedProfile?.password || DEFAULT_PASSWORD;
-      if (entered === validPass) {
-        unlockWorkspace(savedProfile || { name: "Quartz User" });
-      } else {
-        showAuthError("Incorrect password.");
-      }
-    }
-
-    function handleRegister() {
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim();
-      const pass = document.getElementById("reg-pass").value.trim();
-      if (!name || pass.length < 4) {
-        showAuthError("Enter your name and a password (at least 4 characters).");
-        return;
-      }
-      const profile = { name, email, password: pass, googleLinked: false };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      unlockWorkspace(profile);
-    }
-
-    function handleGoogleLink() {
-      const gName = document.getElementById("google-name").value.trim();
-      const gEmail = document.getElementById("google-email").value.trim();
-      if (!gName || !gEmail.includes("@")) {
-        showAuthError("Enter your name and a valid Gmail address.");
-        return;
-      }
-      const existing = getProfile() || {};
-      const profile = {
-        name: gName,
-        email: gEmail,
-        password: existing.password || DEFAULT_PASSWORD,
-        googleLinked: true
-      };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      unlockWorkspace(profile);
-    }
-
-    function lockApp() {
-      closeAllPopovers();
-      document.getElementById("login-password").value = "";
-      document.getElementById("app-shell").style.display = "none";
-      document.getElementById("auth-screen").style.display = "flex";
-    }
-
-    document.getElementById("login-password").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleLogin();
-    });
 
     function toggleSidebar() {
       closeAllPopovers();
@@ -1884,21 +1573,17 @@
       ctx.fillStyle = "#E3E3E3";
       ctx.font = "600 22px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(String(promptText || "Quartz Image").slice(0, 64), 400, 185);
-
-      ctx.fillStyle = "#C4C7C5";
-      ctx.font = "500 14px Inter, sans-serif";
-      ctx.fillText("Connect an image generation backend endpoint to render realistic photos.", 400, 222);
+      ctx.fillText(String(promptText || "Quartz Image").slice(0, 64), 400, 195);
 
       ctx.fillStyle = "#8E918F";
-      ctx.font = "400 12.5px Inter, sans-serif";
-      ctx.fillText("Google has no free direct browser URL for AI image generation without an API/backend.", 400, 248);
+      ctx.font = "500 13px Inter, sans-serif";
+      ctx.fillText("Connect an image endpoint in IMAGE_API_ENDPOINT to render images.", 400, 228);
       ctx.textAlign = "left";
 
       if (prefs.watermark !== false) {
         ctx.fillStyle = "#8E918F";
         ctx.font = "500 12px Inter, sans-serif";
-        ctx.fillText("Quartz • Image Setup Required", 28, canvas.height - 20);
+        ctx.fillText("Quartz", 28, canvas.height - 20);
       }
 
       return canvas.toDataURL("image/png");
@@ -1909,7 +1594,7 @@
       if (!endpoint) {
         return {
           imageUrl: buildSetupNoticeImageDataUrl(promptText),
-          note: "To generate **realistic images**, set `IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT` to a backend endpoint connected to an image generation API (such as Gemini / Imagen via a server or worker)."
+          note: "Set `IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT` to your image backend URL when ready."
         };
       }
 
@@ -1920,12 +1605,10 @@
       });
       const data = await res.json();
       const url = data?.imageUrl || data?.dataUrl || data?.url || null;
-      if (url) {
-        return { imageUrl: url, note: null };
-      }
+      if (url) return { imageUrl: url, note: null };
       return {
         imageUrl: buildSetupNoticeImageDataUrl(promptText),
-        note: "Backend responded without an image URL (`imageUrl` or `dataUrl`)."
+        note: "Backend responded without an image URL."
       };
     }
 
@@ -1937,18 +1620,16 @@
       if (!current) return;
 
       if (current.messages.length === 0 && !isThinking) {
-        const profile = getProfile();
-        const firstName = profile?.name ? profile.name.split(" ")[0] : "there";
         container.innerHTML = `
           <div class="gemini-welcome">
             <div class="hello-line">
-              ${SPARK_SVG}
-              <span>Hi <span class="hello-name">${firstName}</span></span>
+              <span class="hello-spark-idle">${SPARK_SVG}</span>
+              <span>Hi <span class="hello-name">Quartz</span></span>
             </div>
             <div class="where-start-line">Where should we start?</div>
 
             <div class="gemini-chip-row">
-              <button class="gemini-chip" onclick="useStarter('image', 'Create a realistic photo of a banana on a wooden table')">
+              <button class="gemini-chip" onclick="useStarter('image', 'Create an image of ')">
                 <span>🖼</span>
                 <span>Create image</span>
               </button>
@@ -2041,10 +1722,7 @@
             toolbar.appendChild(dlBtn);
           }
 
-          if (toolbar.children.length > 0) {
-            body.appendChild(toolbar);
-          }
-
+          if (toolbar.children.length > 0) body.appendChild(toolbar);
           row.appendChild(body);
         }
 
@@ -2052,7 +1730,7 @@
       });
 
       if (isThinking) {
-        const label = currentMode === "image" ? "Creating your image..." : "Just a second...";
+        const label = currentMode === "image" ? "Creating your image..." : "Thinking...";
         const thinkRow = document.createElement("div");
         thinkRow.className = "thinking-row";
         thinkRow.innerHTML = `${SPIN_SPARK_SVG}<span>${label}</span>`;
@@ -2123,9 +1801,7 @@
       const savedFileText = attachedFileText;
 
       const userMsgObj = { role: "user", text: finalUserText };
-      if (attachedImageDataUrl) {
-        userMsgObj.imageUrl = attachedImageDataUrl;
-      }
+      if (attachedImageDataUrl) userMsgObj.imageUrl = attachedImageDataUrl;
 
       clearAttachment();
       current.messages.push(userMsgObj);
@@ -2167,18 +1843,10 @@
           });
         }
       } catch {
-        if (wantsPicture(finalUserText)) {
-          current.messages.push({
-            role: "ai",
-            text: `Request for **${finalUserText}** could not reach the image endpoint.`,
-            imageUrl: buildSetupNoticeImageDataUrl(finalUserText)
-          });
-        } else {
-          current.messages.push({
-            role: "ai",
-            text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
-          });
-        }
+        current.messages.push({
+          role: "ai",
+          text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
+        });
       }
 
       isThinking = false;
