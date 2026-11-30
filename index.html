@@ -1385,7 +1385,12 @@
 
   <script>
     const DEFAULT_PASSWORD = "subhan1122";
+
+    // Optional backend proxy or direct image API config:
+    // Note: Avoid putting private API keys inside public GitHub Pages HTML.
+    // Point PROXY_ENDPOINT to your own backend/worker that calls the image API securely.
     const PROXY_ENDPOINT = "";
+    const IMAGE_API_ENDPOINT = ""; // e.g. your backend endpoint returning { imageUrl: "..." } or { dataUrl: "..." }
 
     const CHATS_KEY = "quartz_gemini_chats";
     const PROFILE_KEY = "quartz_gemini_profile";
@@ -1551,7 +1556,7 @@
       if (!current) return;
 
       const infoMap = {
-        "Usage limits": "## Usage limits\n\n* **Status:** Active local workspace with unlimited chats & picture generation.\n* **Storage:** Saved directly in your browser.",
+        "Usage limits": "## Usage limits\n\n* **Status:** Active local workspace.\n* **Image Generation:** Connect a backend endpoint (`IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT`) for realistic AI image generation.",
         "Upgrade to Quartz Plus": "## Quartz Plus\n\n* Enhanced study breakdowns, custom visual generation, and priority workspace tools.",
         "Personal Intelligence": "## Personal Intelligence\n\n* Tailors responses to your active **Studies** or **Images** mode.",
         "Avatar": "## Avatar\n\n* Uses your profile initial and linked Google account details.",
@@ -1559,7 +1564,7 @@
         "Keyboard shortcuts": "## Keyboard shortcuts\n\n* **Enter:** Send prompt\n* **Shift + Enter:** New line\n* **Ctrl + /:** Open or close Settings menu",
         "Your public links": "## Your public links\n\n* Use **Export** in the top-right bar to save any conversation.",
         "Send feedback": "## Send feedback\n\n* Type any suggestion in the prompt bar to refine your workspace.",
-        "Help": "## Help\n\n* Click **`+`** on the bottom left of the prompt box to import files or tools.\n* Click the **Microphone** on the bottom right for voice commands.\n* Select **Images** or ask for a picture to generate artwork.",
+        "Help": "## Help\n\n* Google does not provide a direct free no-key image generation URL for static frontends.\n* Set `IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT` to your backend endpoint for real image generation.",
         "Location": "## Location\n\n* Local browser session active.",
         "Quartz History": "## Quartz History\n\n* Expand the top-left menu (`☰`) to view and switch between saved chats under **History**."
       };
@@ -1789,13 +1794,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function downloadImage(dataUrl, label) {
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `${(label || "quartz_image").replace(/[^a-z0-9]/gi, "_").slice(0, 32)}.png`;
-      a.click();
-    }
-
     function newChat() {
       const id = "chat_" + Date.now();
       chats.unshift({ id, title: "New chat", messages: [] });
@@ -1870,29 +1868,7 @@
       setTimeout(() => { btn.innerText = "Copy code"; }, 1500);
     }
 
-    function hashString(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
-
-    function getRealImageUrl(promptText) {
-      const cleaned = promptText
-        .replace(/\b(picture|photo|image|draw|create|generate|make|bana\s*do|bana|kar|do|ki|ka|of|a|an|the|pic|tasveer)\b/gi, " ")
-        .replace(/\s+/g, " ")
-        .trim() || promptText.trim();
-
-      const encodedPrompt = encodeURIComponent(
-        `${cleaned}, realistic photograph, high detail, natural lighting, sharp focus`
-      );
-      const seed = hashString(promptText.toLowerCase()) % 100000;
-      return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=800&height=460&seed=${seed}&nologo=true`;
-    }
-
-    function buildFallbackCardDataUrl(labelText) {
+    function buildSetupNoticeImageDataUrl(promptText) {
       const canvas = document.createElement("canvas");
       canvas.width = 800;
       canvas.height = 460;
@@ -1908,24 +1884,49 @@
       ctx.fillStyle = "#E3E3E3";
       ctx.font = "600 22px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(String(labelText || "Quartz Image").slice(0, 64), 400, 205);
+      ctx.fillText(String(promptText || "Quartz Image").slice(0, 64), 400, 185);
+
+      ctx.fillStyle = "#C4C7C5";
+      ctx.font = "500 14px Inter, sans-serif";
+      ctx.fillText("Connect an image generation backend endpoint to render realistic photos.", 400, 222);
 
       ctx.fillStyle = "#8E918F";
-      ctx.font = "500 13px Inter, sans-serif";
-      ctx.fillText("Image source unavailable right now — check connection or retry", 400, 236);
+      ctx.font = "400 12.5px Inter, sans-serif";
+      ctx.fillText("Google has no free direct browser URL for AI image generation without an API/backend.", 400, 248);
       ctx.textAlign = "left";
 
       if (prefs.watermark !== false) {
         ctx.fillStyle = "#8E918F";
         ctx.font = "500 12px Inter, sans-serif";
-        ctx.fillText("Quartz • Image Preview", 28, canvas.height - 20);
+        ctx.fillText("Quartz • Image Setup Required", 28, canvas.height - 20);
       }
 
       return canvas.toDataURL("image/png");
     }
 
-    function generatePictureFromPrompt(promptText) {
-      return getRealImageUrl(promptText);
+    async function generateRealisticImage(promptText) {
+      const endpoint = (IMAGE_API_ENDPOINT || PROXY_ENDPOINT).trim();
+      if (!endpoint) {
+        return {
+          imageUrl: buildSetupNoticeImageDataUrl(promptText),
+          note: "To generate **realistic images**, set `IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT` to a backend endpoint connected to an image generation API (such as Gemini / Imagen via a server or worker)."
+        };
+      }
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: promptText, type: "image" })
+      });
+      const data = await res.json();
+      const url = data?.imageUrl || data?.dataUrl || data?.url || null;
+      if (url) {
+        return { imageUrl: url, note: null };
+      }
+      return {
+        imageUrl: buildSetupNoticeImageDataUrl(promptText),
+        note: "Backend responded without an image URL (`imageUrl` or `dataUrl`)."
+      };
     }
 
     function renderActiveChat() {
@@ -1947,7 +1948,7 @@
             <div class="where-start-line">Where should we start?</div>
 
             <div class="gemini-chip-row">
-              <button class="gemini-chip" onclick="useStarter('image', 'Create a realistic photo of a banana')">
+              <button class="gemini-chip" onclick="useStarter('image', 'Create a realistic photo of a banana on a wooden table')">
                 <span>🖼</span>
                 <span>Create image</span>
               </button>
@@ -2005,7 +2006,7 @@
             img.loading = "lazy";
             img.onerror = () => {
               img.onerror = null;
-              img.src = buildFallbackCardDataUrl(m.text || "Quartz Image");
+              img.src = buildSetupNoticeImageDataUrl(m.text || "Quartz Image");
             };
             body.appendChild(img);
           }
@@ -2135,39 +2136,29 @@
       saveChats();
       renderActiveChat();
 
-      await new Promise((r) => setTimeout(r, 420));
+      await new Promise((r) => setTimeout(r, 350));
 
       try {
-        if (PROXY_ENDPOINT.trim()) {
+        if (wantsPicture(finalUserText)) {
+          const imgRes = await generateRealisticImage(finalUserText);
+          current.messages.push({
+            role: "ai",
+            text: imgRes.note
+              ? `Request for **${finalUserText}**:\n\n${imgRes.note}`
+              : `Here is your picture for **${finalUserText}**:`,
+            imageUrl: imgRes.imageUrl
+          });
+        } else if (PROXY_ENDPOINT.trim()) {
           const res = await fetch(PROXY_ENDPOINT.trim(), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ prompt: finalUserText, mode: currentMode, fileName: savedFileName })
           });
           const data = await res.json();
-          if (data?.reply || data?.imageUrl) {
-            current.messages.push({
-              role: "ai",
-              text: data.reply || "Generated picture:",
-              imageUrl: data.imageUrl || (wantsPicture(finalUserText) ? generatePictureFromPrompt(finalUserText) : null)
-            });
-          } else if (wantsPicture(finalUserText)) {
-            current.messages.push({
-              role: "ai",
-              text: `Here is your picture for **${finalUserText}**:`,
-              imageUrl: generatePictureFromPrompt(finalUserText)
-            });
-          } else {
-            current.messages.push({
-              role: "ai",
-              text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
-            });
-          }
-        } else if (wantsPicture(finalUserText)) {
           current.messages.push({
             role: "ai",
-            text: `Here is your picture for **${finalUserText}**:`,
-            imageUrl: generatePictureFromPrompt(finalUserText)
+            text: data?.reply || buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage),
+            imageUrl: data?.imageUrl || null
           });
         } else {
           current.messages.push({
@@ -2179,8 +2170,8 @@
         if (wantsPicture(finalUserText)) {
           current.messages.push({
             role: "ai",
-            text: `Here is your picture for **${finalUserText}**:`,
-            imageUrl: generatePictureFromPrompt(finalUserText)
+            text: `Request for **${finalUserText}** could not reach the image endpoint.`,
+            imageUrl: buildSetupNoticeImageDataUrl(finalUserText)
           });
         } else {
           current.messages.push({
