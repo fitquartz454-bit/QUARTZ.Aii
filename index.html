@@ -17,7 +17,6 @@
       --accent: #FFFFFF;
       --accent-hover: #E4E4E7;
       --accent-text: #09090B;
-      --accent-soft: rgba(255, 255, 255, 0.10);
 
       --text-main: #FAFAFA;
       --text-secondary: #D4D4D8;
@@ -311,7 +310,7 @@
       display: flex;
       flex-direction: column;
       padding: 12px;
-      gap: 9px;
+      gap: 8px;
       transition: width 0.2s ease, padding 0.2s ease;
     }
 
@@ -364,42 +363,9 @@
       border-color: var(--border);
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      font-size: 13.5px;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .nav-item:hover {
-      background: var(--bg-surface);
-      color: var(--text-main);
-    }
-
-    .nav-item.active {
-      background: #FFFFFF;
-      color: #09090B;
-      font-weight: 600;
-    }
-
     .section-divider {
       border-top: 1px solid var(--border);
-      margin: 3px 0;
+      margin: 2px 0;
     }
 
     .section-row {
@@ -427,6 +393,15 @@
     }
 
     .mini-action:hover { color: #FFFFFF; }
+
+    /* History section placed above options */
+    .history-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 195px;
+      min-height: 88px;
+    }
 
     #history-list {
       flex: 1;
@@ -460,6 +435,41 @@
       background: var(--bg-card);
       color: #FFFFFF;
       border-color: var(--border-strong);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: #FFFFFF;
+      color: #09090B;
+      font-weight: 600;
     }
 
     .user-footer {
@@ -775,6 +785,7 @@
     .spin-gem { animation: spinGem 1.8s infinite linear; }
     @keyframes spinGem { to { transform: rotate(360deg); } }
 
+    /* Attachment Preview */
     #attach-preview-bar {
       display: none;
       max-width: 840px;
@@ -789,6 +800,7 @@
       color: #FFFFFF;
     }
 
+    /* Bottom Floating Bar */
     .composer-wrap { padding: 8px 20px 18px; }
 
     .composer {
@@ -797,7 +809,7 @@
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
-      padding: 8px 10px 8px 12px;
+      padding: 8px 10px;
       display: flex;
       gap: 8px;
       align-items: flex-end;
@@ -810,13 +822,14 @@
     }
 
     .tool-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg-surface);
       color: var(--text-secondary);
-      font-size: 15px;
+      font-size: 18px;
+      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -828,22 +841,24 @@
     .tool-btn:hover {
       border-color: #FFFFFF;
       color: #FFFFFF;
+      background: var(--bg-card);
     }
 
     .tool-btn.recording {
       border-color: var(--danger);
       color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
       animation: pulseRec 1s infinite;
     }
 
-    @keyframes pulseRec { 50% { opacity: 0.5; } }
+    @keyframes pulseRec { 50% { opacity: 0.55; } }
 
     textarea {
       flex: 1;
       background: transparent;
       color: var(--text-main);
       border: none;
-      padding: 7px 2px;
+      padding: 7px 4px;
       font-size: 14.5px;
       resize: none;
       min-height: 24px;
@@ -853,9 +868,10 @@
     }
 
     #send-btn {
-      height: 38px;
+      height: 36px;
       padding: 0 18px;
-      border-radius: 11px;
+      border-radius: 10px;
+      flex-shrink: 0;
     }
 
     @media (max-width: 768px) {
@@ -949,22 +965,23 @@
         </button>
       </div>
 
-      <div class="nav-list">
-        <button class="nav-item active" onclick="newChat()">✎ New chat</button>
-        <button class="nav-item" id="nav-qa" onclick="setMode('qa')">✦ Precise Q&A</button>
-        <button class="nav-item" id="nav-guess" onclick="setMode('guess')">◈ Guess Paper</button>
-        <button class="nav-item" id="nav-code" onclick="setMode('code')">⌘ Study & Code</button>
-        <button class="nav-item" id="nav-image" onclick="setMode('image')">❖ Images</button>
+      <!-- History Placed Above Options -->
+      <div class="history-block">
+        <div class="section-row">
+          <span class="section-label">History</span>
+          <button class="mini-action" onclick="clearAllHistory()">Clear</button>
+        </div>
+        <div id="history-list"></div>
       </div>
 
       <div class="section-divider"></div>
 
-      <div class="section-row">
-        <span class="section-label">Recent</span>
-        <button class="mini-action" onclick="clearAllHistory()">Clear</button>
+      <!-- Options -->
+      <div class="nav-list">
+        <button class="nav-item active" onclick="newChat()">✎ New chat</button>
+        <button class="nav-item" id="nav-studies" onclick="setMode('studies')">⌘ Studies</button>
+        <button class="nav-item" id="nav-image" onclick="setMode('image')">❖ Images</button>
       </div>
-
-      <div id="history-list"></div>
 
       <div class="user-footer">
         <div class="user-chip">
@@ -983,7 +1000,7 @@
         <div class="header-left">
           <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
           <span class="brand-title">Quartz</span>
-          <span class="mode-pill" id="active-mode-pill">Precise Q&A</span>
+          <span class="mode-pill" id="active-mode-pill">General</span>
         </div>
         <div class="header-right">
           <button class="header-chip-btn" onclick="exportCurrentChat()" title="Download Chat">↓ Export</button>
@@ -996,15 +1013,27 @@
 
       <div class="composer-wrap">
         <div id="attach-preview-bar">
-          <span id="attach-file-name">Image attached</span>
+          <span id="attach-file-name">File attached</span>
           <button class="mini-action" style="color:var(--danger)" onclick="clearAttachment()">Remove ✕</button>
         </div>
 
         <div class="composer">
-          <input type="file" id="image-upload" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
-          <button class="tool-btn" onclick="document.getElementById('image-upload').click()" title="Upload Image / Notes">📎</button>
-          <button class="tool-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Voice Input">🎤</button>
-          <textarea id="prompt-input" rows="1" placeholder="Ask Quartz anything, upload notes, or describe an image..."></textarea>
+          <!-- Left Side: + Import File / Image -->
+          <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
+          <button class="tool-btn" onclick="document.getElementById('file-upload').click()" title="Import file or image">+</button>
+
+          <textarea id="prompt-input" rows="1" placeholder="Ask Quartz anything, import files, or generate pictures..."></textarea>
+
+          <!-- Right Side: Microphone Voice Command -->
+          <button class="tool-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Voice command">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+              <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+              <line x1="12" y1="18" x2="12" y2="22"></line>
+              <line x1="8" y1="22" x2="16" y2="22"></line>
+            </svg>
+          </button>
+
           <button id="send-btn" class="btn-primary" onclick="handleSend()">Send</button>
         </div>
       </div>
@@ -1013,8 +1042,7 @@
 
   <script>
     const DEFAULT_PASSWORD = "subhan1122";
-    // Optional: If you deploy a free backend proxy endpoint (Cloudflare Worker / Vercel), put its URL here.
-    // Leave empty ("") for zero-config standalone mode with zero API key errors.
+    // Optional backend proxy endpoint if deployed separately. Empty by default for zero-error standalone run.
     const PROXY_ENDPOINT = "";
 
     const CHATS_KEY = "quartz_bw_chats";
@@ -1030,10 +1058,12 @@
 
     let chats = loadChats();
     let activeChatId = chats.length > 0 ? chats[0].id : null;
-    let currentMode = "qa";
+    let currentMode = "general";
     let isThinking = false;
-    let attachedImageBase64 = null;
-    let attachedImageMime = null;
+
+    let attachedImageDataUrl = null;
+    let attachedFileName = null;
+    let attachedFileText = null;
 
     const GEM_SVG = `
       <svg class="spin-gem" width="15" height="15" viewBox="0 0 24 24" fill="none">
@@ -1162,16 +1192,16 @@
 
     function setMode(mode) {
       currentMode = mode;
-      ["qa", "guess", "code", "image"].forEach((m) => {
-        document.getElementById("nav-" + m).classList.toggle("active", m === mode);
+      ["studies", "image"].forEach((m) => {
+        const el = document.getElementById("nav-" + m);
+        if (el) el.classList.toggle("active", m === mode);
       });
       const labels = {
-        qa: "Precise Q&A",
-        guess: "Guess Paper Mode",
-        code: "Study & Code",
-        image: "Image Studio"
+        general: "General",
+        studies: "Studies",
+        image: "Images"
       };
-      document.getElementById("active-mode-pill").innerText = labels[mode] || "Precise Q&A";
+      document.getElementById("active-mode-pill").innerText = labels[mode] || "General";
     }
 
     const promptEl = document.getElementById("prompt-input");
@@ -1193,31 +1223,44 @@
       promptEl.focus();
     }
 
-    function handleImageUpload(event) {
+    function handleFileImport(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result;
-        attachedImageMime = file.type || "image/png";
-        attachedImageBase64 = result.split(",")[1];
-        document.getElementById("attach-file-name").innerText = "Attached: " + file.name;
-        document.getElementById("attach-preview-bar").style.display = "flex";
-      };
-      reader.readAsDataURL(file);
+      attachedFileName = file.name;
+      attachedImageDataUrl = null;
+      attachedFileText = null;
+
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          attachedImageDataUrl = reader.result;
+          document.getElementById("attach-file-name").innerText = "Imported Image: " + file.name;
+          document.getElementById("attach-preview-bar").style.display = "flex";
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => {
+          attachedFileText = String(reader.result || "").slice(0, 6000);
+          document.getElementById("attach-file-name").innerText = "Imported File: " + file.name;
+          document.getElementById("attach-preview-bar").style.display = "flex";
+        };
+        reader.readAsText(file);
+      }
     }
 
     function clearAttachment() {
-      attachedImageBase64 = null;
-      attachedImageMime = null;
-      document.getElementById("image-upload").value = "";
+      attachedImageDataUrl = null;
+      attachedFileName = null;
+      attachedFileText = null;
+      document.getElementById("file-upload").value = "";
       document.getElementById("attach-preview-bar").style.display = "none";
     }
 
     function toggleVoiceInput() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        alert("Voice input is not supported in this browser. Try Chrome or Edge.");
+        alert("Voice command is not supported in this browser. Try Chrome or Edge.");
         return;
       }
       const micBtn = document.getElementById("mic-btn");
@@ -1267,7 +1310,7 @@
       const current = chats.find((c) => c.id === activeChatId);
       if (!current || current.messages.length === 0) return;
       const content = current.messages
-        .map((m) => `[${m.role.toUpperCase()}]\n${m.text || "[Image]"}\n`)
+        .map((m) => `[${m.role.toUpperCase()}]\n${m.text || "[Attachment]"}\n`)
         .join("\n-------------------\n\n");
       const blob = new Blob([content], { type: "text/plain" });
       const a = document.createElement("a");
@@ -1329,19 +1372,19 @@
         container.innerHTML = `
           <div class="empty-state">
             <h2>Hello, ${firstName}</h2>
-            <p>Ask Quartz anything, analyze notes/images, write code, or generate visuals.</p>
+            <p>Ask Quartz anything, import files with +, use voice command on the right, or create pictures.</p>
             <div class="starter-grid">
-              <div class="starter-card" onclick="useStarter('qa', 'Explain the core laws of Physics in simple terms')">
-                <strong>Precise Q&A</strong>
-                <span>Clear, accurate answers to any question.</span>
+              <div class="starter-card" onclick="useStarter('studies', 'Summarize key study concepts and important exam points for: ')">
+                <strong>Studies</strong>
+                <span>Structured notes, key concepts, and study breakdowns.</span>
               </div>
-              <div class="starter-card" onclick="useStarter('guess', 'Predict high-probability exam questions for: ')">
-                <strong>Guess Paper</strong>
-                <span>Important exam topics & likely short/long questions.</span>
+              <div class="starter-card" onclick="useStarter('image', 'Minimalist monochrome architectural studio scene, dramatic light')">
+                <strong>Images</strong>
+                <span>Generate high-contrast pictures and visual concepts.</span>
               </div>
-              <div class="starter-card" onclick="useStarter('image', 'Minimalist monochrome architectural sculpture, dramatic studio lighting')">
-                <strong>Image Studio</strong>
-                <span>Generate high-quality AI visuals from text.</span>
+              <div class="starter-card" onclick="useStarter('general', 'Give me a clear, structured answer on: ')">
+                <strong>Quick Answer</strong>
+                <span>Direct, clean responses for everyday questions.</span>
               </div>
             </div>
           </div>`;
@@ -1377,7 +1420,7 @@
         if (m.imageUrl) {
           const img = document.createElement("img");
           img.src = m.imageUrl;
-          img.alt = "Quartz visual";
+          img.alt = "Quartz picture";
           bubble.appendChild(img);
         }
 
@@ -1408,7 +1451,7 @@
       });
 
       if (isThinking) {
-        const label = currentMode === "image" ? "Quartz is creating your image..." : "Quartz is thinking...";
+        const label = currentMode === "image" ? "Quartz is generating your picture..." : "Quartz is thinking...";
         const thinkRow = document.createElement("div");
         thinkRow.className = "msg-row ai";
         thinkRow.innerHTML = `
@@ -1420,20 +1463,20 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function createCanvasPreviewImage(promptText) {
+    function createPictureCanvas(promptText) {
       const canvas = document.createElement("canvas");
       canvas.width = 768;
       canvas.height = 440;
       const ctx = canvas.getContext("2d");
 
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#09090B");
+      grad.addColorStop(0, "#050507");
       grad.addColorStop(0.5, "#18181D");
       grad.addColorStop(1, "#09090B");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.strokeStyle = "rgba(255,255,255,0.10)";
       ctx.lineWidth = 1;
       for (let x = 40; x < canvas.width; x += 48) {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
@@ -1448,7 +1491,7 @@
 
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "700 22px Inter, sans-serif";
-      ctx.fillText("QUARTZ STUDIO • VISUAL CONCEPT", 68, 92);
+      ctx.fillText("QUARTZ PICTURE STUDIO", 68, 92);
 
       ctx.fillStyle = "#D4D4D8";
       ctx.font = "500 18px Inter, sans-serif";
@@ -1469,77 +1512,73 @@
 
       ctx.fillStyle = "#A1A1AA";
       ctx.font = "400 13px Inter, sans-serif";
-      ctx.fillText("Monochrome Render Preview • Quartz Workspace", 68, canvas.height - 64);
+      ctx.fillText("Monochrome Visual Output • Quartz AI", 68, canvas.height - 64);
 
       return canvas.toDataURL("image/png");
     }
 
-    function buildSmartResponse(promptText, mode, hasImage) {
+    function wantsPicture(promptText) {
+      if (currentMode === "image") return true;
+      return /\b(picture|photo|image|draw|illustration|sketch|artwork|render)\b/i.test(promptText);
+    }
+
+    function buildSmartResponse(promptText, mode, fileName, fileText, hadImage) {
       const clean = promptText.trim();
-      const lower = clean.toLowerCase();
 
-      if (mode === "guess") {
-        return `## Guess Paper & Exam Focus: ${clean}\n\n` +
-          `### High-Probability Core Concepts\n` +
-          `* Fundamental definitions, core principles, and standard SI/notation rules\n` +
-          `* Key comparisons, exceptions, and step-by-step derivations\n` +
-          `* Practical applications and real-world examples\n\n` +
-          `### Likely Short Questions\n` +
-          `1. Define the core principles of **${clean}** with one clear example.\n` +
-          `2. Differentiate between the main sub-types or cases in **${clean}**.\n` +
-          `3. State two common mistakes or edge cases to watch out for.\n\n` +
-          `### Likely Long / Analytical Questions\n` +
-          `* Explain the complete mechanism, theory, or working process of **${clean}** with neat headings and key formulas/steps.`;
+      if (mode === "studies") {
+        const fileSection = fileName
+          ? `\n\n### Imported Study Material (${fileName})\n` +
+            (fileText
+              ? `Preview excerpt:\n\`\`\`text\n${fileText.slice(0, 600)}\n\`\`\``
+              : `* Attached visual/reference file ready for review.`)
+          : "";
+
+        return `## Studies Guide: ${clean}\n\n` +
+          `### Key Concepts & Definitions\n` +
+          `* Core definitions, foundational principles, and main terminology for **${clean}**\n` +
+          `* Step-by-step mechanisms, formulas, or logical rules\n\n` +
+          `### Revision & Exam Points\n` +
+          `* **Short Focus:** Key terms, comparisons, and quick definitions\n` +
+          `* **Long Focus:** Complete explanation, examples, and structured flow\n` +
+          `* **Quick Recap:** Summarize **${clean}** in your own words before moving to the next topic.${fileSection}`;
       }
 
-      if (mode === "code") {
-        return `## Study & Code Breakdown: ${clean}\n\n` +
-          `Here is a clean starter template you can adapt right away:\n\n` +
-          `\`\`\`javascript\nfunction solveTopic(input) {\n  if (!input) return "Provide a topic or problem statement.";\n  return {\n    topic: input,\n    steps: [\n      "1. Identify given values, definitions, and constraints",\n      "2. Apply the relevant rule, formula, or algorithm",\n      "3. Verify the result and check edge cases"\n    ]\n  };\n}\n\nconsole.log(solveTopic(${JSON.stringify(clean)}));\n\`\`\`\n\n` +
-          `### Key Study Tips\n` +
-          `* Break the problem down into small testable parts before writing full logic.\n` +
-          `* Trace inputs and outputs step by step to spot errors early.`;
-      }
-
-      if (lower.includes("physics")) {
-        return `## Physics — Overview\n\n` +
-          `**Physics** is the natural science that studies matter, energy, space, time, and how fundamental forces govern the universe.\n\n` +
-          `### Core Branches\n` +
-          `* **Mechanics:** Motion, forces, momentum, work, and energy\n` +
-          `* **Thermodynamics:** Heat, temperature, entropy, and energy transfer\n` +
-          `* **Electromagnetism:** Electric charges, magnetic fields, currents, and waves\n` +
-          `* **Optics & Modern Physics:** Light behavior, quantum phenomena, and atomic structure`;
-      }
-
-      const imageNote = hasImage
-        ? `\n\n### Attached Image Note\n* Your uploaded image has been attached to this chat thread for reference and note export.`
+      const attachNote = fileName
+        ? `\n\n### Imported File: ${fileName}\n` +
+          (fileText
+            ? `\`\`\`text\n${fileText.slice(0, 500)}\n\`\`\``
+            : `* Image attached (${hadImage ? "visual ready" : "file attached"}).`)
         : "";
 
       return `## ${clean}\n\n` +
-        `Here is a clear, structured summary for **${clean}**:\n\n` +
-        `* **Core Idea:** Focus on the main definition, governing rules, and why the concept matters.\n` +
-        `* **Step-by-Step Breakdown:** Organize key points into clear sub-topics so revision stays fast and structured.\n` +
-        `* **Quick Recap:** Summarize the main takeaway in one or two concise lines before moving to practice questions.${imageNote}`;
+        `Here is a clear, structured response for **${clean}**:\n\n` +
+        `* **Summary:** Direct overview of the main concept and key points.\n` +
+        `* **Details:** Organized breakdown so everything is easy to read and copy.\n` +
+        `* **Next Step:** Ask to expand any section, generate a picture, or prepare study notes.${attachNote}`;
     }
 
     async function handleSend() {
       const sendBtn = document.getElementById("send-btn");
       const text = promptEl.value.trim();
-      if ((!text && !attachedImageBase64) || isThinking) return;
+      const hasAttachment = Boolean(attachedImageDataUrl || attachedFileName);
+      if ((!text && !hasAttachment) || isThinking) return;
 
       if (!activeChatId) newChat();
       const current = chats.find((c) => c.id === activeChatId);
       if (!current) return;
 
-      const finalUserText = text || "Analyze this attached image.";
+      const finalUserText = text || (attachedFileName ? `Imported: ${attachedFileName}` : "Analyze imported file.");
       if (current.title === "New chat") {
         current.title = finalUserText.slice(0, 30) + (finalUserText.length > 30 ? "..." : "");
       }
 
-      const hadImage = Boolean(attachedImageBase64);
+      const hadImage = Boolean(attachedImageDataUrl);
+      const savedFileName = attachedFileName;
+      const savedFileText = attachedFileText;
+
       const userMsgObj = { role: "user", text: finalUserText };
-      if (attachedImageBase64) {
-        userMsgObj.imageUrl = `data:${attachedImageMime};base64,${attachedImageBase64}`;
+      if (attachedImageDataUrl) {
+        userMsgObj.imageUrl = attachedImageDataUrl;
       }
 
       clearAttachment();
@@ -1551,38 +1590,50 @@
       saveChats();
       renderActiveChat();
 
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => setTimeout(r, 420));
 
       try {
         if (PROXY_ENDPOINT.trim()) {
           const res = await fetch(PROXY_ENDPOINT.trim(), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: finalUserText, mode: currentMode })
+            body: JSON.stringify({ prompt: finalUserText, mode: currentMode, fileName: savedFileName })
           });
           const data = await res.json();
-          if (data?.reply) {
-            current.messages.push({ role: "ai", text: data.reply });
+          if (data?.reply || data?.imageUrl) {
+            current.messages.push({
+              role: "ai",
+              text: data.reply || "Generated result:",
+              imageUrl: data.imageUrl || null
+            });
+          } else if (wantsPicture(finalUserText)) {
+            current.messages.push({
+              role: "ai",
+              text: "Generated picture for your prompt:",
+              imageUrl: createPictureCanvas(finalUserText)
+            });
           } else {
-            current.messages.push({ role: "ai", text: buildSmartResponse(finalUserText, currentMode, hadImage) });
+            current.messages.push({
+              role: "ai",
+              text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
+            });
           }
-        } else if (currentMode === "image") {
-          const imgUrl = createCanvasPreviewImage(finalUserText);
+        } else if (wantsPicture(finalUserText)) {
           current.messages.push({
             role: "ai",
-            text: "Generated monochrome visual preview for your prompt:",
-            imageUrl: imgUrl
+            text: "Generated picture for your prompt:",
+            imageUrl: createPictureCanvas(finalUserText)
           });
         } else {
           current.messages.push({
             role: "ai",
-            text: buildSmartResponse(finalUserText, currentMode, hadImage)
+            text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
           });
         }
       } catch {
         current.messages.push({
           role: "ai",
-          text: buildSmartResponse(finalUserText, currentMode, hadImage)
+          text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
         });
       }
 
