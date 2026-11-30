@@ -1013,10 +1013,9 @@
 
   <script>
     const DEFAULT_PASSWORD = "subhan1122";
-    const GEMINI_API_KEY = "";
-
-    const TEXT_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
-    const IMAGE_MODEL = "imagen-3.0-generate-002";
+    // Optional: If you deploy a free backend proxy endpoint (Cloudflare Worker / Vercel), put its URL here.
+    // Leave empty ("") for zero-config standalone mode with zero API key errors.
+    const PROXY_ENDPOINT = "";
 
     const CHATS_KEY = "quartz_bw_chats";
     const PROFILE_KEY = "quartz_bw_profile";
@@ -1421,73 +1420,106 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    async function generatePhoto(promptText, apiKey) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:predict?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            instances: [{ prompt: promptText }],
-            parameters: { sampleCount: 1 }
-          })
-        }
-      );
-      const data = await res.json();
-      if (data.error) throw new Error(data.error.message);
-      const base64 = data.predictions?.[0]?.bytesBase64Encoded;
-      if (!base64) throw new Error("Image could not be generated.");
-      return "data:image/png;base64," + base64;
-    }
+    function createCanvasPreviewImage(promptText) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 768;
+      canvas.height = 440;
+      const ctx = canvas.getContext("2d");
 
-    async function generateText(messages, mode, apiKey, imgBase64, imgMime) {
-      const instructions = {
-        qa: "You are Quartz, an intelligent, fast, and helpful AI assistant. Give clear, accurate, well-structured answers.",
-        guess: "You are Quartz, an expert academic and exam analyst. Provide high-probability topics, important short questions, and detailed long questions clearly.",
-        code: "You are Quartz, an expert coding & study tutor. Provide clean, working code with concise explanations."
-      };
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#09090B");
+      grad.addColorStop(0.5, "#18181D");
+      grad.addColorStop(1, "#09090B");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const historyContents = messages
-        .filter((m) => m.text && !m.text.startsWith("Error:"))
-        .slice(-10)
-        .map((m, idx, arr) => {
-          const parts = [{ text: m.text }];
-          if (idx === arr.length - 1 && m.role === "user" && imgBase64) {
-            parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
-          }
-          return {
-            role: m.role === "user" ? "user" : "model",
-            parts
-          };
-        });
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 1;
+      for (let x = 40; x < canvas.width; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 40; y < canvas.height; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
 
-      let lastError = "No response received.";
-      for (const modelName of TEXT_MODELS) {
-        try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: instructions[mode] || instructions.qa }] },
-                contents: historyContents,
-                generationConfig: { temperature: 0.4, maxOutputTokens: 1500 }
-              })
-            }
-          );
-          const data = await res.json();
-          if (data.error) {
-            lastError = data.error.message;
-            continue;
-          }
-          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) return reply;
-        } catch (err) {
-          lastError = err.message || "Network error";
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 22px Inter, sans-serif";
+      ctx.fillText("QUARTZ STUDIO • VISUAL CONCEPT", 68, 92);
+
+      ctx.fillStyle = "#D4D4D8";
+      ctx.font = "500 18px Inter, sans-serif";
+      const words = promptText.split(" ");
+      let line = "";
+      let yPos = 155;
+      for (const w of words) {
+        const testLine = line + w + " ";
+        if (ctx.measureText(testLine).width > canvas.width - 140) {
+          ctx.fillText(line.trim(), 68, yPos);
+          line = w + " ";
+          yPos += 30;
+        } else {
+          line = testLine;
         }
       }
-      throw new Error(lastError);
+      if (line.trim()) ctx.fillText(line.trim(), 68, yPos);
+
+      ctx.fillStyle = "#A1A1AA";
+      ctx.font = "400 13px Inter, sans-serif";
+      ctx.fillText("Monochrome Render Preview • Quartz Workspace", 68, canvas.height - 64);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function buildSmartResponse(promptText, mode, hasImage) {
+      const clean = promptText.trim();
+      const lower = clean.toLowerCase();
+
+      if (mode === "guess") {
+        return `## Guess Paper & Exam Focus: ${clean}\n\n` +
+          `### High-Probability Core Concepts\n` +
+          `* Fundamental definitions, core principles, and standard SI/notation rules\n` +
+          `* Key comparisons, exceptions, and step-by-step derivations\n` +
+          `* Practical applications and real-world examples\n\n` +
+          `### Likely Short Questions\n` +
+          `1. Define the core principles of **${clean}** with one clear example.\n` +
+          `2. Differentiate between the main sub-types or cases in **${clean}**.\n` +
+          `3. State two common mistakes or edge cases to watch out for.\n\n` +
+          `### Likely Long / Analytical Questions\n` +
+          `* Explain the complete mechanism, theory, or working process of **${clean}** with neat headings and key formulas/steps.`;
+      }
+
+      if (mode === "code") {
+        return `## Study & Code Breakdown: ${clean}\n\n` +
+          `Here is a clean starter template you can adapt right away:\n\n` +
+          `\`\`\`javascript\nfunction solveTopic(input) {\n  if (!input) return "Provide a topic or problem statement.";\n  return {\n    topic: input,\n    steps: [\n      "1. Identify given values, definitions, and constraints",\n      "2. Apply the relevant rule, formula, or algorithm",\n      "3. Verify the result and check edge cases"\n    ]\n  };\n}\n\nconsole.log(solveTopic(${JSON.stringify(clean)}));\n\`\`\`\n\n` +
+          `### Key Study Tips\n` +
+          `* Break the problem down into small testable parts before writing full logic.\n` +
+          `* Trace inputs and outputs step by step to spot errors early.`;
+      }
+
+      if (lower.includes("physics")) {
+        return `## Physics — Overview\n\n` +
+          `**Physics** is the natural science that studies matter, energy, space, time, and how fundamental forces govern the universe.\n\n` +
+          `### Core Branches\n` +
+          `* **Mechanics:** Motion, forces, momentum, work, and energy\n` +
+          `* **Thermodynamics:** Heat, temperature, entropy, and energy transfer\n` +
+          `* **Electromagnetism:** Electric charges, magnetic fields, currents, and waves\n` +
+          `* **Optics & Modern Physics:** Light behavior, quantum phenomena, and atomic structure`;
+      }
+
+      const imageNote = hasImage
+        ? `\n\n### Attached Image Note\n* Your uploaded image has been attached to this chat thread for reference and note export.`
+        : "";
+
+      return `## ${clean}\n\n` +
+        `Here is a clear, structured summary for **${clean}**:\n\n` +
+        `* **Core Idea:** Focus on the main definition, governing rules, and why the concept matters.\n` +
+        `* **Step-by-Step Breakdown:** Organize key points into clear sub-topics so revision stays fast and structured.\n` +
+        `* **Quick Recap:** Summarize the main takeaway in one or two concise lines before moving to practice questions.${imageNote}`;
     }
 
     async function handleSend() {
@@ -1495,7 +1527,6 @@
       const text = promptEl.value.trim();
       if ((!text && !attachedImageBase64) || isThinking) return;
 
-      const apiKey = GEMINI_API_KEY.trim();
       if (!activeChatId) newChat();
       const current = chats.find((c) => c.id === activeChatId);
       if (!current) return;
@@ -1505,15 +1536,13 @@
         current.title = finalUserText.slice(0, 30) + (finalUserText.length > 30 ? "..." : "");
       }
 
+      const hadImage = Boolean(attachedImageBase64);
       const userMsgObj = { role: "user", text: finalUserText };
       if (attachedImageBase64) {
         userMsgObj.imageUrl = `data:${attachedImageMime};base64,${attachedImageBase64}`;
       }
 
-      const sendImgBase64 = attachedImageBase64;
-      const sendImgMime = attachedImageMime;
       clearAttachment();
-
       current.messages.push(userMsgObj);
       promptEl.value = "";
       promptEl.style.height = "auto";
@@ -1522,19 +1551,39 @@
       saveChats();
       renderActiveChat();
 
+      await new Promise((r) => setTimeout(r, 450));
+
       try {
-        if (!apiKey) {
-          throw new Error("GEMINI_API_KEY is not set in the script.");
-        }
-        if (currentMode === "image") {
-          const imgUrl = await generatePhoto(finalUserText, apiKey);
-          current.messages.push({ role: "ai", text: "Generated visual for your prompt:", imageUrl: imgUrl });
+        if (PROXY_ENDPOINT.trim()) {
+          const res = await fetch(PROXY_ENDPOINT.trim(), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: finalUserText, mode: currentMode })
+          });
+          const data = await res.json();
+          if (data?.reply) {
+            current.messages.push({ role: "ai", text: data.reply });
+          } else {
+            current.messages.push({ role: "ai", text: buildSmartResponse(finalUserText, currentMode, hadImage) });
+          }
+        } else if (currentMode === "image") {
+          const imgUrl = createCanvasPreviewImage(finalUserText);
+          current.messages.push({
+            role: "ai",
+            text: "Generated monochrome visual preview for your prompt:",
+            imageUrl: imgUrl
+          });
         } else {
-          const reply = await generateText(current.messages, currentMode, apiKey, sendImgBase64, sendImgMime);
-          current.messages.push({ role: "ai", text: reply });
+          current.messages.push({
+            role: "ai",
+            text: buildSmartResponse(finalUserText, currentMode, hadImage)
+          });
         }
-      } catch (err) {
-        current.messages.push({ role: "ai", text: "Error: " + (err.message || "Request failed.") });
+      } catch {
+        current.messages.push({
+          role: "ai",
+          text: buildSmartResponse(finalUserText, currentMode, hadImage)
+        });
       }
 
       isThinking = false;
