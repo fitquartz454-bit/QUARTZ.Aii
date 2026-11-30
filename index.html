@@ -868,7 +868,6 @@
     .spin-spark { animation: spinSpark 2s infinite linear; }
     @keyframes spinSpark { to { transform: rotate(360deg); } }
 
-    /* ================= PLUS (+) MENU POPOVER (MATCHING SCREENSHOT) ================= */
     #plus-menu-popover {
       display: none;
       position: absolute;
@@ -933,7 +932,6 @@
       border-top: 1px solid var(--border);
     }
 
-    /* ================= GEMINI BOTTOM PROMPT BOX ================= */
     #attach-preview-bar {
       display: none;
       max-width: 760px;
@@ -1318,7 +1316,6 @@
           <textarea id="prompt-input" rows="1" placeholder="Ask Quartz"></textarea>
 
           <div class="prompt-bottom-bar">
-            <!-- Left: + Button & Popover Menu -->
             <div class="prompt-left-tools">
               <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
 
@@ -1329,71 +1326,38 @@
                 </svg>
               </button>
 
-              <!-- PLUS (+) DROPDOWN MENU (MATCHING SCREENSHOT) -->
               <div id="plus-menu-popover" onclick="event.stopPropagation()">
                 <button class="plus-menu-item" onclick="openFilePicker('all')">
-                  <span class="plus-menu-left">
-                    <span>📎</span>
-                    <span>Upload files</span>
-                  </span>
+                  <span class="plus-menu-left"><span>📎</span><span>Upload files</span></span>
                 </button>
-
                 <button class="plus-menu-item" onclick="openFilePicker('doc')">
-                  <span class="plus-menu-left">
-                    <span>△</span>
-                    <span>Add from Drive</span>
-                  </span>
+                  <span class="plus-menu-left"><span>△</span><span>Add from Drive</span></span>
                 </button>
-
                 <button class="plus-menu-item" onclick="openFilePicker('image')">
-                  <span class="plus-menu-left">
-                    <span>✳</span>
-                    <span>Google Photos</span>
-                  </span>
+                  <span class="plus-menu-left"><span>✳</span><span>Google Photos</span></span>
                 </button>
-
                 <div class="plus-menu-divider"></div>
-
                 <button class="plus-menu-item" onclick="triggerSearchGoogleTool()">
-                  <span class="plus-menu-left">
-                    <span>🔍</span>
-                    <span>Search Google</span>
-                  </span>
+                  <span class="plus-menu-left"><span>🔍</span><span>Search Google</span></span>
                 </button>
-
                 <button class="plus-menu-item" onclick="triggerCreateImageTool()">
-                  <span class="plus-menu-left">
-                    <span>🖼</span>
-                    <span>Create image</span>
-                  </span>
+                  <span class="plus-menu-left"><span>🖼</span><span>Create image</span></span>
                 </button>
-
                 <button class="plus-menu-item" onclick="toggleMoreToolsSub()">
-                  <span class="plus-menu-left">
-                    <span>•••</span>
-                    <span>More tools</span>
-                  </span>
+                  <span class="plus-menu-left"><span>•••</span><span>More tools</span></span>
                   <span>&gt;</span>
                 </button>
-
                 <div id="more-tools-sub">
                   <button class="plus-menu-item" onclick="setMode('studies'); closePlusMenu();">
-                    <span class="plus-menu-left">
-                      <span>🎓</span>
-                      <span>Studies mode</span>
-                    </span>
+                    <span class="plus-menu-left"><span>🎓</span><span>Studies mode</span></span>
                   </button>
                   <button class="plus-menu-item" onclick="closePlusMenu(); toggleVoiceInput();">
-                    <span class="plus-menu-left">
-                      <span>🎤</span>
-                      <span>Voice input</span>
-                    </span>
+                    <span class="plus-menu-left"><span>🎤</span><span>Voice input</span></span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- Right: Microphone Voice Command & Send -->
             <div class="prompt-right-tools">
               <button class="prompt-icon-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Use microphone">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1906,6 +1870,64 @@
       setTimeout(() => { btn.innerText = "Copy code"; }, 1500);
     }
 
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function getRealImageUrl(promptText) {
+      const cleaned = promptText
+        .replace(/\b(picture|photo|image|draw|create|generate|make|bana\s*do|bana|kar|do|ki|ka|of|a|an|the|pic|tasveer)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim() || promptText.trim();
+
+      const encodedPrompt = encodeURIComponent(
+        `${cleaned}, realistic photograph, high detail, natural lighting, sharp focus`
+      );
+      const seed = hashString(promptText.toLowerCase()) % 100000;
+      return `https://image.pollinations.ai/prompt/${encodedPrompt}?width=800&height=460&seed=${seed}&nologo=true`;
+    }
+
+    function buildFallbackCardDataUrl(labelText) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 800;
+      canvas.height = 460;
+      const ctx = canvas.getContext("2d");
+      const prefs = getPrefs();
+
+      const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bgGrad.addColorStop(0, "#14161F");
+      bgGrad.addColorStop(1, "#1C1F2B");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#E3E3E3";
+      ctx.font = "600 22px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(labelText || "Quartz Image").slice(0, 64), 400, 205);
+
+      ctx.fillStyle = "#8E918F";
+      ctx.font = "500 13px Inter, sans-serif";
+      ctx.fillText("Image source unavailable right now — check connection or retry", 400, 236);
+      ctx.textAlign = "left";
+
+      if (prefs.watermark !== false) {
+        ctx.fillStyle = "#8E918F";
+        ctx.font = "500 12px Inter, sans-serif";
+        ctx.fillText("Quartz • Image Preview", 28, canvas.height - 20);
+      }
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function generatePictureFromPrompt(promptText) {
+      return getRealImageUrl(promptText);
+    }
+
     function renderActiveChat() {
       const container = document.getElementById("chat-container");
       const chatBox = document.getElementById("chat-box");
@@ -1925,7 +1947,7 @@
             <div class="where-start-line">Where should we start?</div>
 
             <div class="gemini-chip-row">
-              <button class="gemini-chip" onclick="useStarter('image', 'Draw mountains at sunset with stars and a calm lake')">
+              <button class="gemini-chip" onclick="useStarter('image', 'Create a realistic photo of a banana')">
                 <span>🖼</span>
                 <span>Create image</span>
               </button>
@@ -1979,7 +2001,12 @@
           if (m.imageUrl) {
             const img = document.createElement("img");
             img.src = m.imageUrl;
-            img.alt = "Generated picture";
+            img.alt = m.text || "Generated picture";
+            img.loading = "lazy";
+            img.onerror = () => {
+              img.onerror = null;
+              img.src = buildFallbackCardDataUrl(m.text || "Quartz Image");
+            };
             body.appendChild(img);
           }
 
@@ -2008,8 +2035,8 @@
           if (m.imageUrl) {
             const dlBtn = document.createElement("button");
             dlBtn.className = "toolbar-chip";
-            dlBtn.innerText = "↓ Download";
-            dlBtn.onclick = () => downloadImage(m.imageUrl, m.text || "quartz_image");
+            dlBtn.innerText = "↓ Open / Save";
+            dlBtn.onclick = () => window.open(m.imageUrl, "_blank", "noopener,noreferrer");
             toolbar.appendChild(dlBtn);
           }
 
@@ -2034,161 +2061,9 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function generatePictureFromPrompt(promptText) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 460;
-      const ctx = canvas.getContext("2d");
-      const q = promptText.toLowerCase();
-      const prefs = getPrefs();
-
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      skyGrad.addColorStop(0, "#0A0D14");
-      skyGrad.addColorStop(0.55, "#1A1E2E");
-      skyGrad.addColorStop(1, "#131314");
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const isNight = /\b(night|star|moon|space|galaxy)\b/.test(q);
-      const orbX = isNight ? 620 : 580;
-      const orbY = 125;
-      const orbR = isNight ? 36 : 48;
-
-      const glow = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, orbR * 2.8);
-      glow.addColorStop(0, "rgba(168, 199, 250, 0.45)");
-      glow.addColorStop(1, "rgba(168, 199, 250, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(orbX, orbY, orbR * 2.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (isNight || /\b(sky|star|dream|fantasy)\b/.test(q)) {
-        ctx.fillStyle = "rgba(255,255,255,0.8)";
-        for (let i = 0; i < 45; i++) {
-          const sx = ((i * 97) % (canvas.width - 60)) + 30;
-          const sy = ((i * 53) % 190) + 25;
-          const sr = (i % 3 === 0) ? 2.2 : 1.2;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      if (/\b(city|building|skyline|tower|urban|street)\b/.test(q)) {
-        const buildings = [
-          { x: 60, w: 75, h: 170 },
-          { x: 148, w: 95, h: 235 },
-          { x: 256, w: 68, h: 145 },
-          { x: 338, w: 110, h: 265 },
-          { x: 462, w: 82, h: 195 },
-          { x: 558, w: 100, h: 220 },
-          { x: 672, w: 70, h: 160 }
-        ];
-        buildings.forEach((b, idx) => {
-          const yTop = canvas.height - 75 - b.h;
-          ctx.fillStyle = idx % 2 === 0 ? "#1E2230" : "#282D3F";
-          ctx.fillRect(b.x, yTop, b.w, b.h);
-          ctx.strokeStyle = "rgba(168,199,250,0.35)";
-          ctx.strokeRect(b.x, yTop, b.w, b.h);
-
-          ctx.fillStyle = "rgba(255,255,255,0.7)";
-          for (let wy = yTop + 14; wy < canvas.height - 92; wy += 22) {
-            for (let wx = b.x + 12; wx < b.x + b.w - 14; wx += 18) {
-              if ((wx + wy) % 3 !== 0) {
-                ctx.fillRect(wx, wy, 7, 10);
-              }
-            }
-          }
-        });
-      } else if (/\b(mountain|hill|peak|valley|cliff|landscape)\b/.test(q)) {
-        ctx.fillStyle = "#1E2333";
-        ctx.beginPath();
-        ctx.moveTo(0, canvas.height - 75);
-        ctx.lineTo(180, 175);
-        ctx.lineTo(360, 275);
-        ctx.lineTo(540, 155);
-        ctx.lineTo(800, 255);
-        ctx.lineTo(800, canvas.height - 75);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#2C334A";
-        ctx.beginPath();
-        ctx.moveTo(90, canvas.height - 75);
-        ctx.lineTo(310, 145);
-        ctx.lineTo(530, canvas.height - 75);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "rgba(168,199,250,0.45)";
-        ctx.stroke();
-      } else if (/\b(ocean|sea|water|wave|beach|lake|river)\b/.test(q)) {
-        const waterGrad = ctx.createLinearGradient(0, 250, 0, canvas.height - 65);
-        waterGrad.addColorStop(0, "#1A253A");
-        waterGrad.addColorStop(1, "#0E131E");
-        ctx.fillStyle = waterGrad;
-        ctx.fillRect(0, 250, canvas.width, canvas.height - 315);
-
-        ctx.strokeStyle = "rgba(168,199,250,0.4)";
-        ctx.lineWidth = 1.6;
-        for (let wy = 270; wy < canvas.height - 80; wy += 22) {
-          ctx.beginPath();
-          for (let wx = 40; wx < canvas.width - 40; wx += 20) {
-            const offset = Math.sin((wx + wy) * 0.04) * 6;
-            if (wx === 40) ctx.moveTo(wx, wy + offset);
-            else ctx.lineTo(wx, wy + offset);
-          }
-          ctx.stroke();
-        }
-      } else {
-        const ringGrad = ctx.createLinearGradient(140, 130, 340, 330);
-        ringGrad.addColorStop(0, "#4285F4");
-        ringGrad.addColorStop(0.5, "#9B72CB");
-        ringGrad.addColorStop(1, "#D96570");
-
-        ctx.strokeStyle = ringGrad;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(240, 235, 110, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = "#1E1F20";
-        ctx.beginPath();
-        ctx.arc(240, 235, 76, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = "#131314";
-      ctx.fillRect(0, canvas.height - 75, canvas.width, 75);
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height - 75);
-      ctx.lineTo(canvas.width, canvas.height - 75);
-      ctx.stroke();
-
-      ctx.fillStyle = "#E3E3E3";
-      ctx.font = "600 17px Inter, sans-serif";
-      const cleanTitle = promptText.trim().slice(0, 68) + (promptText.trim().length > 68 ? "..." : "");
-      ctx.fillText(cleanTitle, 28, canvas.height - 38);
-
-      const wmText = prefs.watermark === false ? "Quartz" : "Quartz • Generated Image";
-      ctx.fillStyle = "#8E918F";
-      ctx.font = "500 12px Inter, sans-serif";
-      ctx.fillText(wmText, 28, canvas.height - 16);
-
-      return canvas.toDataURL("image/png");
-    }
-
     function wantsPicture(promptText) {
       if (currentMode === "image") return true;
-      return /\b(picture|photo|image|draw|illustration|sketch|artwork|render|bana\s*do|tasveer)\b/i.test(promptText);
+      return /\b(picture|photo|image|draw|illustration|sketch|artwork|render|bana\s*do|tasveer|pic)\b/i.test(promptText);
     }
 
     function buildSmartResponse(promptText, mode, fileName, fileText, hadImage) {
