@@ -38,18 +38,34 @@
       overflow: hidden;
     }
 
+    body.light-theme {
+      --bg-main: #F8F9FA;
+      --bg-sidebar: #F1F3F4;
+      --bg-surface: #FFFFFF;
+      --bg-card: #F3F4F6;
+      --bg-input: #FFFFFF;
+      --border: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.18);
+      --accent: #111115;
+      --accent-hover: #27272A;
+      --accent-text: #FFFFFF;
+      --text-main: #111115;
+      --text-secondary: #3F3F46;
+      --text-muted: #71717A;
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.26); }
+    ::-webkit-scrollbar-thumb { background: rgba(161, 161, 170, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(161, 161, 170, 0.4); }
 
     /* ================= WELCOME SPLASH ANIMATION ================= */
     #welcome-splash {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      z-index: 120;
       background:
-        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08), transparent 55%),
+        radial-gradient(circle at 50% 42%, rgba(96, 165, 250, 0.12), transparent 55%),
         var(--bg-sidebar);
       display: flex;
       flex-direction: column;
@@ -67,16 +83,16 @@
     }
 
     .splash-gem {
-      width: 78px;
-      height: 78px;
-      border-radius: 22px;
-      background: #111115;
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 20px;
-      box-shadow: 0 0 45px rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 50px rgba(139, 92, 246, 0.22);
       animation: floatGem 2.4s ease-in-out infinite, popIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
@@ -84,7 +100,7 @@
       font-size: 36px;
       font-weight: 800;
       letter-spacing: -0.035em;
-      background: linear-gradient(180deg, #FFFFFF 0%, #A1A1AA 100%);
+      background: linear-gradient(90deg, #60A5FA, #C084FC, #F472B6, #34D399);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       opacity: 0;
@@ -113,7 +129,7 @@
     .splash-bar {
       height: 100%;
       width: 0%;
-      background: #FFFFFF;
+      background: linear-gradient(90deg, #4285F4, #9B72CB, #D96570, #34D399);
       border-radius: 999px;
       animation: loadProgress 1.8s ease-in-out 0.4s forwards;
     }
@@ -146,7 +162,7 @@
       align-items: center;
       padding: 20px;
       background:
-        radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.06), transparent 50%),
+        radial-gradient(circle at 50% 15%, rgba(139, 92, 246, 0.08), transparent 50%),
         var(--bg-main);
     }
 
@@ -158,7 +174,7 @@
       width: 100%;
       max-width: 410px;
       text-align: center;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
       animation: slideUpFade 0.5s ease;
     }
 
@@ -186,8 +202,8 @@
     }
 
     .auth-tab.active {
-      background: #FFFFFF;
-      color: #09090B;
+      background: var(--accent);
+      color: var(--accent-text);
     }
 
     .auth-card h1 {
@@ -217,7 +233,7 @@
     }
 
     .auth-card input:focus {
-      border-color: #FFFFFF;
+      border-color: var(--text-main);
     }
 
     .btn-primary {
@@ -233,7 +249,7 @@
     }
 
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-primary:disabled { background: #27272A; border-color: #27272A; color: #71717A; cursor: not-allowed; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .divider-or {
       display: flex;
@@ -259,8 +275,8 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: #18181D;
-      color: #FFFFFF;
+      background: var(--bg-card);
+      color: var(--text-main);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
       padding: 11px 16px;
@@ -270,7 +286,7 @@
       transition: 0.15s;
     }
 
-    .btn-google:hover { background: #222229; border-color: #FFFFFF; }
+    .btn-google:hover { border-color: var(--text-main); }
 
     #google-link-box {
       display: none;
@@ -301,6 +317,7 @@
       display: none;
       height: 100vh;
       width: 100%;
+      position: relative;
     }
 
     aside {
@@ -312,6 +329,8 @@
       padding: 12px;
       gap: 8px;
       transition: width 0.2s ease, padding 0.2s ease;
+      position: relative;
+      z-index: 25;
     }
 
     aside.collapsed {
@@ -339,7 +358,7 @@
       font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.025em;
-      color: #FFFFFF;
+      color: var(--text-main);
     }
 
     .icon-btn {
@@ -392,15 +411,15 @@
       cursor: pointer;
     }
 
-    .mini-action:hover { color: #FFFFFF; }
+    .mini-action:hover { color: var(--text-main); }
 
     /* History section placed above options */
     .history-block {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 195px;
-      min-height: 88px;
+      max-height: 175px;
+      min-height: 76px;
     }
 
     #history-list {
@@ -412,7 +431,7 @@
     }
 
     .history-item {
-      padding: 8px 12px;
+      padding: 7px 12px;
       border-radius: 999px;
       background: transparent;
       border: 1px solid transparent;
@@ -433,7 +452,7 @@
 
     .history-item.active {
       background: var(--bg-card);
-      color: #FFFFFF;
+      color: var(--text-main);
       border-color: var(--border-strong);
     }
 
@@ -467,18 +486,48 @@
     }
 
     .nav-item.active {
-      background: #FFFFFF;
-      color: #09090B;
+      background: var(--accent);
+      color: var(--accent-text);
       font-weight: 600;
     }
 
-    .user-footer {
+    .side-bottom-controls {
       border-top: 1px solid var(--border);
-      padding-top: 10px;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .settings-trigger-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: left;
+    }
+
+    .settings-trigger-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .user-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      padding-top: 2px;
     }
 
     .user-chip {
@@ -492,8 +541,8 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: #FFFFFF;
-      color: #09090B;
+      background: linear-gradient(135deg, #4285F4, #9B72CB, #D96570);
+      color: #FFFFFF;
       font-size: 12px;
       font-weight: 800;
       display: flex;
@@ -521,6 +570,74 @@
       text-overflow: ellipsis;
     }
 
+    /* ================= SETTINGS POPOVER MENU ================= */
+    #settings-popover {
+      display: none;
+      position: fixed;
+      left: 286px;
+      bottom: 16px;
+      width: 286px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 10px 8px;
+      z-index: 90;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      animation: slideUpFade 0.18s ease;
+    }
+
+    .settings-group-title {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 8px 12px 4px;
+    }
+
+    .settings-row-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s;
+    }
+
+    .settings-row-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    body.light-theme .settings-row-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .settings-row-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .settings-row-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .settings-shortcut {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
     /* Main Workspace */
     main {
       flex: 1;
@@ -528,7 +645,7 @@
       flex-direction: column;
       min-width: 0;
       background:
-        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.035), transparent 42%),
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.045), transparent 42%),
         var(--bg-main);
     }
 
@@ -570,8 +687,8 @@
     }
 
     .header-chip-btn:hover {
-      border-color: #FFFFFF;
-      color: #FFFFFF;
+      border-color: var(--text-main);
+      color: var(--text-main);
     }
 
     #chat-box {
@@ -618,7 +735,7 @@
       letter-spacing: -0.035em;
       line-height: 1.15;
       margin-bottom: 10px;
-      background: linear-gradient(90deg, #FFFFFF 0%, #D4D4D8 55%, #A1A1AA 100%);
+      background: linear-gradient(90deg, #60A5FA, #C084FC, #F472B6, var(--text-main));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -659,7 +776,7 @@
     .starter-card strong {
       display: block;
       font-size: 14px;
-      color: #FFFFFF;
+      color: var(--text-main);
       margin-bottom: 6px;
     }
 
@@ -701,8 +818,8 @@
     }
 
     .user-msg {
-      background: #FFFFFF;
-      color: #09090B;
+      background: var(--accent);
+      color: var(--accent-text);
       font-weight: 500;
       border-bottom-right-radius: 6px;
       white-space: pre-wrap;
@@ -730,17 +847,17 @@
     .md-body p:last-child { margin-bottom: 0; }
     .md-body ul, .md-body ol { margin: 8px 0 10px 20px; }
     .md-body li { margin-bottom: 4px; }
-    .md-body h3, .md-body h4 { color: #FFFFFF; margin: 12px 0 6px; }
+    .md-body h3, .md-body h4 { color: var(--text-main); margin: 12px 0 6px; }
     .md-body code.inline-code {
-      background: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
+      background: rgba(161, 161, 170, 0.16);
+      color: var(--text-main);
       padding: 2px 6px;
       border-radius: 6px;
       font-family: 'Consolas', monospace;
       font-size: 13px;
     }
     .code-wrap {
-      background: #070709;
+      background: var(--bg-sidebar);
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       margin: 10px 0;
@@ -751,14 +868,14 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 14px;
-      background: #141418;
+      background: var(--bg-card);
       border-bottom: 1px solid var(--border);
       font-size: 11.5px;
       color: var(--text-muted);
     }
     .copy-code-btn {
-      background: #FFFFFF;
-      color: #09090B;
+      background: var(--accent);
+      color: var(--accent-text);
       border: none;
       border-radius: 999px;
       padding: 3px 10px;
@@ -771,7 +888,7 @@
       overflow-x: auto;
       font-family: 'Consolas', monospace;
       font-size: 13px;
-      color: #E4E4E7;
+      color: var(--text-secondary);
       line-height: 1.5;
     }
 
@@ -780,7 +897,7 @@
       gap: 12px;
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--border);
     }
 
     .msg-act-btn {
@@ -791,7 +908,7 @@
       cursor: pointer;
     }
 
-    .msg-act-btn:hover { color: #FFFFFF; }
+    .msg-act-btn:hover { color: var(--text-main); }
 
     .thinking-bubble {
       display: inline-flex;
@@ -808,7 +925,6 @@
     .spin-gem { animation: spinGem 1.8s infinite linear; }
     @keyframes spinGem { to { transform: rotate(360deg); } }
 
-    /* Attachment Preview */
     #attach-preview-bar {
       display: none;
       max-width: 780px;
@@ -820,10 +936,9 @@
       align-items: center;
       justify-content: space-between;
       font-size: 12.5px;
-      color: #FFFFFF;
+      color: var(--text-main);
     }
 
-    /* Bottom Floating Composer */
     .composer-wrap { padding: 6px 24px 20px; }
 
     .composer {
@@ -836,13 +951,12 @@
       display: flex;
       gap: 8px;
       align-items: flex-end;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       transition: border-color 0.15s, background 0.15s;
     }
 
     .composer:focus-within {
-      border-color: rgba(255, 255, 255, 0.42);
-      background: #17171C;
+      border-color: var(--text-main);
     }
 
     .tool-btn {
@@ -863,8 +977,8 @@
     }
 
     .tool-btn:hover {
-      border-color: #FFFFFF;
-      color: #FFFFFF;
+      border-color: var(--text-main);
+      color: var(--text-main);
       background: var(--bg-card);
     }
 
@@ -899,7 +1013,8 @@
     }
 
     @media (max-width: 768px) {
-      aside { position: fixed; z-index: 30; height: 100vh; }
+      aside { position: fixed; z-index: 35; height: 100vh; }
+      #settings-popover { left: 16px; right: 16px; width: auto; bottom: 72px; }
       .starter-grid { grid-template-columns: 1fr; }
       .empty-state h2 { font-size: 30px; }
       .msg { max-width: 92%; }
@@ -908,16 +1023,23 @@
 </head>
 <body>
 
-  <!-- 1. WELCOME SPLASH ANIMATION -->
+  <!-- 1. WELCOME SPLASH ANIMATION (COLOURFUL LOGO) -->
   <div id="welcome-splash">
     <div class="splash-gem">
-      <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L19.5 7.5L17.5 17.5L12 22L6.5 17.5L4.5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M12 6.5L15.5 12L12 17.5L8.5 12L12 6.5Z" fill="#D4D4D8"/>
+      <svg width="44" height="44" viewBox="0 0 28 28" fill="none">
+        <defs>
+          <linearGradient id="qLogoGradSplash" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4285F4"/>
+            <stop offset="38%" stop-color="#9B72CB"/>
+            <stop offset="72%" stop-color="#F43F5E"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qLogoGradSplash)"/>
       </svg>
     </div>
     <div class="splash-title">Welcome to Quartz</div>
-    <div class="splash-sub">Initializing monochrome AI workspace...</div>
+    <div class="splash-sub">Initializing Quartz AI workspace...</div>
     <div class="splash-bar-wrap">
       <div class="splash-bar"></div>
     </div>
@@ -940,7 +1062,7 @@
 
       <div id="register-panel" style="display:none;">
         <h1>Create Account</h1>
-        <p>Register your profile to save chats & settings</p>
+        <p>Register your profile to save chats & preferences</p>
         <input type="text" id="reg-name" placeholder="Full Name" />
         <input type="email" id="reg-email" placeholder="Email Address (optional)" />
         <input type="password" id="reg-pass" placeholder="Create Password (min 4 chars)" />
@@ -975,9 +1097,16 @@
     <aside id="sidebar">
       <div class="side-top-bar">
         <div class="brand-mark">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L19.5 7.5L17.5 17.5L12 22L6.5 17.5L4.5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M12 6.5L15.5 12L12 17.5L8.5 12L12 6.5Z" fill="#D4D4D8"/>
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+            <defs>
+              <linearGradient id="qLogoGradSide" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4285F4"/>
+                <stop offset="38%" stop-color="#9B72CB"/>
+                <stop offset="72%" stop-color="#F43F5E"/>
+                <stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+            <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qLogoGradSide)"/>
           </svg>
           <span class="brand-title">Quartz</span>
         </div>
@@ -1008,19 +1137,151 @@
         <button class="nav-item" id="nav-image" onclick="setMode('image')">❖ Images</button>
       </div>
 
-      <div class="user-footer">
-        <div class="user-chip">
-          <div class="avatar-circle" id="user-initial">Q</div>
-          <div class="user-meta">
-            <div class="user-name-txt" id="user-display-name">Quartz User</div>
-            <div class="user-email-txt" id="user-display-email"></div>
+      <!-- Settings & Profile Footer -->
+      <div class="side-bottom-controls">
+        <button class="settings-trigger-btn" onclick="toggleSettingsMenu(event)" title="Settings & preferences">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings &amp; help</span>
+        </button>
+
+        <div class="user-footer">
+          <div class="user-chip">
+            <div class="avatar-circle" id="user-initial">Q</div>
+            <div class="user-meta">
+              <div class="user-name-txt" id="user-display-name">Quartz User</div>
+              <div class="user-email-txt" id="user-display-email"></div>
+            </div>
           </div>
+          <button class="icon-btn" onclick="lockApp()" title="Lock">⎋</button>
         </div>
-        <button class="icon-btn" onclick="lockApp()" title="Lock">⎋</button>
       </div>
     </aside>
 
-    <main>
+    <!-- SETTINGS POPOVER MENU (MATCHING REFERENCE SCREENSHOT) -->
+    <div id="settings-popover" onclick="event.stopPropagation()">
+      <div class="settings-group-title">Account</div>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Usage limits')">
+        <span class="settings-row-left">
+          <span>🕒</span>
+          <span>Usage limits</span>
+        </span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Upgrade to Quartz Plus')">
+        <span class="settings-row-left">
+          <span>✦</span>
+          <span>Upgrade to Quartz Plus</span>
+        </span>
+      </button>
+
+      <div class="settings-group-title">Preferences</div>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Personal Intelligence')">
+        <span class="settings-row-left">
+          <span>👤</span>
+          <span>Personal Intelligence</span>
+        </span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Avatar')">
+        <span class="settings-row-left">
+          <span>☺</span>
+          <span>Avatar</span>
+        </span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Gems')">
+        <span class="settings-row-left">
+          <span>💎</span>
+          <span>Gems</span>
+        </span>
+      </button>
+
+      <button class="settings-row-btn" onclick="toggleAppTheme()">
+        <span class="settings-row-left">
+          <span>☀</span>
+          <span>Theme</span>
+        </span>
+        <span class="settings-row-sub" id="theme-status-label">&gt;</span>
+      </button>
+
+      <button class="settings-row-btn" onclick="toggleWatermarkPref()">
+        <span class="settings-row-left">
+          <span>🖼</span>
+          <span>Media watermark</span>
+        </span>
+        <span class="settings-row-sub" id="watermark-status-label">&gt;</span>
+      </button>
+
+      <button class="settings-row-btn" onclick="toggleDevModePref()">
+        <span class="settings-row-left">
+          <span>&lt;/&gt;</span>
+          <span>Developer Mode</span>
+        </span>
+        <span class="settings-row-sub" id="devmode-status-label"></span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Keyboard shortcuts')">
+        <span class="settings-row-left">
+          <span>⌨</span>
+          <span>Keyboard shortcuts</span>
+        </span>
+        <span class="settings-shortcut">Ctrl+/</span>
+      </button>
+
+      <div class="settings-group-title">Data &amp; privacy</div>
+
+      <button class="settings-row-btn" onclick="document.getElementById('file-upload').click(); closeSettingsMenu();">
+        <span class="settings-row-left">
+          <span>⤒</span>
+          <span>Import memory to Quartz</span>
+        </span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Your public links')">
+        <span class="settings-row-left">
+          <span>🔗</span>
+          <span>Your public links</span>
+        </span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Send feedback')">
+        <span class="settings-row-left">
+          <span>💬</span>
+          <span>Send feedback</span>
+        </span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Help')">
+        <span class="settings-row-left">
+          <span>?</span>
+          <span>Help</span>
+        </span>
+        <span class="settings-row-sub">&gt;</span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Location')">
+        <span class="settings-row-left">
+          <span>📍</span>
+          <span>Location</span>
+        </span>
+        <span class="settings-row-sub">&gt;</span>
+      </button>
+
+      <button class="settings-row-btn" onclick="triggerSettingAction('Quartz History')">
+        <span class="settings-row-left">
+          <span>↺</span>
+          <span>Quartz History</span>
+        </span>
+        <span class="settings-row-sub">↗</span>
+      </button>
+    </div>
+
+    <main onclick="closeSettingsMenu()">
       <header>
         <div class="header-left">
           <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
@@ -1071,8 +1332,28 @@
 
     const CHATS_KEY = "quartz_bw_chats";
     const PROFILE_KEY = "quartz_bw_profile";
+    const PREFS_KEY = "quartz_prefs";
+
+    function getPrefs() {
+      try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function savePrefs(next) {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      syncPrefsUI();
+    }
+
+    function syncPrefsUI() {
+      const prefs = getPrefs();
+      document.body.classList.toggle("light-theme", prefs.theme === "light");
+      document.getElementById("theme-status-label").innerText = prefs.theme === "light" ? "Light >" : "Dark >";
+      document.getElementById("watermark-status-label").innerText = prefs.watermark === false ? "Off >" : "On >";
+      document.getElementById("devmode-status-label").innerText = prefs.devMode ? "On" : "";
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
+      syncPrefsUI();
       const splash = document.getElementById("welcome-splash");
       setTimeout(() => {
         splash.classList.add("fade-out");
@@ -1090,16 +1371,95 @@
     let attachedFileText = null;
 
     const GEM_SVG = `
-      <svg class="spin-gem" width="15" height="15" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L19.5 7.5L17.5 17.5L12 22L6.5 17.5L4.5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M12 6.5L15.5 12L12 17L8.5 12L12 6.5Z" fill="#A1A1AA"/>
+      <svg class="spin-gem" width="18" height="18" viewBox="0 0 28 28" fill="none">
+        <defs>
+          <linearGradient id="qSpinGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4285F4"/>
+            <stop offset="45%" stop-color="#9B72CB"/>
+            <stop offset="75%" stop-color="#F43F5E"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qSpinGrad)"/>
       </svg>`;
 
     const AVATAR_SVG = `
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L19.5 7.5L17.5 17.5L12 22L6.5 17.5L4.5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M12 6.5L15.5 12L12 17L8.5 12L12 6.5Z" fill="#D4D4D8"/>
+      <svg width="18" height="18" viewBox="0 0 28 28" fill="none">
+        <defs>
+          <linearGradient id="qAvGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4285F4"/>
+            <stop offset="45%" stop-color="#9B72CB"/>
+            <stop offset="75%" stop-color="#F43F5E"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qAvGrad)"/>
       </svg>`;
+
+    function toggleSettingsMenu(e) {
+      e.stopPropagation();
+      const pop = document.getElementById("settings-popover");
+      pop.style.display = pop.style.display === "block" ? "none" : "block";
+    }
+
+    function closeSettingsMenu() {
+      const pop = document.getElementById("settings-popover");
+      if (pop) pop.style.display = "none";
+    }
+
+    function toggleAppTheme() {
+      const prefs = getPrefs();
+      prefs.theme = prefs.theme === "light" ? "dark" : "light";
+      savePrefs(prefs);
+    }
+
+    function toggleWatermarkPref() {
+      const prefs = getPrefs();
+      prefs.watermark = prefs.watermark === false ? true : false;
+      savePrefs(prefs);
+    }
+
+    function toggleDevModePref() {
+      const prefs = getPrefs();
+      prefs.devMode = !prefs.devMode;
+      savePrefs(prefs);
+    }
+
+    function triggerSettingAction(optionName) {
+      closeSettingsMenu();
+      if (!activeChatId) newChat();
+      const current = chats.find((c) => c.id === activeChatId);
+      if (!current) return;
+
+      const infoMap = {
+        "Usage limits": "## Usage limits\n\n* **Workspace Status:** Unlimited local chats & picture generation in standalone mode.\n* **History Storage:** Saved locally in your browser.",
+        "Upgrade to Quartz Plus": "## Quartz Plus\n\n* Priority study guides, faster visual rendering, and custom workspace presets.",
+        "Personal Intelligence": "## Personal Intelligence\n\n* Adapts study notes and responses to your active **Studies** or **Images** mode.",
+        "Avatar": "## Avatar\n\n* Your profile badge uses your registered name initial and linked Google profile info.",
+        "Gems": "## Gems\n\n* Use **Studies** for exam/concept breakdowns and **Images** for instant picture generation.",
+        "Keyboard shortcuts": "## Keyboard shortcuts\n\n* **Enter:** Send message\n* **Shift + Enter:** New line\n* **Ctrl + /:** Toggle Settings menu",
+        "Your public links": "## Your public links\n\n* No public share links published yet. Use **↓ Export** to save any chat as a `.txt` file.",
+        "Send feedback": "## Send feedback\n\n* Tell Quartz what you want improved in layout, studies, or picture generation.",
+        "Help": "## Help\n\n* Click **`+`** on the left of the input bar to import files or images.\n* Click the **Microphone** on the right for voice input.\n* Switch to **Images** or describe a picture to generate artwork.",
+        "Location": "## Location\n\n* Local browser session active (no external tracking required).",
+        "Quartz History": "## Quartz History\n\n* All saved chats appear at the top of the left sidebar under **History**."
+      };
+
+      current.messages.push({
+        role: "ai",
+        text: infoMap[optionName] || `## ${optionName}\n\n* Option selected in Quartz settings.`
+      });
+      saveChats();
+      renderActiveChat();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        const pop = document.getElementById("settings-popover");
+        if (pop) pop.style.display = pop.style.display === "block" ? "none" : "block";
+      }
+    });
 
     function getProfile() {
       try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); }
@@ -1201,6 +1561,7 @@
     }
 
     function lockApp() {
+      closeSettingsMenu();
       document.getElementById("login-password").value = "";
       document.getElementById("app-shell").style.display = "none";
       document.getElementById("auth-screen").style.display = "flex";
@@ -1211,6 +1572,7 @@
     });
 
     function toggleSidebar() {
+      closeSettingsMenu();
       document.getElementById("sidebar").classList.toggle("collapsed");
     }
 
@@ -1402,7 +1764,7 @@
         const firstName = profile?.name ? profile.name.split(" ")[0] : "there";
         container.innerHTML = `
           <div class="empty-state">
-            <div class="empty-greeting-badge">✦ Quartz Workspace</div>
+            <div class="empty-greeting-badge">${AVATAR_SVG}<span>Quartz Workspace</span></div>
             <h2>Hello, ${firstName}</h2>
             <p>Ask for any picture, import files with +, use voice command on the right, or study with Quartz.</p>
             <div class="starter-grid">
@@ -1509,15 +1871,14 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    // ================= PICTURE GENERATION ENGINE =================
     function generatePictureFromPrompt(promptText) {
       const canvas = document.createElement("canvas");
       canvas.width = 800;
       canvas.height = 460;
       const ctx = canvas.getContext("2d");
       const q = promptText.toLowerCase();
+      const prefs = getPrefs();
 
-      // Base sky / studio background
       const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
       skyGrad.addColorStop(0, "#050507");
       skyGrad.addColorStop(0.55, "#141419");
@@ -1525,7 +1886,6 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Sun / Moon / Glowing orb
       const isNight = /\b(night|star|moon|space|galaxy)\b/.test(q);
       const orbX = isNight ? 620 : 580;
       const orbY = 125;
@@ -1544,7 +1904,6 @@
       ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Stars if night/space
       if (isNight || /\b(sky|star|dream|fantasy)\b/.test(q)) {
         ctx.fillStyle = "rgba(255,255,255,0.75)";
         for (let i = 0; i < 45; i++) {
@@ -1557,7 +1916,6 @@
         }
       }
 
-      // Subject-specific artwork layers
       if (/\b(city|building|skyline|tower|urban|street)\b/.test(q)) {
         const buildings = [
           { x: 60, w: 75, h: 170 },
@@ -1575,7 +1933,6 @@
           ctx.strokeStyle = "rgba(255,255,255,0.28)";
           ctx.strokeRect(b.x, yTop, b.w, b.h);
 
-          // Lit windows
           ctx.fillStyle = "rgba(255,255,255,0.65)";
           for (let wy = yTop + 14; wy < canvas.height - 92; wy += 22) {
             for (let wx = b.x + 12; wx < b.x + b.w - 14; wx += 18) {
@@ -1586,7 +1943,6 @@
           }
         });
       } else if (/\b(mountain|hill|peak|valley|cliff|landscape)\b/.test(q)) {
-        // Back mountain range
         ctx.fillStyle = "#1D1D24";
         ctx.beginPath();
         ctx.moveTo(0, canvas.height - 75);
@@ -1598,7 +1954,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Front dramatic peak
         ctx.fillStyle = "#2C2C36";
         ctx.beginPath();
         ctx.moveTo(90, canvas.height - 75);
@@ -1627,7 +1982,6 @@
           ctx.stroke();
         }
       } else {
-        // Clean geometric & botanical/abstract composition
         ctx.strokeStyle = "rgba(255,255,255,0.22)";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -1642,7 +1996,6 @@
         ctx.stroke();
       }
 
-      // Ground strip
       ctx.fillStyle = "#0D0D10";
       ctx.fillRect(0, canvas.height - 75, canvas.width, 75);
       ctx.strokeStyle = "rgba(255,255,255,0.22)";
@@ -1651,15 +2004,15 @@
       ctx.lineTo(canvas.width, canvas.height - 75);
       ctx.stroke();
 
-      // Caption banner inside picture
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "700 18px Inter, sans-serif";
       const cleanTitle = promptText.trim().slice(0, 68) + (promptText.trim().length > 68 ? "..." : "");
       ctx.fillText(cleanTitle, 32, canvas.height - 38);
 
+      const wmText = prefs.watermark === false ? "Quartz AI" : "Quartz AI • Watermark";
       ctx.fillStyle = "#A1A1AA";
       ctx.font = "500 12px Inter, sans-serif";
-      ctx.fillText("Quartz AI Picture Generator", 32, canvas.height - 16);
+      ctx.fillText(wmText, 32, canvas.height - 16);
 
       return canvas.toDataURL("image/png");
     }
@@ -1705,6 +2058,7 @@
     }
 
     async function handleSend() {
+      closeSettingsMenu();
       const sendBtn = document.getElementById("send-btn");
       const text = promptEl.value.trim();
       const hasAttachment = Boolean(attachedImageDataUrl || attachedFileName);
