@@ -6,7 +6,6 @@
   <title>Quartz AI</title>
   <style>
     :root {
-      /* Monochrome Black & White Palette */
       --bg-main: #09090B;
       --bg-sidebar: #050507;
       --bg-surface: #111115;
@@ -40,7 +39,6 @@
       overflow: hidden;
     }
 
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
@@ -206,7 +204,7 @@
       margin-bottom: 16px;
     }
 
-    .auth-card input, .modal-box input {
+    .auth-card input {
       width: 100%;
       padding: 12px 14px;
       border-radius: 11px;
@@ -219,7 +217,7 @@
       transition: border-color 0.15s;
     }
 
-    .auth-card input:focus, .modal-box input:focus {
+    .auth-card input:focus {
       border-color: #FFFFFF;
     }
 
@@ -695,7 +693,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Formatted Markdown & Code Blocks */
     .md-body p { margin-bottom: 10px; }
     .md-body p:last-child { margin-bottom: 0; }
     .md-body ul, .md-body ol { margin: 8px 0 10px 20px; }
@@ -778,7 +775,6 @@
     .spin-gem { animation: spinGem 1.8s infinite linear; }
     @keyframes spinGem { to { transform: rotate(360deg); } }
 
-    /* Attachment Preview */
     #attach-preview-bar {
       display: none;
       max-width: 840px;
@@ -793,7 +789,6 @@
       color: #FFFFFF;
     }
 
-    /* Bottom Floating Bar */
     .composer-wrap { padding: 8px 20px 18px; }
 
     .composer {
@@ -862,30 +857,6 @@
       padding: 0 18px;
       border-radius: 11px;
     }
-
-    /* Settings Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.82);
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .modal-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 24px;
-      width: 100%;
-      max-width: 430px;
-    }
-
-    .modal-box h3 { font-size: 18px; margin-bottom: 6px; }
-    .modal-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45; }
 
     @media (max-width: 768px) {
       aside { position: fixed; z-index: 30; height: 100vh; }
@@ -1003,10 +974,7 @@
             <div class="user-email-txt" id="user-display-email"></div>
           </div>
         </div>
-        <div style="display:flex; gap:2px;">
-          <button class="icon-btn" onclick="openApiModal()" title="API Settings">⚙</button>
-          <button class="icon-btn" onclick="lockApp()" title="Lock">⎋</button>
-        </div>
+        <button class="icon-btn" onclick="lockApp()" title="Lock">⎋</button>
       </div>
     </aside>
 
@@ -1019,7 +987,6 @@
         </div>
         <div class="header-right">
           <button class="header-chip-btn" onclick="exportCurrentChat()" title="Download Chat">↓ Export</button>
-          <button class="header-chip-btn" id="key-status-btn" onclick="openApiModal()">API Key</button>
         </div>
       </header>
 
@@ -1044,29 +1011,15 @@
     </main>
   </div>
 
-  <!-- 4. API KEY SETTINGS MODAL -->
-  <div class="modal-overlay" id="api-modal">
-    <div class="modal-box">
-      <h3>Quartz AI Engine Settings</h3>
-      <p>Paste your Google Gemini API key below. It stays stored securely only in your browser.</p>
-      <input type="password" id="api-key-field" placeholder="AIzaSy..." />
-      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
-        <button class="header-chip-btn" onclick="closeApiModal()">Cancel</button>
-        <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const DEFAULT_PASSWORD = "subhan1122";
-    const HARDCODED_API_KEY = "";
+    const GEMINI_API_KEY = "";
 
     const TEXT_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
     const IMAGE_MODEL = "imagen-3.0-generate-002";
 
     const CHATS_KEY = "quartz_bw_chats";
     const PROFILE_KEY = "quartz_bw_profile";
-    const API_STORAGE_KEY = "quartz_bw_api_key";
 
     window.addEventListener("DOMContentLoaded", () => {
       const splash = document.getElementById("welcome-splash");
@@ -1074,7 +1027,6 @@
         splash.classList.add("fade-out");
         setTimeout(() => { splash.style.display = "none"; }, 650);
       }, 2200);
-      updateKeyBadge();
     });
 
     let chats = loadChats();
@@ -1086,48 +1038,15 @@
 
     const GEM_SVG = `
       <svg class="spin-gem" width="15" height="15" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L19 7.5L17 17.5L12 22L7 17.5L5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M12 7L15 12L12 17L9 12L12 7Z" fill="#A1A1AA"/>
+        <path d="M12 2L19.5 7.5L17.5 17.5L12 22L6.5 17.5L4.5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12 6.5L15.5 12L12 17L8.5 12L12 6.5Z" fill="#A1A1AA"/>
       </svg>`;
 
     const AVATAR_SVG = `
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L19 7.5L17 17.5L12 22L7 17.5L5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M12 7L15 12L12 17L9 12L12 7Z" fill="#D4D4D8"/>
+        <path d="M12 2L19.5 7.5L17.5 17.5L12 22L6.5 17.5L4.5 7.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12 6.5L15.5 12L12 17L8.5 12L12 6.5Z" fill="#D4D4D8"/>
       </svg>`;
-
-    function getApiKey() {
-      return (localStorage.getItem(API_STORAGE_KEY) || HARDCODED_API_KEY || "").trim();
-    }
-
-    function updateKeyBadge() {
-      const btn = document.getElementById("key-status-btn");
-      if (getApiKey()) {
-        btn.innerText = "● AI Ready";
-        btn.style.color = "#FFFFFF";
-        btn.style.borderColor = "rgba(255,255,255,0.35)";
-      } else {
-        btn.innerText = "Set API Key";
-        btn.style.color = "#A1A1AA";
-        btn.style.borderColor = "rgba(255,255,255,0.12)";
-      }
-    }
-
-    function openApiModal() {
-      document.getElementById("api-key-field").value = getApiKey();
-      document.getElementById("api-modal").style.display = "flex";
-    }
-
-    function closeApiModal() {
-      document.getElementById("api-modal").style.display = "none";
-    }
-
-    function saveApiKey() {
-      const val = document.getElementById("api-key-field").value.trim();
-      localStorage.setItem(API_STORAGE_KEY, val);
-      updateKeyBadge();
-      closeApiModal();
-    }
 
     function getProfile() {
       try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); }
@@ -1576,12 +1495,7 @@
       const text = promptEl.value.trim();
       if ((!text && !attachedImageBase64) || isThinking) return;
 
-      const apiKey = getApiKey();
-      if (!apiKey) {
-        openApiModal();
-        return;
-      }
-
+      const apiKey = GEMINI_API_KEY.trim();
       if (!activeChatId) newChat();
       const current = chats.find((c) => c.id === activeChatId);
       if (!current) return;
@@ -1609,6 +1523,9 @@
       renderActiveChat();
 
       try {
+        if (!apiKey) {
+          throw new Error("GEMINI_API_KEY is not set in the script.");
+        }
         if (currentMode === "image") {
           const imgUrl = await generatePhoto(finalUserText, apiKey);
           current.messages.push({ role: "ai", text: "Generated visual for your prompt:", imageUrl: imgUrl });
