@@ -1926,4 +1926,228 @@
 
           ctx.fillStyle = "rgba(255,255,255,0.7)";
           for (let wy = yTop + 14; wy < canvas.height - 92; wy += 22) {
-            for (let wx =
+            for (let wx = b.x + 12; wx < b.x + b.w - 14; wx += 18) {
+              if ((wx + wy) % 3 !== 0) {
+                ctx.fillRect(wx, wy, 7, 10);
+              }
+            }
+          }
+        });
+      } else if (/\b(mountain|hill|peak|valley|cliff|landscape)\b/.test(q)) {
+        ctx.fillStyle = "#1E2333";
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height - 75);
+        ctx.lineTo(180, 175);
+        ctx.lineTo(360, 275);
+        ctx.lineTo(540, 155);
+        ctx.lineTo(800, 255);
+        ctx.lineTo(800, canvas.height - 75);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#2C334A";
+        ctx.beginPath();
+        ctx.moveTo(90, canvas.height - 75);
+        ctx.lineTo(310, 145);
+        ctx.lineTo(530, canvas.height - 75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(168,199,250,0.45)";
+        ctx.stroke();
+      } else if (/\b(ocean|sea|water|wave|beach|lake|river)\b/.test(q)) {
+        const waterGrad = ctx.createLinearGradient(0, 250, 0, canvas.height - 65);
+        waterGrad.addColorStop(0, "#1A253A");
+        waterGrad.addColorStop(1, "#0E131E");
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, 250, canvas.width, canvas.height - 315);
+
+        ctx.strokeStyle = "rgba(168,199,250,0.4)";
+        ctx.lineWidth = 1.6;
+        for (let wy = 270; wy < canvas.height - 80; wy += 22) {
+          ctx.beginPath();
+          for (let wx = 40; wx < canvas.width - 40; wx += 20) {
+            const offset = Math.sin((wx + wy) * 0.04) * 6;
+            if (wx === 40) ctx.moveTo(wx, wy + offset);
+            else ctx.lineTo(wx, wy + offset);
+          }
+          ctx.stroke();
+        }
+      } else {
+        const ringGrad = ctx.createLinearGradient(140, 130, 340, 330);
+        ringGrad.addColorStop(0, "#4285F4");
+        ringGrad.addColorStop(0.5, "#9B72CB");
+        ringGrad.addColorStop(1, "#D96570");
+
+        ctx.strokeStyle = ringGrad;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(240, 235, 110, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1E1F20";
+        ctx.beginPath();
+        ctx.arc(240, 235, 76, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#131314";
+      ctx.fillRect(0, canvas.height - 75, canvas.width, 75);
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height - 75);
+      ctx.lineTo(canvas.width, canvas.height - 75);
+      ctx.stroke();
+
+      ctx.fillStyle = "#E3E3E3";
+      ctx.font = "600 17px Inter, sans-serif";
+      const cleanTitle = promptText.trim().slice(0, 68) + (promptText.trim().length > 68 ? "..." : "");
+      ctx.fillText(cleanTitle, 28, canvas.height - 38);
+
+      const wmText = prefs.watermark === false ? "Quartz" : "Quartz • Generated Image";
+      ctx.fillStyle = "#8E918F";
+      ctx.font = "500 12px Inter, sans-serif";
+      ctx.fillText(wmText, 28, canvas.height - 16);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function wantsPicture(promptText) {
+      if (currentMode === "image") return true;
+      return /\b(picture|photo|image|draw|illustration|sketch|artwork|render|bana\s*do|tasveer)\b/i.test(promptText);
+    }
+
+    function buildSmartResponse(promptText, mode, fileName, fileText, hadImage) {
+      const clean = promptText.trim();
+
+      if (mode === "studies") {
+        const fileSection = fileName
+          ? `\n\n### Imported Study Material (${fileName})\n` +
+            (fileText
+              ? `Preview excerpt:\n\`\`\`text\n${fileText.slice(0, 600)}\n\`\`\``
+              : `* Attached visual/reference file ready for review.`)
+          : "";
+
+        return `## Studies Guide: ${clean}\n\n` +
+          `### Key Concepts & Definitions\n` +
+          `* Core definitions, foundational principles, and main terminology for **${clean}**\n` +
+          `* Step-by-step mechanisms, formulas, or logical rules\n\n` +
+          `### Revision & Exam Points\n` +
+          `* **Short Focus:** Key terms, comparisons, and quick definitions\n` +
+          `* **Long Focus:** Complete explanation, examples, and structured flow\n` +
+          `* **Quick Recap:** Summarize **${clean}** in your own words before moving to the next topic.${fileSection}`;
+      }
+
+      const attachNote = fileName
+        ? `\n\n### Imported File: ${fileName}\n` +
+          (fileText
+            ? `\`\`\`text\n${fileText.slice(0, 500)}\n\`\`\``
+            : `* Image attached (${hadImage ? "visual ready" : "file attached"}).`)
+        : "";
+
+      return `## ${clean}\n\n` +
+        `Here is a clear, structured response for **${clean}**:\n\n` +
+        `* **Summary:** Direct overview of the main concept and key points.\n` +
+        `* **Details:** Organized breakdown so everything is easy to read and copy.\n` +
+        `* **Next Step:** Ask to expand any section, generate a picture, or prepare study notes.${attachNote}`;
+    }
+
+    async function handleSend() {
+      closeSettingsMenu();
+      const sendBtn = document.getElementById("send-btn");
+      const text = promptEl.value.trim();
+      const hasAttachment = Boolean(attachedImageDataUrl || attachedFileName);
+      if ((!text && !hasAttachment) || isThinking) return;
+
+      if (!activeChatId) newChat();
+      const current = chats.find((c) => c.id === activeChatId);
+      if (!current) return;
+
+      const finalUserText = text || (attachedFileName ? `Imported: ${attachedFileName}` : "Analyze imported file.");
+      if (current.title === "New chat") {
+        current.title = finalUserText.slice(0, 30) + (finalUserText.length > 30 ? "..." : "");
+      }
+
+      const hadImage = Boolean(attachedImageDataUrl);
+      const savedFileName = attachedFileName;
+      const savedFileText = attachedFileText;
+
+      const userMsgObj = { role: "user", text: finalUserText };
+      if (attachedImageDataUrl) {
+        userMsgObj.imageUrl = attachedImageDataUrl;
+      }
+
+      clearAttachment();
+      current.messages.push(userMsgObj);
+      promptEl.value = "";
+      promptEl.style.height = "auto";
+      isThinking = true;
+      sendBtn.disabled = true;
+      saveChats();
+      renderActiveChat();
+
+      await new Promise((r) => setTimeout(r, 420));
+
+      try {
+        if (PROXY_ENDPOINT.trim()) {
+          const res = await fetch(PROXY_ENDPOINT.trim(), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: finalUserText, mode: currentMode, fileName: savedFileName })
+          });
+          const data = await res.json();
+          if (data?.reply || data?.imageUrl) {
+            current.messages.push({
+              role: "ai",
+              text: data.reply || "Generated picture:",
+              imageUrl: data.imageUrl || (wantsPicture(finalUserText) ? generatePictureFromPrompt(finalUserText) : null)
+            });
+          } else if (wantsPicture(finalUserText)) {
+            current.messages.push({
+              role: "ai",
+              text: `Here is your picture for **${finalUserText}**:`,
+              imageUrl: generatePictureFromPrompt(finalUserText)
+            });
+          } else {
+            current.messages.push({
+              role: "ai",
+              text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
+            });
+          }
+        } else if (wantsPicture(finalUserText)) {
+          current.messages.push({
+            role: "ai",
+            text: `Here is your picture for **${finalUserText}**:`,
+            imageUrl: generatePictureFromPrompt(finalUserText)
+          });
+        } else {
+          current.messages.push({
+            role: "ai",
+            text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
+          });
+        }
+      } catch {
+        if (wantsPicture(finalUserText)) {
+          current.messages.push({
+            role: "ai",
+            text: `Here is your picture for **${finalUserText}**:`,
+            imageUrl: generatePictureFromPrompt(finalUserText)
+          });
+        } else {
+          current.messages.push({
+            role: "ai",
+            text: buildSmartResponse(finalUserText, currentMode, savedFileName, savedFileText, hadImage)
+          });
+        }
+      }
+
+      isThinking = false;
+      sendBtn.disabled = false;
+      saveChats();
+      renderActiveChat();
+    }
+  </script>
+</body>
+</html>
