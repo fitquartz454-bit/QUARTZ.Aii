@@ -57,80 +57,79 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
 
-    /* ================= GEMINI-STYLE ENTRANCE SPLASH ================= */
+    /* ================= STAGE 1: "+ ASK QUARTZ" PILL ENTRANCE ================= */
     #welcome-splash {
       position: fixed;
       inset: 0;
       z-index: 200;
-      background:
-        radial-gradient(ellipse 65% 50% at 55% 45%, rgba(37, 99, 235, 0.22), rgba(139, 92, 246, 0.10) 48%, transparent 75%),
-        var(--bg-main);
+      background: #08090C;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
     }
 
     #welcome-splash.fade-out {
       opacity: 0;
-      transform: scale(1.03);
       visibility: hidden;
       pointer-events: none;
     }
 
-    .splash-spark {
-      width: 68px;
-      height: 68px;
+    .splash-ask-pill {
+      width: min(560px, 88vw);
+      height: 54px;
+      border-radius: 999px;
+      background: #14161C;
+      border: 1px solid rgba(255, 255, 255, 0.09);
       display: flex;
       align-items: center;
-      justify-content: center;
-      animation: geminiSparkEntry 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      justify-content: space-between;
+      padding: 0 20px;
+      color: #D1D5DB;
+      font-size: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      animation: askPillPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .splash-title {
-      margin-top: 14px;
-      font-size: 28px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #60A5FA, #A78BFA, #F472B6);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      opacity: 0;
-      animation: splashTextIn 0.8s ease 0.2s forwards, shimmerText 3.5s linear 0.5s infinite;
+    .splash-ask-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
-    @keyframes geminiSparkEntry {
-      0% { opacity: 0; transform: scale(0.3) rotate(-60deg); }
-      55% { opacity: 1; transform: scale(1.12) rotate(10deg); }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    @keyframes askPillPop {
+      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    @keyframes splashTextIn {
+    @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes shimmerText {
-      0% { background-position: 0% center; }
-      100% { background-position: 200% center; }
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= APP SHELL ================= */
+    /* ================= APP SHELL + AMBIENT GLOW REVEAL ================= */
     #app-shell {
       display: flex;
       height: 100vh;
       width: 100%;
       background:
-        radial-gradient(ellipse 62% 52% at 56% 42%, rgba(29, 78, 216, 0.16), rgba(30, 58, 138, 0.08) 45%, transparent 75%),
+        radial-gradient(ellipse 62% 52% at 56% 42%, rgba(29, 78, 216, 0.18), rgba(30, 58, 138, 0.08) 45%, transparent 75%),
         var(--bg-main);
     }
+
+    .stage-reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stage-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stage-delay-1 { transition-delay: 0.08s; }
+    .stage-delay-2 { transition-delay: 0.18s; }
 
     /* LEFT ICON RAIL / DRAWER */
     aside {
@@ -142,7 +141,7 @@
       align-items: center;
       padding: 12px 6px;
       justify-content: space-between;
-      transition: width 0.22s cubic-bezier(0.2, 0, 0, 1);
+      transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.6s ease;
       flex-shrink: 0;
       z-index: 30;
     }
@@ -318,7 +317,6 @@
       position: relative;
     }
 
-    /* TOP RIGHT HEADER BAR */
     header {
       height: 58px;
       padding: 0 20px;
@@ -397,7 +395,6 @@
 
     .header-compose-btn:hover { background: var(--bg-hover); color: var(--text-main); }
 
-    /* CHAT / HERO VIEWPORT */
     #chat-box {
       flex: 1;
       overflow-y: auto;
@@ -424,7 +421,6 @@
       margin-bottom: 4px;
     }
 
-    /* COMPOSER CARD */
     .composer-card {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -577,7 +573,6 @@
 
     .send-sq-btn:hover { background: var(--accent-blue-hover); }
 
-    /* QUICK STARTER ROWS BELOW COMPOSER */
     .starter-rows {
       display: flex;
       flex-direction: column;
@@ -606,7 +601,6 @@
       color: var(--text-main);
     }
 
-    /* MESSAGES LIST */
     .messages-stack {
       display: flex;
       flex-direction: column;
@@ -693,7 +687,6 @@
       color: #E5E7EB;
     }
 
-    /* POPOVERS */
     .popover-menu {
       display: none;
       position: absolute;
@@ -743,28 +736,25 @@
 </head>
 <body>
 
-  <!-- GEMINI-STYLE ENTRANCE SPLASH -->
+  <!-- STAGE 1: "+ ASK QUARTZ" PILL SPLASH (MATCHING VIDEO TRANSITION) -->
   <div id="welcome-splash">
-    <div class="splash-spark">
-      <svg width="60" height="60" viewBox="0 0 28 28" fill="none">
-        <defs>
-          <linearGradient id="qGradSplash" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#60A5FA"/>
-            <stop offset="45%" stop-color="#A78BFA"/>
-            <stop offset="80%" stop-color="#F472B6"/>
-            <stop offset="100%" stop-color="#34D399"/>
-          </linearGradient>
-        </defs>
-        <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qGradSplash)"/>
+    <div class="splash-ask-pill">
+      <div class="splash-ask-left">
+        <span style="font-size:18px;color:#9CA3AF;">+</span>
+        <span>Ask Quartz</span>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+        <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+        <line x1="12" y1="18" x2="12" y2="22"></line>
       </svg>
     </div>
-    <div class="splash-title">Quartz</div>
   </div>
 
   <!-- MAIN WORKSPACE -->
   <div id="app-shell">
     <!-- LEFT ICON RAIL -->
-    <aside id="sidebar">
+    <aside id="sidebar" class="stage-reveal">
       <div class="rail-group-top">
         <button class="brand-mark-btn" onclick="toggleDrawer()" title="Quartz Menu">
           <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
@@ -858,7 +848,7 @@
 
     <!-- MAIN CONTENT -->
     <main onclick="closePopovers()">
-      <header>
+      <header class="stage-reveal stage-delay-1">
         <div class="header-left">
           <span class="mode-pill" id="active-mode-badge">Auto</span>
         </div>
@@ -876,15 +866,15 @@
         </div>
       </header>
 
-      <div id="chat-box">
+      <div id="chat-box" class="stage-reveal stage-delay-2">
         <div class="center-stage" id="center-stage"></div>
       </div>
     </main>
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v2_chats";
-    const PREFS_KEY = "quartz_v2_prefs";
+    const CHATS_KEY = "quartz_v3_chats";
+    const PREFS_KEY = "quartz_v3_prefs";
     const PROXY_ENDPOINT = "";
     const IMAGE_API_ENDPOINT = "";
 
@@ -930,9 +920,11 @@
       if (!activeChatId) newChat();
       else { renderHistory(); renderActiveChat(); }
 
+      // Stage 1 -> Stage 2 transition matching video sequence
       setTimeout(() => {
         document.getElementById("welcome-splash").classList.add("fade-out");
-      }, 1700);
+        document.querySelectorAll(".stage-reveal").forEach((el) => el.classList.add("visible"));
+      }, 950);
     });
 
     function loadChats() {
