@@ -6,20 +6,20 @@
   <title>Quartz</title>
   <style>
     :root {
-      --bg-main: #090A0D;
-      --bg-rail: #0E1015;
-      --bg-card: #14161D;
-      --bg-card-elevated: #191C24;
-      --bg-hover: #1F232E;
-      --bg-active: #17253B;
+      --bg-main: #0B0D12;
+      --bg-rail: #0F1218;
+      --bg-card: #141821;
+      --bg-card-elevated: #1A1F2B;
+      --bg-hover: #222837;
+      --bg-active: #182842;
       --bg-active-text: #93C5FD;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text-main: #F3F4F6;
-      --text-secondary: #A1A6B3;
-      --text-muted: #6E7485;
-      --accent-blue: #2563EB;
-      --accent-blue-hover: #3B82F6;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.13);
+      --text-main: #F1F5F9;
+      --text-secondary: #A4AEC0;
+      --text-muted: #6F788B;
+      --accent-blue: #3B82F6;
+      --accent-blue-hover: #60A5FA;
       --danger: #F87171;
       --success: #34D399;
     }
@@ -39,15 +39,15 @@
     }
 
     body.light-theme {
-      --bg-main: #F8FAFC;
-      --bg-rail: #EEF2F6;
+      --bg-main: #F6F8FC;
+      --bg-rail: #EDF1F7;
       --bg-card: #FFFFFF;
       --bg-card-elevated: #F1F5F9;
       --bg-hover: #E2E8F0;
       --bg-active: #DBEAFE;
       --bg-active-text: #1E40AF;
       --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.16);
+      --border-strong: rgba(15, 23, 42, 0.15);
       --text-main: #0F172A;
       --text-secondary: #475569;
       --text-muted: #64748B;
@@ -55,8 +55,8 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.24); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
 
     /* ================= QUARTZ LOGO POP-UP SPLASH ================= */
     #welcome-splash {
@@ -64,8 +64,8 @@
       inset: 0;
       z-index: 200;
       background:
-        radial-gradient(circle at 50% 46%, rgba(59, 130, 246, 0.22), rgba(167, 139, 250, 0.12) 42%, transparent 72%),
-        #08090C;
+        radial-gradient(circle at 50% 46%, rgba(59, 130, 246, 0.2), rgba(167, 139, 250, 0.11) 44%, transparent 74%),
+        #0A0C10;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -85,7 +85,7 @@
       width: 170px;
       height: 170px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(96, 165, 250, 0.35) 0%, rgba(167, 139, 250, 0.18) 50%, transparent 72%);
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.32) 0%, rgba(167, 139, 250, 0.16) 52%, transparent 74%);
       filter: blur(18px);
       animation: haloPop 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -96,9 +96,9 @@
       width: 86px;
       height: 86px;
       border-radius: 26px;
-      background: rgba(20, 22, 29, 0.85);
+      background: rgba(20, 24, 33, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -144,7 +144,7 @@
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -153,14 +153,10 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: rgba(20, 22, 29, 0.72);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 13px 18px;
-    }
-
-    body.light-theme .typing-dots-bubble {
-      background: #FFFFFF;
     }
 
     .typing-dots-row {
@@ -177,30 +173,13 @@
       animation: dotBounce 1.15s infinite ease-in-out;
     }
 
-    .typing-dot:nth-child(1) {
-      background: #60A5FA;
-      animation-delay: 0s;
-    }
-
-    .typing-dot:nth-child(2) {
-      background: #A78BFA;
-      animation-delay: 0.16s;
-    }
-
-    .typing-dot:nth-child(3) {
-      background: #F472B6;
-      animation-delay: 0.32s;
-    }
+    .typing-dot:nth-child(1) { background: #60A5FA; animation-delay: 0s; }
+    .typing-dot:nth-child(2) { background: #A78BFA; animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { background: #F472B6; animation-delay: 0.32s; }
 
     @keyframes dotBounce {
-      0%, 60%, 100% {
-        transform: translateY(0);
-        opacity: 0.45;
-      }
-      30% {
-        transform: translateY(-6px);
-        opacity: 1;
-      }
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-6px); opacity: 1; }
     }
 
     .sparkle-spin {
@@ -235,7 +214,7 @@
       height: 100vh;
       width: 100%;
       background:
-        radial-gradient(ellipse 62% 52% at 56% 42%, rgba(29, 78, 216, 0.18), rgba(30, 58, 138, 0.08) 45%, transparent 75%),
+        radial-gradient(ellipse 65% 55% at 55% 40%, rgba(59, 130, 246, 0.12), rgba(139, 92, 246, 0.06) 48%, transparent 76%),
         var(--bg-main);
     }
 
@@ -245,11 +224,7 @@
       transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .stage-reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
+    .stage-reveal.visible { opacity: 1; transform: translateY(0); }
     .stage-delay-1 { transition-delay: 0.06s; }
     .stage-delay-2 { transition-delay: 0.14s; }
 
@@ -263,7 +238,7 @@
       align-items: center;
       padding: 12px 6px;
       justify-content: space-between;
-      transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.6s ease, transform 0.6s ease;
+      transition: width 0.22s cubic-bezier(0.2, 0, 0, 1);
       flex-shrink: 0;
       z-index: 30;
     }
@@ -274,9 +249,7 @@
       padding: 12px 10px;
     }
 
-    aside:not(.expanded) .drawer-only {
-      display: none !important;
-    }
+    aside:not(.expanded) .drawer-only { display: none !important; }
 
     .rail-group-top {
       display: flex;
@@ -286,9 +259,7 @@
       width: 100%;
     }
 
-    aside.expanded .rail-group-top {
-      align-items: stretch;
-    }
+    aside.expanded .rail-group-top { align-items: stretch; }
 
     .brand-mark-btn {
       width: 40px;
@@ -335,15 +306,8 @@
       font-weight: 500;
     }
 
-    .rail-icon-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-main);
-    }
-
-    .rail-icon-btn.active {
-      background: var(--bg-active);
-      color: var(--bg-active-text);
-    }
+    .rail-icon-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .rail-icon-btn.active { background: var(--bg-active); color: var(--bg-active-text); }
 
     .history-drawer-box {
       margin-top: 8px;
@@ -431,15 +395,13 @@
       width: 100%;
     }
 
-    aside.expanded .rail-group-bottom {
-      align-items: stretch;
-    }
+    aside.expanded .rail-group-bottom { align-items: stretch; }
 
     .avatar-badge {
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: #9333EA;
+      background: #8B5CF6;
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 600;
@@ -470,7 +432,7 @@
       border-radius: 14px;
       padding: 8px 6px;
       z-index: 95;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
       animation: fadeSlideUp 0.16s ease;
     }
 
@@ -498,17 +460,8 @@
     }
 
     .settings-row-btn:hover { background: var(--bg-hover); }
-
-    .settings-row-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .settings-row-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
+    .settings-row-left { display: flex; align-items: center; gap: 10px; }
+    .settings-row-sub { font-size: 11.5px; color: var(--text-muted); }
 
     .lang-select {
       background: var(--bg-card);
@@ -526,7 +479,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.62);
       backdrop-filter: blur(4px);
       z-index: 150;
       align-items: center;
@@ -544,7 +497,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
 
     .api-modal-title { font-size: 16px; font-weight: 600; }
@@ -564,7 +517,7 @@
     .api-input:focus { border-color: var(--accent-blue); }
     .api-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
-    /* ================= MAIN AREA ================= */
+    /* ================= MAIN AREA + WORKSPACE SPLIT ================= */
     main {
       flex: 1;
       display: flex;
@@ -582,7 +535,7 @@
       flex-shrink: 0;
     }
 
-    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .mode-pill {
       font-size: 12px;
@@ -599,7 +552,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 7px 13px;
@@ -644,12 +597,80 @@
 
     .header-compose-btn:hover { background: var(--bg-hover); color: var(--text-main); }
 
+    .workspace-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     #chat-box {
       flex: 1;
       overflow-y: auto;
       padding: 12px 24px 20px;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+    }
+
+    /* ================= CANVAS PANEL ================= */
+    #canvas-drawer {
+      display: none;
+      width: 420px;
+      max-width: 46vw;
+      border-left: 1px solid var(--border);
+      background: var(--bg-rail);
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    #canvas-drawer.open { display: flex; }
+
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-actions { display: flex; align-items: center; gap: 6px; }
+
+    .canvas-mini-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .canvas-mini-btn:hover { background: var(--bg-hover); }
+
+    #canvas-editor {
+      flex: 1;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      max-height: none;
+      min-height: 220px;
     }
 
     .center-stage {
@@ -675,7 +696,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 16px;
       overflow: visible;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.48);
       position: relative;
     }
 
@@ -687,9 +708,10 @@
       border-bottom: 1px solid var(--border);
       font-size: 12px;
       color: var(--text-secondary);
+      gap: 8px;
     }
 
-    .limit-actions { display: flex; align-items: center; gap: 12px; }
+    .limit-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
     .limit-link-btn {
       background: none;
@@ -703,7 +725,7 @@
     .limit-link-btn:hover { text-decoration: underline; }
 
     .limit-upgrade-pill {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border);
       color: var(--text-main);
       font-size: 11.5px;
@@ -722,7 +744,7 @@
       gap: 14px;
     }
 
-    textarea {
+    textarea#prompt-input {
       width: 100%;
       background: transparent;
       border: none;
@@ -735,7 +757,7 @@
       outline: none;
     }
 
-    textarea::placeholder { color: var(--text-muted); }
+    textarea#prompt-input::placeholder { color: var(--text-muted); }
 
     .composer-footer { display: flex; align-items: center; justify-content: space-between; }
     .composer-left { display: flex; align-items: center; gap: 8px; position: relative; }
@@ -804,6 +826,109 @@
     .send-sq-btn:hover { background: var(--accent-blue-hover); }
     .send-sq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    /* ================= SCREENSHOT-INSPIRED PLUS MENU + MORE TOOLS SUBMENU ================= */
+    .plus-main-menu {
+      display: none;
+      position: absolute;
+      bottom: 42px;
+      left: 0;
+      width: 248px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 6px;
+      z-index: 85;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+      animation: fadeSlideUp 0.14s ease;
+    }
+
+    .plus-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .plus-menu-item:hover:not(:disabled) { background: var(--bg-hover); }
+    .plus-menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .plus-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .plus-menu-text-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .plus-menu-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .plus-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 8px;
+    }
+
+    .more-tools-submenu {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      left: calc(100% + 8px);
+      width: 256px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 6px;
+      z-index: 90;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68);
+      animation: fadeSlideUp 0.14s ease;
+    }
+
+    .more-tools-submenu.open { display: block; }
+
+    .toggle-pill-switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      position: relative;
+      transition: 0.18s;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill-switch.on { background: var(--accent-blue); }
+
+    .toggle-pill-knob {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: 0.18s;
+    }
+
+    .toggle-pill-switch.on .toggle-pill-knob { left: 19px; }
+
     .starter-rows { display: flex; flex-direction: column; gap: 4px; padding: 0 6px; }
 
     .starter-row-btn {
@@ -854,7 +979,7 @@
     .ai-body {
       flex: 1;
       min-width: 0;
-      background: rgba(20, 22, 29, 0.72);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
@@ -864,8 +989,6 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
-
-    body.light-theme .ai-body { background: #FFFFFF; }
 
     .ai-body img, .user-bubble img {
       display: block;
@@ -892,8 +1015,8 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 8px;
-      background: rgba(37, 99, 235, 0.14);
-      border: 1px solid rgba(96, 165, 250, 0.28);
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.26);
       color: #93C5FD;
       font-size: 12px;
       text-decoration: none;
@@ -906,38 +1029,7 @@
       background: rgba(37, 99, 235, 0.08);
     }
 
-    .source-link-chip:hover, .copy-msg-btn:hover { background: rgba(37, 99, 235, 0.24); }
-
-    .popover-menu {
-      display: none;
-      position: absolute;
-      bottom: 42px;
-      left: 0;
-      width: 220px;
-      background: var(--bg-card-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 6px;
-      z-index: 80;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    .popover-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      font-size: 13px;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .popover-item:hover { background: var(--bg-hover); }
+    .source-link-chip:hover, .copy-msg-btn:hover { background: rgba(59, 130, 246, 0.24); }
 
     #attach-bar {
       display: none;
@@ -962,6 +1054,23 @@
       z-index: 250;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
       animation: fadeSlideUp 0.18s ease;
+    }
+
+    @media (max-width: 860px) {
+      #canvas-drawer {
+        position: fixed;
+        inset: 58px 0 0 56px;
+        width: auto;
+        max-width: none;
+        z-index: 45;
+      }
+      .more-tools-submenu {
+        position: static;
+        width: 100%;
+        margin-top: 6px;
+        box-shadow: none;
+        background: var(--bg-card);
+      }
     }
 
     @media (max-width: 768px) {
@@ -1163,9 +1272,14 @@
       <header class="stage-reveal stage-delay-1">
         <div class="header-left">
           <span class="mode-pill" id="active-mode-badge">Auto • All Languages + Roman</span>
+          <span class="mode-pill" id="pi-status-pill">Personal Intelligence: On</span>
         </div>
 
         <div class="header-right">
+          <button class="btn-ghost-top" onclick="toggleCanvasDrawer()" title="Toggle Canvas workspace">
+            <span>⧉</span>
+            <span>Canvas</span>
+          </button>
           <button class="btn-ghost-top" onclick="exportCurrentChat()" title="Export current chat as .txt">
             <span>↓</span>
             <span>Export Chat</span>
@@ -1178,15 +1292,33 @@
         </div>
       </header>
 
-      <div id="chat-box" class="stage-reveal stage-delay-2">
-        <div class="center-stage" id="center-stage"></div>
+      <div class="workspace-body">
+        <div id="chat-box" class="stage-reveal stage-delay-2">
+          <div class="center-stage" id="center-stage"></div>
+        </div>
+
+        <!-- LIVE CANVAS PANEL -->
+        <section id="canvas-drawer" onclick="event.stopPropagation()">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>⧉</span>
+              <span>Quartz Canvas</span>
+            </div>
+            <div class="canvas-actions">
+              <button class="canvas-mini-btn" onclick="copyCanvasContent()">Copy</button>
+              <button class="canvas-mini-btn" onclick="downloadCanvasContent()">Save .txt</button>
+              <button class="canvas-mini-btn" onclick="toggleCanvasDrawer()">✕</button>
+            </div>
+          </div>
+          <textarea id="canvas-editor" placeholder="Draft notes, code, study outlines, or click 'Send to Canvas' on any reply..."></textarea>
+        </section>
       </div>
     </main>
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v13_chats";
-    const PREFS_KEY = "quartz_v13_prefs";
+    const CHATS_KEY = "quartz_v14_chats";
+    const PREFS_KEY = "quartz_v14_prefs";
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
@@ -1208,21 +1340,9 @@
     };
 
     const LANG_CODES_FOR_API = {
-      en: "en",
-      roman: "en",
-      ur: "ur",
-      ar: "ar",
-      hi: "hi",
-      es: "es",
-      fr: "fr",
-      de: "de",
-      tr: "tr",
-      ja: "ja",
-      ko: "ko",
-      zh: "zh",
-      ru: "ru",
-      pt: "pt",
-      it: "it"
+      en: "en", roman: "en", ur: "ur", ar: "ar", hi: "hi", es: "es",
+      fr: "fr", de: "de", tr: "tr", ja: "ja", ko: "ko", zh: "zh",
+      ru: "ru", pt: "pt", it: "it"
     };
 
     let chats = loadChats();
@@ -1235,6 +1355,7 @@
     let attachedImageDataUrl = null;
     let attachedFileName = null;
     let attachedFileText = null;
+    let moreToolsOpen = false;
 
     /* ================= SECURITY & SANITIZATION HELPERS ================= */
     function escapeHtml(str) {
@@ -1268,7 +1389,7 @@
       el.className = "toast-banner";
       el.textContent = msg;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2400);
+      setTimeout(() => el.remove(), 2500);
     }
 
     /* ================= GEMINI-STYLE TYPING STREAMER ================= */
@@ -1294,7 +1415,6 @@
       isStreaming = true;
       renderActiveChat();
 
-      // If there's no text (e.g. image-only), finish immediately
       if (!fullText) {
         msgObj.streaming = false;
         isStreaming = false;
@@ -1303,13 +1423,10 @@
         return;
       }
 
-      // Split into natural chunks (words + whitespace) for smooth Gemini-like flow
       const tokens = fullText.match(/\S+\s*/g) || [fullText];
       let cursor = 0;
-
-      // Adjust pacing slightly for very long answers so it feels snappy
       const stepSize = tokens.length > 140 ? 3 : tokens.length > 70 ? 2 : 1;
-      const intervalMs = speedLabel === "Fast" ? 22 : 34;
+      const intervalMs = speedLabel === "Fast" ? 20 : 32;
 
       streamTimer = setInterval(() => {
         cursor = Math.min(cursor + stepSize, tokens.length);
@@ -1346,6 +1463,10 @@
       syncPrefsUI();
     }
 
+    function isPersonalIntelligenceEnabled() {
+      return getPrefs().personalIntelligence !== false;
+    }
+
     function syncPrefsUI() {
       const prefs = getPrefs();
       const lang = prefs.lang || "auto";
@@ -1355,6 +1476,13 @@
 
       const hasCustomApi = Boolean((prefs.proxyEndpoint || "").trim() || (prefs.imageEndpoint || "").trim());
       document.getElementById("endpoint-status-label").textContent = hasCustomApi ? "Custom >" : "Built-in >";
+
+      const piEnabled = prefs.personalIntelligence !== false;
+      const piPill = document.getElementById("pi-status-pill");
+      if (piPill) piPill.textContent = `Personal Intelligence: ${piEnabled ? "On" : "Off"}`;
+
+      const piSwitch = document.getElementById("pi-toggle-switch");
+      if (piSwitch) piSwitch.classList.toggle("on", piEnabled);
 
       const sel = document.getElementById("lang-select");
       if (sel) sel.value = lang;
@@ -1377,6 +1505,15 @@
       const prefs = getPrefs();
       prefs.watermark = prefs.watermark === false ? true : false;
       savePrefs(prefs);
+    }
+
+    function togglePersonalIntelligence(e) {
+      if (e) e.stopPropagation();
+      const prefs = getPrefs();
+      const nextVal = prefs.personalIntelligence === false ? true : false;
+      prefs.personalIntelligence = nextVal;
+      savePrefs(prefs);
+      showToast(`Personal Intelligence ${nextVal ? "enabled" : "paused"}`);
     }
 
     function openApiConfigModal() {
@@ -1434,7 +1571,7 @@
 
       const infoMap = {
         "Keyboard shortcuts": "Enter: Send message\nShift + Enter: New line\nCtrl + /: Toggle Settings",
-        "Help": "• General / Search: Factual answers + follow-up memory\n• Studies: Structured breakdown + key points\n• Fast / Deep: Controls response length and detail\n• Upload (.txt, .md, .csv, code): Ask questions directly about your file"
+        "Help": "• General / Search / Deep Research: Factual answers + context memory\n• Studies / Guided Learning: Structured breakdown & step-by-step learning\n• Canvas: Live side workspace for notes & drafts\n• + Menu: Upload files, Drive/Photos picker, Create video/music prompts, Personal Intelligence toggle"
       };
 
       streamAssistantReply(current, { text: infoMap[optionName] || optionName });
@@ -1458,7 +1595,17 @@
     function updateBadgeText() {
       const prefs = getPrefs();
       const langLabel = LANG_LABELS[prefs.lang || "auto"] || "All Languages + Roman";
-      const modeTag = currentMode === "search" ? "Search" : currentMode === "studies" ? "Studies" : currentMode === "image" ? "Images" : speedLabel;
+      const modeMap = {
+        search: "Search",
+        studies: "Studies",
+        image: "Images",
+        guided: "Guided Learning",
+        research: "Deep Research",
+        video: "Create Video",
+        music: "Create Music",
+        general: speedLabel
+      };
+      const modeTag = modeMap[currentMode] || speedLabel;
       const badge = document.getElementById("active-mode-badge");
       if (badge) badge.textContent = `${modeTag} • ${langLabel}`;
       const headerSpeed = document.getElementById("header-speed-label");
@@ -1475,6 +1622,55 @@
       if (pill) pill.textContent = speedLabel;
       if (sel) sel.textContent = speedLabel;
       showToast(`Response depth: ${speedLabel}`);
+    }
+
+    /* ================= CANVAS WORKSPACE ================= */
+    function toggleCanvasDrawer(forceOpen = null) {
+      const drawer = document.getElementById("canvas-drawer");
+      if (!drawer) return;
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", shouldOpen);
+      if (shouldOpen) {
+        const ed = document.getElementById("canvas-editor");
+        if (ed && !ed.value.trim()) {
+          const current = chats.find((c) => c.id === activeChatId);
+          const lastAi = [...(current?.messages || [])].reverse().find((m) => m.role === "ai" && m.text);
+          if (lastAi) ed.value = lastAi.text;
+        }
+      }
+    }
+
+    function sendMessageToCanvas(idx) {
+      const current = chats.find((c) => c.id === activeChatId);
+      const msg = current?.messages?.[idx];
+      if (!msg?.text) return;
+      toggleCanvasDrawer(true);
+      const ed = document.getElementById("canvas-editor");
+      if (ed) {
+        ed.value = ed.value.trim() ? `${ed.value.trim()}\n\n---\n\n${msg.text}` : msg.text;
+      }
+      showToast("Sent to Canvas");
+    }
+
+    function copyCanvasContent() {
+      const ed = document.getElementById("canvas-editor");
+      if (!ed || !ed.value) return;
+      navigator.clipboard.writeText(ed.value).then(() => showToast("Canvas copied")).catch(() => showToast("Copy failed"));
+    }
+
+    function downloadCanvasContent() {
+      const ed = document.getElementById("canvas-editor");
+      if (!ed || !ed.value.trim()) {
+        showToast("Canvas is empty");
+        return;
+      }
+      const blob = new Blob([ed.value], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "quartz_canvas.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     /* ================= CHAT STORAGE & HISTORY ================= */
@@ -1620,9 +1816,9 @@
       if (inp) {
         const placeholders = {
           general: "Ask a question or follow up on the previous answer...",
-          search: "Search any topic, concept, or definition...",
+          search: "Search Google / web topics, definitions, or facts...",
           studies: "Enter a study topic (e.g., SN2 reaction, oxiranes, thermodynamics)...",
-          image: "Describe an image to generate..."
+          image: "Describe an image to create..."
         };
         inp.placeholder = placeholders[mode] || placeholders.general;
       }
@@ -1637,16 +1833,102 @@
       }
     }
 
+    function triggerImageMode() {
+      closePopovers();
+      setMode("image");
+      const inp = document.getElementById("prompt-input");
+      if (inp) {
+        if (!inp.value.trim()) inp.placeholder = "Describe the image you want to create...";
+        inp.focus();
+      }
+    }
+
+    function handleUpgradeFromMenu() {
+      closePopovers();
+      cycleSpeedMode();
+    }
+
+    function attachCloudSample(sourceLabel, fileName, sampleContent) {
+      closePopovers();
+      attachedFileName = `${sourceLabel}: ${fileName}`;
+      attachedImageDataUrl = null;
+      attachedFileText = sampleContent;
+      updateAttachmentBar();
+      showToast(`Attached from ${sourceLabel}`);
+      const inp = document.getElementById("prompt-input");
+      if (inp) inp.focus();
+    }
+
+    function runCreativeTool(toolType) {
+      closePopovers();
+      const inp = document.getElementById("prompt-input");
+      const userTopic = (inp && inp.value.trim()) ? inp.value.trim() : "";
+
+      if (toolType === "video") {
+        currentMode = "video";
+        updateBadgeText();
+        if (inp) inp.value = userTopic || "Cinematic night city rain with neon reflections, 4k slow motion";
+        handleSend();
+      } else if (toolType === "music") {
+        currentMode = "music";
+        updateBadgeText();
+        if (inp) inp.value = userTopic || "Calm lo-fi study beat with warm Rhodes chords and soft rain";
+        handleSend();
+      } else if (toolType === "canvas") {
+        toggleCanvasDrawer(true);
+        const ed = document.getElementById("canvas-editor");
+        if (ed && userTopic) {
+          ed.value = ed.value.trim() ? `${ed.value.trim()}\n\n# ${userTopic}\n` : `# ${userTopic}\n\n`;
+        }
+        showToast("Quartz Canvas opened");
+      } else if (toolType === "research") {
+        currentMode = "research";
+        speedLabel = "Deep";
+        updateBadgeText();
+        if (inp && userTopic) handleSend();
+        else if (inp) {
+          inp.placeholder = "Enter a topic for Deep Research...";
+          inp.focus();
+        }
+      } else if (toolType === "guided") {
+        currentMode = "guided";
+        updateBadgeText();
+        if (inp && userTopic) handleSend();
+        else if (inp) {
+          inp.placeholder = "What concept should we learn step-by-step?";
+          inp.focus();
+        }
+      }
+    }
+
+    /* ================= PLUS MENU + MORE TOOLS SUBMENU ================= */
     function togglePlusPopover(e) {
       e.stopPropagation();
       closeSettingsMenu();
       const pop = document.getElementById("plus-popover");
-      if (pop) pop.style.display = pop.style.display === "block" ? "none" : "block";
+      if (!pop) return;
+      const willOpen = pop.style.display !== "block";
+      pop.style.display = willOpen ? "block" : "none";
+      if (!willOpen) {
+        setMoreToolsSubmenu(false);
+      }
+    }
+
+    function setMoreToolsSubmenu(openState) {
+      moreToolsOpen = Boolean(openState);
+      const sub = document.getElementById("more-tools-submenu");
+      if (sub) sub.classList.toggle("open", moreToolsOpen);
+    }
+
+    function toggleMoreToolsSubmenu(e) {
+      e.stopPropagation();
+      setMoreToolsSubmenu(!moreToolsOpen);
     }
 
     function closePlusPopover() {
       const pop = document.getElementById("plus-popover");
       if (pop) pop.style.display = "none";
+      setMoreToolsSubmenu(false);
     }
 
     function closePopovers() {
@@ -1870,7 +2152,7 @@
       const script = detectScriptLanguage(query);
       if (script !== "latin") return script;
       if (isRomanUrduOrRomanEnglish(query)) return "roman";
-      if (fallbackTopic && isRomanUrduOrRomanEnglish(fallbackTopic)) return "roman";
+      if (isPersonalIntelligenceEnabled() && fallbackTopic && isRomanUrduOrRomanEnglish(fallbackTopic)) return "roman";
       return "en";
     }
 
@@ -1886,6 +2168,7 @@
     }
 
     function isFollowUpQuery(query, currentChat) {
+      if (!isPersonalIntelligenceEnabled()) return false;
       if (!currentChat || !currentChat.activeTopic) return false;
       const q = query.trim().toLowerCase();
       if (/^(iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|is\s*say|is\s*se|is\s*pe|is\s*par|its|their|more|examples?|types?|branches?|benefits?|uses?|why|how)\b/i.test(q)) {
@@ -1898,7 +2181,7 @@
     }
 
     function buildContextualSearchQuery(query, currentChat) {
-      const topic = currentChat?.activeTopic || "";
+      const topic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
       if (!topic || !isFollowUpQuery(query, currentChat)) {
         return { searchQuery: query, isFollowUp: false, topic };
       }
@@ -1915,6 +2198,7 @@
     }
 
     function getLastAssistantText(currentChat) {
+      if (!isPersonalIntelligenceEnabled()) return "";
       if (!currentChat || !Array.isArray(currentChat.messages)) return "";
       for (let i = currentChat.messages.length - 1; i >= 0; i--) {
         if (currentChat.messages[i].role === "ai" && currentChat.messages[i].text) {
@@ -1959,6 +2243,21 @@
         .map((s) => s.trim())
         .filter(Boolean);
 
+      if (currentMode === "guided") {
+        const topicLabel = title || "Topic";
+        const s1 = sentences[0] || rawText;
+        const s2 = sentences[1] || "Notice how this concept connects to core principles.";
+        return `🧭 Guided Learning: ${topicLabel}\n\nStep 1 (Core Idea): ${s1}\n\nStep 2 (Deeper Look): ${s2}\n\nCheck Yourself: How would you explain ${topicLabel} in one simple sentence?`;
+      }
+
+      if (currentMode === "research") {
+        const heading = title ? `🔬 Deep Research: ${title}\n\n` : "🔬 Deep Research\n\n";
+        const relatedBlock = relatedTitles.length
+          ? `\n\nKey Subtopics & Angles:\n• ${relatedTitles.slice(0, 5).join("\n• ")}`
+          : "";
+        return heading + rawText + relatedBlock;
+      }
+
       if (speedLabel === "Fast") {
         return sentences.slice(0, 2).join(" ") || rawText;
       }
@@ -1984,6 +2283,14 @@
       return sentences.slice(0, 4).join(" ") || rawText;
     }
 
+    function buildCreativePromptResponse(modeType, promptText) {
+      const cleanPrompt = promptText.trim();
+      if (modeType === "video") {
+        return `🎬 Video Concept & Shot Plan\n\nPrompt: ${cleanPrompt}\n• Scene 1 (0–4s): Wide establishing shot with smooth dolly movement and atmospheric lighting.\n• Scene 2 (4–8s): Medium shot highlighting key motion, depth of field, and color contrast.\n• Scene 3 (8–12s): Dynamic closing frame with subtle camera drift and clean composition.`;
+      }
+      return `🎵 Music Track Blueprint\n\nPrompt: ${cleanPrompt}\n• Mood & Vibe: Atmospheric, cohesive, and balanced dynamic range.\n• Instrumentation: Warm harmonic pads, crisp rhythmic pulse, and subtle melodic motif.\n• Structure: Intro (0:00) → Main Groove (0:20) → Bridge/Lift (1:05) → Outro Fade (1:45).`;
+    }
+
     function analyzeAttachedTextFile(fileName, fileText, userQuestion) {
       const lines = fileText.split(/\r?\n/);
       const words = fileText.trim().split(/\s+/).filter(Boolean);
@@ -1999,12 +2306,12 @@
           keywords.some((kw) => line.toLowerCase().includes(kw))
         );
         if (matchedLines.length > 0) {
-          return `📄 File: ${fileName} (${lines.length} lines, ${words.length} words)\n\nMatching lines for "${keywords.join(" ")}":\n${matchedLines.slice(0, 12).map((l) => `• ${l.trim()}`).join("\n")}`;
+          return `📄 ${fileName} (${lines.length} lines, ${words.length} words)\n\nMatching lines for "${keywords.join(" ")}":\n${matchedLines.slice(0, 12).map((l) => `• ${l.trim()}`).join("\n")}`;
         }
       }
 
       const previewLimit = speedLabel === "Deep" ? 2400 : speedLabel === "Fast" ? 600 : 1200;
-      return `📄 File: ${fileName} (${lines.length} lines, ${words.length} words)\n\nContent Preview:\n${fileText.slice(0, previewLimit)}${fileText.length > previewLimit ? "\n\n... [truncated]" : ""}`;
+      return `📄 ${fileName} (${lines.length} lines, ${words.length} words)\n\nContent Preview:\n${fileText.slice(0, previewLimit)}${fileText.length > previewLimit ? "\n\n... [truncated]" : ""}`;
     }
 
     async function getIntroReply(targetLang) {
@@ -2023,6 +2330,7 @@
     }
 
     async function queryCustomChatEndpoint(proxyEndpoint, query, currentChat) {
+      const piOn = isPersonalIntelligenceEnabled();
       const res = await fetch(proxyEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2030,11 +2338,12 @@
           message: query,
           mode: currentMode,
           speed: speedLabel,
-          topic: currentChat?.activeTopic || "",
-          history: (currentChat?.messages || []).slice(-6).map((m) => ({
+          personalIntelligence: piOn,
+          topic: piOn ? (currentChat?.activeTopic || "") : "",
+          history: piOn ? (currentChat?.messages || []).slice(-6).map((m) => ({
             role: m.role,
             text: m.text || ""
-          }))
+          })) : []
         })
       });
       if (!res.ok) throw new Error("Proxy HTTP " + res.status);
@@ -2060,13 +2369,21 @@
         }
       }
 
-      const prevTopic = currentChat?.activeTopic || "";
+      if (currentMode === "video" || currentMode === "music") {
+        const modeToRestore = "general";
+        const creativeText = buildCreativePromptResponse(currentMode, trimmed);
+        currentMode = modeToRestore;
+        updateBadgeText();
+        return { text: creativeText, sourceUrl: "" };
+      }
+
+      const prevTopic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
       const lastReply = getLastAssistantText(currentChat);
       const targetLang = resolveTargetLanguage(trimmed, prevTopic);
 
       if (isIntroQuery(trimmed)) {
         const introText = await getIntroReply(targetLang);
-        if (currentChat) currentChat.activeTopic = "Quartz AI model created by Subhan";
+        if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = "Quartz AI model created by Subhan";
         return { text: introText, sourceUrl: "" };
       }
 
@@ -2079,7 +2396,7 @@
 
       const mathResult = evaluateMathExpression(trimmed);
       if (mathResult !== null) {
-        if (currentChat) currentChat.activeTopic = trimmed;
+        if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = trimmed;
         return { text: `${trimmed} = ${mathResult}`, sourceUrl: "" };
       }
 
@@ -2161,7 +2478,7 @@
         return { text: `No direct result found for "${trimmed}". Try rephrasing or switching to Search mode.`, sourceUrl: "" };
       }
 
-      if (currentChat) {
+      if (currentChat && isPersonalIntelligenceEnabled()) {
         if (!ctx.isFollowUp) {
           currentChat.activeTopic = extractTopicFromQuery(trimmed);
         } else if (!currentChat.activeTopic) {
@@ -2266,6 +2583,7 @@
         ? `<span>📎 ${escapeHtml(attachedFileName)}</span><button class="clear-history-btn" style="color:var(--danger)" onclick="clearAttachment()">Remove ✕</button>`
         : "";
       const busy = isThinking || isStreaming;
+      const piOn = isPersonalIntelligenceEnabled();
 
       return `
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
@@ -2283,12 +2601,77 @@
             <div class="composer-footer">
               <div class="composer-left">
                 <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
-                <button class="plus-sq-btn" onclick="togglePlusPopover(event)" title="Add file or mode">+</button>
-                <div class="popover-menu" id="plus-popover" onclick="event.stopPropagation()">
-                  <button class="popover-item" onclick="triggerFileUpload()">📎 <span>Upload file</span></button>
-                  <button class="popover-item" onclick="closePopovers(); setMode('search');">🔍 <span>Search</span></button>
-                  <button class="popover-item" onclick="closePopovers(); setMode('studies');">🎓 <span>Studies</span></button>
-                  <button class="popover-item" onclick="closePopovers(); setMode('image');">🖼 <span>Images</span></button>
+                <button class="plus-sq-btn" onclick="togglePlusPopover(event)" title="Add files, tools, and modes">+</button>
+
+                <div class="plus-main-menu" id="plus-popover" onclick="event.stopPropagation()">
+                  <button class="plus-menu-item" onclick="triggerFileUpload()">
+                    <span class="plus-menu-left"><span>📎</span><span>Upload files</span></span>
+                  </button>
+                  <button class="plus-menu-item" onclick="attachCloudSample('Drive', 'Study_Notes.md', '# Organic Chemistry & Study Notes\n\n- SN2 reaction proceeds via single-step backside attack with Walden inversion.\n- Keep focus on mechanism steps and stereochemistry.')">
+                    <span class="plus-menu-left"><span>△</span><span>Add from Drive</span></span>
+                  </button>
+                  <button class="plus-menu-item" onclick="attachCloudSample('Google Photos', 'Meal_Log.txt', 'Breakfast: 2 eggs + whole wheat toast (310 kcal)\nLunch: Grilled chicken + rice + salad (540 kcal)\nDinner: Lentils + roti (420 kcal)')">
+                    <span class="plus-menu-left"><span>✳</span><span>Google Photos</span></span>
+                  </button>
+
+                  <div class="plus-divider"></div>
+
+                  <button class="plus-menu-item" onclick="handleUpgradeFromMenu()">
+                    <span class="plus-menu-left">
+                      <span>✦</span>
+                      <span class="plus-menu-text-stack">
+                        <span>Upgrade plan</span>
+                        <span class="plus-menu-sub">Limit resets at 4:10 AM</span>
+                      </span>
+                    </span>
+                  </button>
+
+                  <div class="plus-divider"></div>
+
+                  <button class="plus-menu-item" onclick="closePopovers(); triggerSearchMode();">
+                    <span class="plus-menu-left"><span>🔍</span><span>Search Google</span></span>
+                  </button>
+                  <button class="plus-menu-item" onclick="triggerImageMode()">
+                    <span class="plus-menu-left"><span>🖼</span><span>Create image</span></span>
+                  </button>
+                  <button class="plus-menu-item" onclick="toggleMoreToolsSubmenu(event)" onmouseenter="setMoreToolsSubmenu(true)">
+                    <span class="plus-menu-left"><span>•••</span><span>More tools</span></span>
+                    <span>&gt;</span>
+                  </button>
+
+                  <!-- MORE TOOLS SUBMENU -->
+                  <div class="more-tools-submenu ${moreToolsOpen ? "open" : ""}" id="more-tools-submenu" onclick="event.stopPropagation()">
+                    <button class="plus-menu-item" onclick="runCreativeTool('video')">
+                      <span class="plus-menu-left"><span>🎬</span><span>Create video</span></span>
+                      <span style="font-size:11px;color:var(--text-muted)">✦</span>
+                    </button>
+                    <button class="plus-menu-item" onclick="runCreativeTool('music')">
+                      <span class="plus-menu-left"><span>🎵</span><span>Create music</span></span>
+                      <span style="font-size:11px;color:var(--text-muted)">✦</span>
+                    </button>
+                    <button class="plus-menu-item" onclick="runCreativeTool('canvas')">
+                      <span class="plus-menu-left"><span>⧉</span><span>Canvas</span></span>
+                    </button>
+                    <button class="plus-menu-item" onclick="runCreativeTool('research')">
+                      <span class="plus-menu-left"><span>⚛</span><span>Deep research</span></span>
+                    </button>
+                    <button class="plus-menu-item" onclick="runCreativeTool('guided')">
+                      <span class="plus-menu-left"><span>📖</span><span>Guided learning</span></span>
+                    </button>
+                    <div class="plus-divider"></div>
+                    <button class="plus-menu-item" onclick="togglePersonalIntelligence(event)">
+                      <span class="plus-menu-left">
+                        <span>✦</span>
+                        <span class="plus-menu-text-stack">
+                          <span>Personal Intelligence</span>
+                          <span class="plus-menu-sub">Labs</span>
+                        </span>
+                      </span>
+                      <span class="toggle-pill-switch ${piOn ? "on" : ""}" id="pi-toggle-switch">
+                        <span class="toggle-pill-knob"></span>
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -2398,7 +2781,10 @@
             const copyChip = m.text
               ? `<button class="copy-msg-btn" onclick="copyMessageText(this, ${idx})">📋 Copy</button>`
               : "";
-            const metaBar = (srcChip || copyChip) ? `<div class="ai-meta-bar">${srcChip}${copyChip}</div>` : "";
+            const canvasChip = m.text
+              ? `<button class="copy-msg-btn" onclick="sendMessageToCanvas(${idx})">⧉ Canvas</button>`
+              : "";
+            const metaBar = (srcChip || copyChip || canvasChip) ? `<div class="ai-meta-bar">${srcChip}${copyChip}${canvasChip}</div>` : "";
             msgsHtml += `<div class="msg-row"><div class="ai-body">${escapeHtml(m.text || "")}${safeAiImg ? `<img src="${safeAiImg}" alt="Generated" />` : ""}${metaBar}</div></div>`;
           }
         });
@@ -2460,11 +2846,13 @@
       saveChats();
       renderActiveChat();
 
-      // Minimum brief pause so the 3 bouncing dots are visibly smooth even on fast local answers
       const minThinkDelay = new Promise((r) => setTimeout(r, 550));
 
       try {
         if (wantsPicture(finalText)) {
+          const prevMode = currentMode;
+          if (prevMode === "image") currentMode = "general";
+          updateBadgeText();
           const [imgRes] = await Promise.all([requestImageGeneration(finalText), minThinkDelay]);
           isThinking = false;
           streamAssistantReply(current, {
