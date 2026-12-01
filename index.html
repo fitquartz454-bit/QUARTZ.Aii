@@ -1303,8 +1303,10 @@
       defaultLang: "auto"
     };
 
-    const CHATS_KEY = "quartz_v18_chats";
-    const PREFS_KEY = "quartz_v18_prefs";
+    const CHATS_KEY = "quartz_v19_chats";
+    const PREFS_KEY = "quartz_v19_prefs";
+    const LEGACY_CHATS_KEYS = ["quartz_v18_chats", "quartz_v17_chats"];
+    const LEGACY_PREFS_KEYS = ["quartz_v18_prefs", "quartz_v17_prefs"];
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
@@ -1386,10 +1388,17 @@
         streamTimer = null;
       }
       isStreaming = false;
+      chats.forEach((c) => {
+        if (Array.isArray(c.messages)) {
+          c.messages.forEach((m) => { m.streaming = false; });
+        }
+      });
     }
 
     function streamAssistantReply(currentChat, payload) {
       stopStreaming();
+      if (!currentChat || !Array.isArray(currentChat.messages)) return;
+
       const fullText = String(payload.text || "");
       const msgObj = {
         role: "ai",
@@ -1412,8 +1421,8 @@
 
       const tokens = fullText.match(/\S+\s*/g) || [fullText];
       let cursor = 0;
-      const stepSize = tokens.length > 160 ? 4 : tokens.length > 80 ? 2 : 1;
-      const intervalMs = speedLabel === "Fast" ? 16 : 26;
+      const stepSize = tokens.length > 160 ? 5 : tokens.length > 80 ? 3 : 1;
+      const intervalMs = speedLabel === "Fast" ? 14 : 24;
 
       streamTimer = setInterval(() => {
         cursor = Math.min(cursor + stepSize, tokens.length);
@@ -1439,10 +1448,20 @@
       }, intervalMs);
     }
 
-    /* ================= PREFERENCES ================= */
+    /* ================= PREFERENCES & STORAGE MIGRATION ================= */
+    function readFirstAvailableJson(primaryKey, fallbackKeys) {
+      const allKeys = [primaryKey, ...fallbackKeys];
+      for (const k of allKeys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) return JSON.parse(raw);
+        } catch {}
+      }
+      return null;
+    }
+
     function getPrefs() {
-      try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); }
-      catch { return {}; }
+      return readFirstAvailableJson(PREFS_KEY, LEGACY_PREFS_KEYS) || {};
     }
 
     function savePrefs(next) {
@@ -1697,8 +1716,8 @@
     });
 
     function loadChats() {
-      try { return JSON.parse(localStorage.getItem(CHATS_KEY) || "[]"); }
-      catch { return []; }
+      const data = readFirstAvailableJson(CHATS_KEY, LEGACY_CHATS_KEYS);
+      return Array.isArray(data) ? data : [];
     }
 
     function saveChats() {
@@ -1753,7 +1772,7 @@
       isThinking = false;
       chats = [];
       activeChatId = null;
-      localStorage.removeItem(CHATS_KEY);
+      [CHATS_KEY, ...LEGACY_CHATS_KEYS].forEach((k) => localStorage.removeItem(k));
       newChat();
     }
 
@@ -2121,6 +2140,7 @@
         .replace(/\b(btao|bta|btado|bta do|bata)\b/g, "batao")
         .replace(/\b(samjhao|samjha|smjhao)\b/g, "samjhao")
         .replace(/\b(qanoon|kanoon|qanun)\b/g, "kanoon")
+        .replace(/\b(waqil|wakeel|wkeel)\b/g, "wakeel")
         .replace(/\s+/g, " ")
         .trim();
     }
@@ -2137,7 +2157,7 @@
 
     function isRomanUrduQuery(text) {
       const n = normalizeRomanUrdu(text);
-      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|batao|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|baray|bare|mein|may|kon|kaun|taaruf|intro|iske|is ke|iski|is ki|iska|is ka|uske|us ke|uski|us ki|uska|us ka|faida|fayda|misal|kanoon|waqil|wakeel|case|court|adalat|contract|haq|baat|din|guzra)\b/i.test(n);
+      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|batao|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|baray|bare|mein|may|kon|kaun|taaruf|intro|iske|is ke|iski|is ki|iska|is ka|uske|us ke|uski|us ki|uska|us ka|faida|fayda|misal|kanoon|wakeel|case|court|adalat|contract|haq|baat|din|guzra)\b/i.test(n);
     }
 
     function isIntroQuery(text) {
@@ -2148,7 +2168,7 @@
 
     function isLegalQuery(text) {
       const n = normalizeRomanUrdu(text);
-      return /\b(law|legal|lawyer|attorney|advocate|court|contract|agreement|liability|rights?|crime|criminal|civil|property|lease|tenant|landlord|copyright|trademark|patent|defamation|fraud|fir|bail|appeal|petition|statute|constitution|breach|kanoon|adalat|wakeel|waqil|muqadma|zamanat|haqooq)\b/i.test(n);
+      return /\b(law|legal|lawyer|attorney|advocate|court|contract|agreement|liability|rights?|crime|criminal|civil|property|lease|tenant|landlord|copyright|trademark|patent|defamation|fraud|fir|bail|appeal|petition|statute|constitution|breach|kanoon|adalat|wakeel|muqadma|zamanat|haqooq)\b/i.test(n);
     }
 
     function resolveTargetLanguage(query, fallbackTopic = "") {
