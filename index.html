@@ -1168,7 +1168,80 @@
       const langLabel = LANG_LABELS[prefs.lang || "auto"] || "All Languages + Roman";
       const modeTag = currentMode === "search" ? "Search" : currentMode === "studies" ? "Studies" : currentMode === "image" ? "Images" : speedLabel;
       const badge = document.getElementById("active-mode-badge");
-      if (badge) badge.innerText = `${modeTag} • ${langLabel}`; }  function cycleSpeedMode() { const order = ["Auto", "Fast", "Deep"]; const idx = order.indexOf(speedLabel); speedLabel = order[(idx + 1) \% order.length]; updateBadgeText(); renderActiveChat(); }  function startFreshSessionSavingOldChats() { chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0); const freshId = "chat_" + Date.now(); chats.unshift({ id: freshId, title: "New chat", messages: [] }); activeChatId = freshId; localStorage.setItem(CHATS_KEY, JSON.stringify(chats)); renderHistory(); renderActiveChat(); }  window.addEventListener("DOMContentLoaded", () => { syncPrefsUI(); startFreshSessionSavingOldChats();  setTimeout(() => { document.getElementById("welcome-splash").classList.add("fade-out"); document.querySelectorAll(".stage-reveal").forEach((el) => el.classList.add("visible")); }, 1450); });  function loadChats() { try { return JSON.parse(localStorage.getItem(CHATS_KEY) \vert{}\vert{} "[]"); } catch { return []; } }  function saveChats() { const persisted = chats.filter((c) => c.id === activeChatId \vert{}\vert{} (Array.isArray(c.messages) && c.messages.length > 0)); localStorage.setItem(CHATS_KEY, JSON.stringify(persisted)); renderHistory(); }  function newChat() { chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0); const id = "chat_" + Date.now(); chats.unshift({ id, title: "New chat", messages: [] }); activeChatId = id; saveChats(); renderActiveChat(); }  function selectChat(id) { activeChatId = id; renderHistory(); renderActiveChat(); }  function clearAllHistory() { chats = []; activeChatId = null; localStorage.removeItem(CHATS_KEY); newChat(); }  function exportCurrentChat() { const current = chats.find((c) => c.id === activeChatId); if (!current \vert{}\vert{} current.messages.length === 0) return; const content = current.messages .map((m) => `[${m.role.toUpperCase()}]\n${m.text \vert{}\vert{} "[Attachment]"}\n`) .join("\n-------------------\n\n"); const blob = new Blob([content], { type: "text/plain" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${current.title.replace(/[^a-z0-9]/gi, "_")}.txt`;
+      if (badge) badge.innerText = `${modeTag} • ${langLabel}`;
+    }
+
+    function cycleSpeedMode() {
+      const order = ["Auto", "Fast", "Deep"];
+      const idx = order.indexOf(speedLabel);
+      speedLabel = order[(idx + 1) % order.length];
+      updateBadgeText();
+      renderActiveChat();
+    }
+
+    function startFreshSessionSavingOldChats() {
+      chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
+      const freshId = "chat_" + Date.now();
+      chats.unshift({ id: freshId, title: "New chat", messages: [] });
+      activeChatId = freshId;
+      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+      renderHistory();
+      renderActiveChat();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncPrefsUI();
+      startFreshSessionSavingOldChats();
+
+      setTimeout(() => {
+        document.getElementById("welcome-splash").classList.add("fade-out");
+        document.querySelectorAll(".stage-reveal").forEach((el) => el.classList.add("visible"));
+      }, 1450);
+    });
+
+    function loadChats() {
+      try { return JSON.parse(localStorage.getItem(CHATS_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveChats() {
+      const persisted = chats.filter((c) => c.id === activeChatId || (Array.isArray(c.messages) && c.messages.length > 0));
+      localStorage.setItem(CHATS_KEY, JSON.stringify(persisted));
+      renderHistory();
+    }
+
+    function newChat() {
+      chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
+      const id = "chat_" + Date.now();
+      chats.unshift({ id, title: "New chat", messages: [] });
+      activeChatId = id;
+      saveChats();
+      renderActiveChat();
+    }
+
+    function selectChat(id) {
+      activeChatId = id;
+      renderHistory();
+      renderActiveChat();
+    }
+
+    function clearAllHistory() {
+      chats = [];
+      activeChatId = null;
+      localStorage.removeItem(CHATS_KEY);
+      newChat();
+    }
+
+    function exportCurrentChat() {
+      const current = chats.find((c) => c.id === activeChatId);
+      if (!current || current.messages.length === 0) return;
+      const content = current.messages
+        .map((m) => `[${m.role.toUpperCase()}]\n${m.text || "[Attachment]"}\n`)
+        .join("\n-------------------\n\n");
+      const blob = new Blob([content], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${current.title.replace(/[^a-z0-9]/gi, "_")}.txt`;
       a.click();
     }
 
@@ -1377,13 +1450,124 @@
     async function translateTextViaMyMemory(text, sourceLang, targetLang) {
       if (!text || sourceLang === targetLang) return text;
       try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 500))}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`; const res = await fetch(url); const data = await res.json(); const translated = data?.responseData?.translatedText; if (translated && !/MYMEMORY WARNING/i.test(translated)) { return translated; } } catch {} return text; }  function toRomanEnglishStyle(englishText) { return englishText .replace(/\bPhysics is the scientific study of\b/gi, "Physics ka matlab hai") .replace(/\bthe scientific study of\b/gi, "ka scientific mutalia") .replace(/\bis the\b/gi, "ek") .replace(/\bis a\b/gi, "ek") .replace(/\bis an\b/gi, "ek") .replace(/\band\b/gi, "aur") .replace(/\bthrough\b/gi, "ke zariye") .replace(/\benergy and force\b/gi, "energy aur force") .replace(/\bmatter\b/gi, "maadda (matter)"); }  async function getIntroReply(targetLang) { const romanIntro = "May ak model hon jo ap kay har time available ho aur mujhy Subhan nay banaya ha."; const englishIntro = "I am a model that is available for you at all times, and Subhan created me.";  if (targetLang === "en") return englishIntro; if (targetLang === "roman" \vert{}\vert{} targetLang === "auto" \vert{}\vert{} !targetLang) return romanIntro;  const destCode = LANG_CODES_FOR_API[targetLang]; if (destCode) { const translated = await translateTextViaMyMemory(englishIntro, "en", destCode); if (translated && translated !== englishIntro) return translated; } return romanIntro; }  async function fetchDirectAnswer(query) { const trimmed = query.trim(); const targetLang = resolveTargetLanguage(trimmed);  if (isIntroQuery(trimmed)) { const introText = await getIntroReply(targetLang); return { text: introText, sourceUrl: "" }; }  const mathResult = evaluateMathExpression(trimmed); if (mathResult !== null) { return { text: mathResult, sourceUrl: "" }; }  const detectedScript = detectScriptLanguage(trimmed); const sourceApiLang = detectedScript === "latin" ? "en" : (LANG_CODES_FOR_API[detectedScript] \vert{}\vert{} "en");  const strippedTopic = extractTopicFromQuery(trimmed);  let englishQuery = strippedTopic; if (sourceApiLang !== "en") { const translatedQ = await translateTextViaMyMemory(strippedTopic, sourceApiLang, "en"); if (translatedQ) englishQuery = translatedQ; }  const wikiLang = LANG_CODES_FOR_API[targetLang] \vert{}\vert{} "en"; let answerText = ""; let sourceUrl = ""; let fetchedFromLang = wikiLang;  if (wikiLang !== "en" && targetLang !== "roman") { try { const localSearchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(strippedTopic)}&limit=1&namespace=0&format=json&origin=*`; const lsRes = await fetch(localSearchUrl); const lsData = await lsRes.json(); const localTitle = (lsData && lsData[1] && lsData[1][0]) ? lsData[1][0] : strippedTopic; const localUrl = (lsData && lsData[3] && lsData[3][0]) ? lsData[3][0] : "";  const localSumUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(localTitle)}`; const lSumRes = await fetch(localSumUrl); if (lSumRes.ok) { const lSumData = await lSumRes.json(); if (lSumData.extract) { answerText = lSumData.extract; sourceUrl = lSumData.content_urls?.desktop?.page \vert{}\vert{} localUrl \vert{}\vert{} ""; } } } catch {} }  if (!answerText) { fetchedFromLang = "en"; const candidateQueries = [englishQuery, strippedTopic].filter(Boolean);  for (const qCandidate of candidateQueries) { if (answerText) break; try { const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(qCandidate)}&limit=1&namespace=0&format=json&origin=*`;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 500))}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated && !/MYMEMORY WARNING/i.test(translated)) {
+          return translated;
+        }
+      } catch {}
+      return text;
+    }
+
+    function toRomanEnglishStyle(englishText) {
+      return englishText
+        .replace(/\bPhysics is the scientific study of\b/gi, "Physics ka matlab hai")
+        .replace(/\bthe scientific study of\b/gi, "ka scientific mutalia")
+        .replace(/\bis the\b/gi, "ek")
+        .replace(/\bis a\b/gi, "ek")
+        .replace(/\bis an\b/gi, "ek")
+        .replace(/\band\b/gi, "aur")
+        .replace(/\bthrough\b/gi, "ke zariye")
+        .replace(/\benergy and force\b/gi, "energy aur force")
+        .replace(/\bmatter\b/gi, "maadda (matter)");
+    }
+
+    async function getIntroReply(targetLang) {
+      const romanIntro = "May ak model hon jo ap kay har time available ho aur mujhy Subhan nay banaya ha.";
+      const englishIntro = "I am a model that is available for you at all times, and Subhan created me.";
+
+      if (targetLang === "en") return englishIntro;
+      if (targetLang === "roman" || targetLang === "auto" || !targetLang) return romanIntro;
+
+      const destCode = LANG_CODES_FOR_API[targetLang];
+      if (destCode) {
+        const translated = await translateTextViaMyMemory(englishIntro, "en", destCode);
+        if (translated && translated !== englishIntro) return translated;
+      }
+      return romanIntro;
+    }
+
+    async function fetchDirectAnswer(query) {
+      const trimmed = query.trim();
+      const targetLang = resolveTargetLanguage(trimmed);
+
+      if (isIntroQuery(trimmed)) {
+        const introText = await getIntroReply(targetLang);
+        return { text: introText, sourceUrl: "" };
+      }
+
+      const mathResult = evaluateMathExpression(trimmed);
+      if (mathResult !== null) {
+        return { text: mathResult, sourceUrl: "" };
+      }
+
+      const detectedScript = detectScriptLanguage(trimmed);
+      const sourceApiLang = detectedScript === "latin" ? "en" : (LANG_CODES_FOR_API[detectedScript] || "en");
+
+      const strippedTopic = extractTopicFromQuery(trimmed);
+
+      let englishQuery = strippedTopic;
+      if (sourceApiLang !== "en") {
+        const translatedQ = await translateTextViaMyMemory(strippedTopic, sourceApiLang, "en");
+        if (translatedQ) englishQuery = translatedQ;
+      }
+
+      const wikiLang = LANG_CODES_FOR_API[targetLang] || "en";
+      let answerText = "";
+      let sourceUrl = "";
+      let fetchedFromLang = wikiLang;
+
+      if (wikiLang !== "en" && targetLang !== "roman") {
+        try {
+          const localSearchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(strippedTopic)}&limit=1&namespace=0&format=json&origin=*`;
+          const lsRes = await fetch(localSearchUrl);
+          const lsData = await lsRes.json();
+          const localTitle = (lsData && lsData[1] && lsData[1][0]) ? lsData[1][0] : strippedTopic;
+          const localUrl = (lsData && lsData[3] && lsData[3][0]) ? lsData[3][0] : "";
+
+          const localSumUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(localTitle)}`;
+          const lSumRes = await fetch(localSumUrl);
+          if (lSumRes.ok) {
+            const lSumData = await lSumRes.json();
+            if (lSumData.extract) {
+              answerText = lSumData.extract;
+              sourceUrl = lSumData.content_urls?.desktop?.page || localUrl || "";
+            }
+          }
+        } catch {}
+      }
+
+      if (!answerText) {
+        fetchedFromLang = "en";
+        const candidateQueries = [englishQuery, strippedTopic].filter(Boolean);
+
+        for (const qCandidate of candidateQueries) {
+          if (answerText) break;
+          try {
+            const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(qCandidate)}&limit=1&namespace=0&format=json&origin=*`;
             const wsRes = await fetch(wikiSearchUrl);
             const wsData = await wsRes.json();
             const bestTitle = (wsData && wsData[1] && wsData[1][0]) ? wsData[1][0] : qCandidate;
             const bestUrl = (wsData && wsData[3] && wsData[3][0]) ? wsData[3][0] : "";
 
-            const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`; const sRes = await fetch(sumUrl); if (sRes.ok) { const sData = await sRes.json(); if (sData.extract) { answerText = sData.extract; sourceUrl = sData.content_urls?.desktop?.page \vert{}\vert{} bestUrl \vert{}\vert{} ""; } } } catch {} } }  if (!answerText) { try { const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(englishQuery)}&format=json&no_html=1&skip_disambig=1`;
+            const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
+            const sRes = await fetch(sumUrl);
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              if (sData.extract) {
+                answerText = sData.extract;
+                sourceUrl = sData.content_urls?.desktop?.page || bestUrl || "";
+              }
+            }
+          } catch {}
+        }
+      }
+
+      if (!answerText) {
+        try {
+          const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(englishQuery)}&format=json&no_html=1&skip_disambig=1`;
           const dRes = await fetch(ddgUrl);
           const dData = await dRes.json();
           if (dData.AbstractText) {
@@ -1508,4 +1692,148 @@
                 </button>
                 <button class="send-sq-btn" id="send-btn" onclick="handleSend()" title="Send">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="1
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveChat() {
+      const stage = document.getElementById("center-stage");
+      const chatBox = document.getElementById("chat-box");
+      const current = chats.find((c) => c.id === activeChatId);
+      if (!current) return;
+
+      if (current.messages.length === 0 && !isThinking) {
+        stage.innerHTML = `
+          ${renderComposerCard(true)}
+          <div class="starter-rows">
+            <button class="starter-row-btn" onclick="useStarter('general', 'introduce yourself')">
+              <span>📎</span>
+              <span>introduce yourself</span>
+            </button>
+            <button class="starter-row-btn" onclick="useStarter('general', 'apna taaruf karwao')">
+              <span>📖</span>
+              <span>apna taaruf karwao</span>
+            </button>
+            <button class="starter-row-btn" onclick="useStarter('search', 'physics kay baray may bata')">
+              <span>💬</span>
+              <span>physics kay baray may bata</span>
+            </button>
+          </div>
+        `;
+      } else {
+        let msgsHtml = `<div class="messages-stack">`;
+        current.messages.forEach((m) => {
+          if (m.role === "user") {
+            msgsHtml += `<div class="msg-row user"><div class="user-bubble">${escapeHtml(m.text || "")}${m.imageUrl ? `<img src="${m.imageUrl}" alt="Uploaded" />` : ""}</div></div>`;
+          } else {
+            const srcChip = m.sourceUrl
+              ? `<a class="source-link-chip" href="${m.sourceUrl}" target="_blank" rel="noopener noreferrer">🔗 Source</a>`
+              : "";
+            msgsHtml += `<div class="msg-row"><div class="ai-body">${escapeHtml(m.text || "")}${m.imageUrl ? `<img src="${m.imageUrl}" alt="Generated" onerror="this.src=buildNoticeDataUrl('Quartz Image')" />` : ""}${srcChip}</div></div>`;
+          }
+        });
+        if (isThinking) {
+          msgsHtml += `<div class="msg-row"><div class="ai-body" style="color:var(--text-secondary);">Searching...</div></div>`;
+        }
+        msgsHtml += `</div>`;
+        stage.innerHTML = `${msgsHtml}${renderComposerCard(false)}`;
+      }
+
+      const inp = document.getElementById("prompt-input");
+      if (inp) {
+        inp.addEventListener("input", () => {
+          inp.style.height = "auto";
+          inp.style.height = Math.min(inp.scrollHeight, 150) + "px";
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
+          }
+        });
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function useStarter(mode, text) {
+      setMode(mode);
+      const inp = document.getElementById("prompt-input");
+      if (inp) {
+        inp.value = text;
+        inp.focus();
+      }
+    }
+
+    async function handleSend() {
+      closePopovers();
+      const inp = document.getElementById("prompt-input");
+      const text = inp ? inp.value.trim() : "";
+      const hasAttachment = Boolean(attachedImageDataUrl || attachedFileName);
+      if ((!text && !hasAttachment) || isThinking) return;
+
+      if (!activeChatId) newChat();
+      const current = chats.find((c) => c.id === activeChatId);
+      if (!current) return;
+
+      const finalText = text || attachedFileName || "Attachment";
+      if (current.title === "New chat") {
+        current.title = finalText.slice(0, 30) + (finalText.length > 30 ? "..." : "");
+      }
+
+      const savedFileText = attachedFileText;
+      const userObj = { role: "user", text: finalText };
+      if (attachedImageDataUrl) userObj.imageUrl = attachedImageDataUrl;
+
+      clearAttachment();
+      current.messages.push(userObj);
+      isThinking = true;
+      saveChats();
+      renderActiveChat();
+
+      try {
+        if (wantsPicture(finalText)) {
+          const imgRes = await requestImageGeneration(finalText);
+          current.messages.push({
+            role: "ai",
+            text: imgRes.note || "",
+            imageUrl: imgRes.imageUrl
+          });
+        } else if (savedFileText) {
+          current.messages.push({
+            role: "ai",
+            text: savedFileText.slice(0, 2000)
+          });
+        } else {
+          const ans = await fetchDirectAnswer(finalText);
+          current.messages.push({
+            role: "ai",
+            text: ans.text,
+            sourceUrl: ans.sourceUrl || ""
+          });
+        }
+      } catch {
+        current.messages.push({
+          role: "ai",
+          text: "No direct result found for that query."
+        });
+      }
+
+      isThinking = false;
+      saveChats();
+      renderActiveChat();
+    }
+  </script>
+</body>
+</html>
