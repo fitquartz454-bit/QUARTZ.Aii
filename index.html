@@ -489,14 +489,14 @@
 
     .api-modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--bg-card-elevated);
       border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
 
@@ -861,7 +861,7 @@
     .send-sq-btn:hover { background: var(--accent-blue-hover); }
     .send-sq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* ================= SCREENSHOT-INSPIRED PLUS MENU + MORE TOOLS SUBMENU ================= */
+    /* ================= PLUS MENU + MORE TOOLS SUBMENU ================= */
     .plus-main-menu {
       display: none;
       position: absolute;
@@ -1264,7 +1264,7 @@
         <span class="settings-row-sub" id="watermark-status-label">On &gt;</span>
       </button>
       <button class="settings-row-btn" onclick="openApiConfigModal()">
-        <span class="settings-row-left"><span>🔌</span><span>API Endpoints</span></span>
+        <span class="settings-row-left"><span>🔌</span><span>AI &amp; API Settings</span></span>
         <span class="settings-row-sub" id="endpoint-status-label">Built-in &gt;</span>
       </button>
       <button class="settings-row-btn" onclick="triggerSettingAction('Keyboard shortcuts')">
@@ -1282,19 +1282,32 @@
       </button>
     </div>
 
-    <!-- API ENDPOINT CONFIG MODAL -->
+    <!-- AI & API ENDPOINT CONFIG MODAL -->
     <div id="api-modal-backdrop" onclick="closeApiConfigModal()">
       <div class="api-modal-card" onclick="event.stopPropagation()">
-        <div class="api-modal-title">Custom Endpoints (Optional)</div>
-        <div class="api-modal-desc">Leave blank to use Quartz's built-in Wikipedia, Dictionary, Math, and Translation engine.</div>
+        <div class="api-modal-title">Connect Live AI Brain</div>
+        <div class="api-modal-desc">Add a Gemini API key or your own Proxy Endpoint so Quartz answers every question confidently, explains legal topics clearly, and talks naturally like a human.</div>
+
         <label class="api-field-label">
-          <span>Chat Proxy Endpoint (POST JSON: { message, mode, speed })</span>
+          <span>Gemini API Key (Direct Browser Testing)</span>
+          <input class="api-input" id="gemini-key-input" type="password" placeholder="AIzaSy..." />
+        </label>
+
+        <label class="api-field-label">
+          <span>Gemini Model</span>
+          <input class="api-input" id="gemini-model-input" type="text" placeholder="gemini-2.5-flash" />
+        </label>
+
+        <label class="api-field-label">
+          <span>Or Custom Proxy Endpoint (POST JSON: { message, systemPrompt, mode, speed })</span>
           <input class="api-input" id="proxy-endpoint-input" type="url" placeholder="https://your-worker.workers.dev/chat" />
         </label>
+
         <label class="api-field-label">
           <span>Image API Endpoint (POST JSON: { prompt, type })</span>
           <input class="api-input" id="image-endpoint-input" type="url" placeholder="https://your-worker.workers.dev/image" />
         </label>
+
         <div class="api-modal-actions">
           <button class="btn-ghost-top" onclick="closeApiConfigModal()">Cancel</button>
           <button class="btn-upgrade-top" onclick="saveApiEndpoints()">Save</button>
@@ -1359,8 +1372,8 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v15_chats";
-    const PREFS_KEY = "quartz_v15_prefs";
+    const CHATS_KEY = "quartz_v16_chats";
+    const PREFS_KEY = "quartz_v16_prefs";
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
@@ -1468,8 +1481,8 @@
 
       const tokens = fullText.match(/\S+\s*/g) || [fullText];
       let cursor = 0;
-      const stepSize = tokens.length > 140 ? 3 : tokens.length > 70 ? 2 : 1;
-      const intervalMs = speedLabel === "Fast" ? 20 : 32;
+      const stepSize = tokens.length > 160 ? 4 : tokens.length > 80 ? 2 : 1;
+      const intervalMs = speedLabel === "Fast" ? 16 : 26;
 
       streamTimer = setInterval(() => {
         cursor = Math.min(cursor + stepSize, tokens.length);
@@ -1517,8 +1530,10 @@
       document.getElementById("theme-status-label").textContent = prefs.theme === "light" ? "Light >" : "Dark >";
       document.getElementById("watermark-status-label").textContent = prefs.watermark === false ? "Off >" : "On >";
 
-      const hasCustomApi = Boolean((prefs.proxyEndpoint || "").trim() || (prefs.imageEndpoint || "").trim());
-      document.getElementById("endpoint-status-label").textContent = hasCustomApi ? "Custom >" : "Built-in >";
+      const hasLiveAi = Boolean((prefs.geminiApiKey || "").trim() || (prefs.proxyEndpoint || "").trim());
+      const hasImgApi = Boolean((prefs.imageEndpoint || "").trim());
+      document.getElementById("endpoint-status-label").textContent =
+        hasLiveAi || hasImgApi ? "Live AI >" : "Built-in >";
 
       const piEnabled = prefs.personalIntelligence !== false;
       const piPill = document.getElementById("pi-status-pill");
@@ -1563,6 +1578,8 @@
     function openApiConfigModal() {
       closeSettingsMenu();
       const prefs = getPrefs();
+      document.getElementById("gemini-key-input").value = prefs.geminiApiKey || "";
+      document.getElementById("gemini-model-input").value = prefs.geminiModel || "gemini-2.5-flash";
       document.getElementById("proxy-endpoint-input").value = prefs.proxyEndpoint || "";
       document.getElementById("image-endpoint-input").value = prefs.imageEndpoint || "";
       document.getElementById("api-modal-backdrop").style.display = "flex";
@@ -1574,11 +1591,13 @@
 
     function saveApiEndpoints() {
       const prefs = getPrefs();
+      const geminiKey = document.getElementById("gemini-key-input").value.trim();
+      const geminiModel = (document.getElementById("gemini-model-input").value.trim() || "gemini-2.5-flash");
       const proxyRaw = document.getElementById("proxy-endpoint-input").value.trim();
       const imageRaw = document.getElementById("image-endpoint-input").value.trim();
 
       if (proxyRaw && !sanitizeUrl(proxyRaw)) {
-        showToast("Invalid Chat Proxy URL (must start with http:// or https://)");
+        showToast("Invalid Proxy URL (must start with http:// or https://)");
         return;
       }
       if (imageRaw && !sanitizeUrl(imageRaw)) {
@@ -1586,11 +1605,13 @@
         return;
       }
 
+      prefs.geminiApiKey = geminiKey;
+      prefs.geminiModel = geminiModel;
       prefs.proxyEndpoint = proxyRaw;
       prefs.imageEndpoint = imageRaw;
       savePrefs(prefs);
       closeApiConfigModal();
-      showToast("Endpoint settings saved");
+      showToast(geminiKey || proxyRaw ? "Live AI connected!" : "Endpoint settings saved");
     }
 
     function toggleSettingsMenu(e) {
@@ -1615,7 +1636,7 @@
 
       const infoMap = {
         "Keyboard shortcuts": "Enter: Send message\nShift + Enter: New line\nCtrl + /: Toggle Settings",
-        "Help": "• General / Search / Deep Research: Factual answers + context memory\n• Studies / Guided Learning: Structured breakdown & step-by-step learning\n• Canvas: Live Editor + Live HTML/JS Preview\n• + Menu: Upload files, Drive/Photos picker, Create video/music prompts, Personal Intelligence toggle"
+        "Help": "• Settings > AI & API Settings mein Gemini API Key ya Proxy URL daal kar Quartz ko full conversational & legal AI banayein\n• Normal chat mein natural human tone aur legal topics par structured guidance milti hai\n• Canvas mein Editor + Live Preview dono tabs available hain"
       };
 
       streamAssistantReply(current, { text: infoMap[optionName] || optionName });
@@ -1910,9 +1931,9 @@
       const inp = document.getElementById("prompt-input");
       if (inp) {
         const placeholders = {
-          general: "Ask a question or follow up on the previous answer...",
-          search: "Search Google / web topics, definitions, or facts...",
-          studies: "Enter a study topic (e.g., SN2 reaction, oxiranes, thermodynamics)...",
+          general: "Ask anything—general, legal, study, or casual chat...",
+          search: "Search topics, definitions, rules, or facts...",
+          studies: "Enter a study topic for structured notes & explanation...",
           image: "Describe an image to create..."
         };
         inp.placeholder = placeholders[mode] || placeholders.general;
@@ -2203,7 +2224,7 @@
       return String(Number(stack[0].toFixed(10)));
     }
 
-    /* ================= MULTI-LANGUAGE + ROMAN ENGLISH + CONTEXT BRAIN ================= */
+    /* ================= MULTI-LANGUAGE + ROMAN ENGLISH + HUMAN & LEGAL PERSONA ================= */
     function detectScriptLanguage(text) {
       if (/[\u0600-\u06FF]/.test(text)) return "ur";
       if (/[\u0900-\u097F]/.test(text)) return "hi";
@@ -2215,12 +2236,16 @@
     }
 
     function isRomanUrduOrRomanEnglish(text) {
-      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|baray|bare|mein|may|kon|kaun|taaruf|intro|iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|faida|fayda|types|misal|misalen|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein)\b/i.test(text);
+      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|baray|bare|mein|may|kon|kaun|taaruf|intro|iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|faida|fayda|types|misal|misalen|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein|kanoon|qanoon|waqil|wakeel|case|court|adalat|contract|agreement)\b/i.test(text);
     }
 
     function isIntroQuery(text) {
       return /\b(introduce\s*yourself|introduce\s*your\s*self|who\s+are\s+you|what\s+are\s+you|tell\s+me\s+about\s+yourself|your\s+intro|your\s+introduction|apna\s+taaruf|taaruf\s+karwao|taaruf\s+karao|apna\s+intro|tum\s+kon\s+ho|tum\s+kaun\s+ho|ap\s+kon\s+hain|aap\s+kaun\s+hain|kon\s+ho\s+tum|kaun\s+ho\s+tum|khud\s+ka\s+taaruf|apne\s+baray\s+may\s+bata|apne\s+bare\s+mein\s+batao)\b/i.test(text)
         || /تعارف|کون\s*ہو|آپ\s*کون\s*ہیں|اپنا\s*تعارف/i.test(text);
+    }
+
+    function isLegalQuery(text) {
+      return /\b(law|legal|lawyer|attorney|advocate|court|contract|agreement|liability|rights?|crime|criminal|civil|property|lease|tenant|landlord|copyright|trademark|patent|defamation|fraud|fir|bail|appeal|petition|statute|constitution|kanoon|qanoon|adalat|wakeel|waqil|muqadma|zamanat|haqooq)\b/i.test(text);
     }
 
     function resolveTargetLanguage(query, fallbackTopic = "") {
@@ -2250,6 +2275,98 @@
       if (isRomanUrduOrRomanEnglish(query)) return "roman";
       if (isPersonalIntelligenceEnabled() && fallbackTopic && isRomanUrduOrRomanEnglish(fallbackTopic)) return "roman";
       return "en";
+    }
+
+    function buildQuartzSystemPrompt(targetLang, queryText) {
+      const langRule = targetLang === "roman"
+        ? "Reply primarily in natural Roman English (Roman Urdu/English mix) matching how the user speaks."
+        : targetLang && targetLang !== "auto"
+        ? `Reply in language code '${targetLang}' naturally.`
+        : "Match the user's language and style (including Roman English/Urdu when used).";
+
+      const legalRule = isLegalQuery(queryText)
+        ? "For legal questions: speak clearly, calmly, and with strong confidence. Break down the core legal concept, key rights/obligations, practical next steps, and any jurisdiction/contract nuances—without sounding hesitant or robotic. Include a concise note that this is general legal information, not formal representation by a licensed lawyer."
+        : "Answer every question directly, clearly, and confidently without hedging or sounding robotic.";
+
+      return [
+        "You are Quartz, a sharp, warm, confident, and human-like AI assistant created by Subhan.",
+        "Communicate naturally like a thoughtful, articulate human conversationalist—clear, direct, empathetic when helpful, and free of robotic filler.",
+        langRule,
+        legalRule,
+        `Active mode: ${currentMode}. Depth preference: ${speedLabel}.`
+      ].join(" ");
+    }
+
+    async function queryGeminiDirect(apiKey, model, query, currentChat, targetLang) {
+      const cleanModel = encodeURIComponent((model || "gemini-2.5-flash").trim());
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const historyTurns = isPersonalIntelligenceEnabled()
+        ? (currentChat?.messages || [])
+            .filter((m) => m.text && !m.streaming)
+            .slice(-8)
+            .map((m) => ({
+              role: m.role === "user" ? "user" : "model",
+              parts: [{ text: m.text }]
+            }))
+        : [];
+
+      const contents = [...historyTurns, { role: "user", parts: [{ text: query }] }];
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: buildQuartzSystemPrompt(targetLang, query) }]
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.75,
+            maxOutputTokens: speedLabel === "Deep" ? 2048 : speedLabel === "Fast" ? 512 : 1100
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        throw new Error(`Gemini ${res.status}: ${errBody.slice(0, 140)}`);
+      }
+
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const replyText = parts.map((p) => p.text || "").join("").trim();
+      if (!replyText) throw new Error("Empty Gemini response");
+
+      return { text: replyText, sourceUrl: "" };
+    }
+
+    async function queryCustomChatEndpoint(proxyEndpoint, query, currentChat, targetLang) {
+      const piOn = isPersonalIntelligenceEnabled();
+      const res = await fetch(proxyEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: query,
+          systemPrompt: buildQuartzSystemPrompt(targetLang, query),
+          mode: currentMode,
+          speed: speedLabel,
+          personalIntelligence: piOn,
+          topic: piOn ? (currentChat?.activeTopic || "") : "",
+          history: piOn ? (currentChat?.messages || []).slice(-8).map((m) => ({
+            role: m.role,
+            text: m.text || ""
+          })) : []
+        })
+      });
+      if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+      const data = await res.json();
+      const reply = data?.reply || data?.text || data?.answer || data?.output;
+      if (!reply) throw new Error("Empty proxy response");
+      return {
+        text: String(reply),
+        sourceUrl: sanitizeUrl(data?.sourceUrl || "")
+      };
     }
 
     function extractTopicFromQuery(raw) {
@@ -2425,45 +2542,15 @@
       return romanIntro;
     }
 
-    async function queryCustomChatEndpoint(proxyEndpoint, query, currentChat) {
-      const piOn = isPersonalIntelligenceEnabled();
-      const res = await fetch(proxyEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: query,
-          mode: currentMode,
-          speed: speedLabel,
-          personalIntelligence: piOn,
-          topic: piOn ? (currentChat?.activeTopic || "") : "",
-          history: piOn ? (currentChat?.messages || []).slice(-6).map((m) => ({
-            role: m.role,
-            text: m.text || ""
-          })) : []
-        })
-      });
-      if (!res.ok) throw new Error("Proxy HTTP " + res.status);
-      const data = await res.json();
-      const reply = data?.reply || data?.text || data?.answer || data?.output;
-      if (!reply) throw new Error("Empty proxy response");
-      return {
-        text: String(reply),
-        sourceUrl: sanitizeUrl(data?.sourceUrl || "")
-      };
-    }
-
     async function fetchDirectAnswer(query, currentChat) {
       const trimmed = query.trim();
       const prefs = getPrefs();
       const customProxy = sanitizeUrl(prefs.proxyEndpoint || "");
+      const geminiKey = (prefs.geminiApiKey || "").trim();
+      const geminiModel = (prefs.geminiModel || "gemini-2.5-flash").trim();
 
-      if (customProxy) {
-        try {
-          return await queryCustomChatEndpoint(customProxy, trimmed, currentChat);
-        } catch {
-          showToast("Custom endpoint failed, falling back to built-in engine");
-        }
-      }
+      const prevTopic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
+      const targetLang = resolveTargetLanguage(trimmed, prevTopic);
 
       if (currentMode === "video" || currentMode === "music") {
         const creativeText = buildCreativePromptResponse(currentMode, trimmed);
@@ -2472,9 +2559,27 @@
         return { text: creativeText, sourceUrl: "" };
       }
 
-      const prevTopic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
+      if (customProxy) {
+        try {
+          const proxyRes = await queryCustomChatEndpoint(customProxy, trimmed, currentChat, targetLang);
+          if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = extractTopicFromQuery(trimmed);
+          return proxyRes;
+        } catch {
+          showToast("Proxy endpoint failed, checking fallback");
+        }
+      }
+
+      if (geminiKey) {
+        try {
+          const gemRes = await queryGeminiDirect(geminiKey, geminiModel, trimmed, currentChat, targetLang);
+          if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = extractTopicFromQuery(trimmed);
+          return gemRes;
+        } catch {
+          showToast("Gemini request failed, using built-in engine");
+        }
+      }
+
       const lastReply = getLastAssistantText(currentChat);
-      const targetLang = resolveTargetLanguage(trimmed, prevTopic);
 
       if (isIntroQuery(trimmed)) {
         const introText = await getIntroReply(targetLang);
@@ -2570,7 +2675,10 @@
       }
 
       if (!answerText) {
-        return { text: `No direct result found for "${trimmed}". Try rephrasing or switching to Search mode.`, sourceUrl: "" };
+        return {
+          text: `Is sawal par direct built-in record nahi mila. Behtar aur human-style jawab ke liye Settings > AI & API Settings mein Gemini API Key ya Proxy URL add kar dein.`,
+          sourceUrl: ""
+        };
       }
 
       if (currentChat && isPersonalIntelligenceEnabled()) {
@@ -2665,7 +2773,7 @@
 
       ctx.fillStyle = "#94A3B8";
       ctx.font = "400 13px Inter, sans-serif";
-      ctx.fillText("Configure Image API Endpoint in Settings > API Endpoints for live image generation.", 400, 228);
+      ctx.fillText("Configure Image API Endpoint in Settings > AI & API Settings for live visuals.", 400, 228);
 
       if (showWatermark) {
         ctx.fillStyle = "rgba(243, 244, 246, 0.55)";
@@ -2736,15 +2844,15 @@
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Context Brain Active • Any language or Roman English</span>
+            <span>Confident AI • Legal &amp; General Guidance • Natural Chat</span>
             <div class="limit-actions">
-              <button class="limit-link-btn" onclick="triggerSearchMode()">Search</button>
+              <button class="limit-link-btn" onclick="openApiConfigModal()">API Key</button>
               <button class="limit-upgrade-pill" id="composer-speed-pill" onclick="cycleSpeedMode()">${escapeHtml(speedLabel)}</button>
             </div>
           </div>
           <div id="attach-bar" ${attachStyle}>${attachInner}</div>
           <div class="composer-body">
-            <textarea id="prompt-input" rows="1" placeholder="Ask a question or follow up on the previous answer..."></textarea>
+            <textarea id="prompt-input" rows="1" placeholder="Ask anything—general, legal, study, or casual chat..."></textarea>
             <div class="composer-footer">
               <div class="composer-left">
                 <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
@@ -2896,17 +3004,17 @@
         stage.innerHTML = `
           ${renderComposerCard(true)}
           <div class="starter-rows">
-            <button class="starter-row-btn" onclick="useStarter('search', 'physics kya hoti ha')">
-              <span>📎</span>
-              <span>physics kya hoti ha</span>
+            <button class="starter-row-btn" onclick="useStarter('general', 'kisi contract breach may kya legal rights hotay hain?')">
+              <span>⚖️</span>
+              <span>kisi contract breach may kya legal rights hotay hain?</span>
             </button>
             <button class="starter-row-btn" onclick="useStarter('general', 'introduce yourself')">
               <span>📖</span>
               <span>introduce yourself</span>
             </button>
-            <button class="starter-row-btn" onclick="useStarter('studies', 'SN2 reaction')">
-              <span>🎓</span>
-              <span>SN2 reaction (Study Notes)</span>
+            <button class="starter-row-btn" onclick="useStarter('general', 'yar aaj ka din kaisa guzra? thori normal baat karo')">
+              <span>💬</span>
+              <span>yar aaj ka din kaisa guzra? thori normal baat karo</span>
             </button>
           </div>
         `;
@@ -2993,7 +3101,7 @@
       saveChats();
       renderActiveChat();
 
-      const minThinkDelay = new Promise((r) => setTimeout(r, 550));
+      const minThinkDelay = new Promise((r) => setTimeout(r, 450));
 
       try {
         if (wantsPicture(finalText)) {
