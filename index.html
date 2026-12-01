@@ -1021,8 +1021,8 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v10_chats";
-    const PREFS_KEY = "quartz_v10_prefs";
+    const CHATS_KEY = "quartz_v11_chats";
+    const PREFS_KEY = "quartz_v11_prefs";
     const PROXY_ENDPOINT = "";
     const IMAGE_API_ENDPOINT = "";
 
@@ -1140,7 +1140,7 @@
 
       const infoMap = {
         "Keyboard shortcuts": "Enter: Send\nShift + Enter: New line\nCtrl + /: Settings",
-        "Help": "Ask in any language or Roman English. Change language in Settings."
+        "Help": "Ask follow-ups based on previous replies in any language or Roman English."
       };
 
       current.messages.push({
@@ -1182,7 +1182,7 @@
     function startFreshSessionSavingOldChats() {
       chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
       const freshId = "chat_" + Date.now();
-      chats.unshift({ id: freshId, title: "New chat", messages: [] });
+      chats.unshift({ id: freshId, title: "New chat", messages: [], activeTopic: "" });
       activeChatId = freshId;
       localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
       renderHistory();
@@ -1213,7 +1213,7 @@
     function newChat() {
       chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
       const id = "chat_" + Date.now();
-      chats.unshift({ id, title: "New chat", messages: [] });
+      chats.unshift({ id, title: "New chat", messages: [], activeTopic: "" });
       activeChatId = id;
       saveChats();
       renderActiveChat();
@@ -1373,7 +1373,7 @@
       recognition.start();
     }
 
-    /* ================= MULTI-LANGUAGE + ROMAN ENGLISH ENGINE ================= */
+    /* ================= MULTI-LANGUAGE + ROMAN ENGLISH + FOLLOW-UP BRAIN ================= */
     function detectScriptLanguage(text) {
       if (/[\u0600-\u06FF]/.test(text)) return "ur";
       if (/[\u0900-\u097F]/.test(text)) return "hi";
@@ -1385,7 +1385,7 @@
     }
 
     function isRomanUrduOrRomanEnglish(text) {
-      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|baray|bare|mein|may|kon|kaun|taaruf|intro|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein)\b/i.test(text);
+      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|baray|bare|mein|may|kon|kaun|taaruf|intro|iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|faida|fayda|types|misal|misalen|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein)\b/i.test(text);
     }
 
     function isIntroQuery(text) {
@@ -1393,7 +1393,7 @@
         || /تعارف|کون\s*ہو|آپ\s*کون\s*ہیں|اپنا\s*تعارف/i.test(text);
     }
 
-    function resolveTargetLanguage(query) {
+    function resolveTargetLanguage(query, fallbackTopic = "") {
       const prefs = getPrefs();
       const lower = query.toLowerCase();
 
@@ -1418,6 +1418,7 @@
       const script = detectScriptLanguage(query);
       if (script !== "latin") return script;
       if (isRomanUrduOrRomanEnglish(query)) return "roman";
+      if (fallbackTopic && isRomanUrduOrRomanEnglish(fallbackTopic)) return "roman";
       return "en";
     }
 
@@ -1430,6 +1431,45 @@
         .replace(/[?.!]+$/g, " ")
         .replace(/\s+/g, " ")
         .trim() || raw.trim();
+    }
+
+    function isFollowUpQuery(query, currentChat) {
+      if (!currentChat || !currentChat.activeTopic) return false;
+      const q = query.trim().toLowerCase();
+      if (/^(iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|is\s*say|is\s*se|is\s*pe|is\s*par|its|their|more|examples?|types?|branches?|benefits?|uses?|why|how)\b/i.test(q)) {
+        return true;
+      }
+      if (/\b(iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|isi\s*kay|isi\s*ke|isi\s*ka|isi\s*ki|is\s*topic|aur\s+batao|aur\s+bata|types\s+batao|branches\s+batao|faide\s+batao|fayde\s+batao|examples\s+do|misalen\s+do)\b/i.test(q)) {
+        return true;
+      }
+      return false;
+    }
+
+    function buildContextualSearchQuery(query, currentChat) {
+      const topic = currentChat?.activeTopic || "";
+      if (!topic || !isFollowUpQuery(query, currentChat)) {
+        return { searchQuery: query, isFollowUp: false, topic };
+      }
+
+      const qLower = query.toLowerCase();
+      let suffix = query;
+      if (/type|branch|qisam|aqsam/i.test(qLower)) suffix = `${topic} branches and types`;
+      else if (/faida|fayda|benefit|advantage|importance|use/i.test(qLower)) suffix = `${topic} importance and applications`;
+      else if (/example|misal/i.test(qLower)) suffix = `${topic} examples`;
+      else if (/aur|more|detail|samjhao|bata/i.test(qLower)) suffix = `${topic} overview`;
+      else suffix = `${topic} ${query}`;
+
+      return { searchQuery: suffix, isFollowUp: true, topic };
+    }
+
+    function getLastAssistantText(currentChat) {
+      if (!currentChat || !Array.isArray(currentChat.messages)) return "";
+      for (let i = currentChat.messages.length - 1; i >= 0; i--) {
+        if (currentChat.messages[i].role === "ai" && currentChat.messages[i].text) {
+          return currentChat.messages[i].text;
+        }
+      }
+      return "";
     }
 
     function evaluateMathExpression(raw) {
@@ -1461,8 +1501,8 @@
       return text;
     }
 
-    function toRomanEnglishStyle(englishText) {
-      return englishText
+    function toRomanEnglishStyle(englishText, topic = "") {
+      let out = englishText
         .replace(/\bPhysics is the scientific study of\b/gi, "Physics ka matlab hai")
         .replace(/\bthe scientific study of\b/gi, "ka scientific mutalia")
         .replace(/\bis the\b/gi, "ek")
@@ -1472,6 +1512,10 @@
         .replace(/\bthrough\b/gi, "ke zariye")
         .replace(/\benergy and force\b/gi, "energy aur force")
         .replace(/\bmatter\b/gi, "maadda (matter)");
+      if (topic) {
+        out = `${topic.toUpperCase()} (${out})`;
+      }
+      return out;
     }
 
     async function getIntroReply(targetLang) {
@@ -1489,24 +1533,37 @@
       return romanIntro;
     }
 
-    async function fetchDirectAnswer(query) {
+    async function fetchDirectAnswer(query, currentChat) {
       const trimmed = query.trim();
-      const targetLang = resolveTargetLanguage(trimmed);
+      const prevTopic = currentChat?.activeTopic || "";
+      const lastReply = getLastAssistantText(currentChat);
+      const targetLang = resolveTargetLanguage(trimmed, prevTopic);
 
       if (isIntroQuery(trimmed)) {
         const introText = await getIntroReply(targetLang);
+        if (currentChat) currentChat.activeTopic = "Quartz AI model created by Subhan";
         return { text: introText, sourceUrl: "" };
+      }
+
+      if (prevTopic === "Quartz AI model created by Subhan" && /\b(subhan|banaya|creator|available|time|kab|kon|kaun)\b/i.test(trimmed)) {
+        return {
+          text: "Mujhy Subhan nay banaya ha aur may ap kay har time available hon taake apke sawalon ka jawab de sakon.",
+          sourceUrl: ""
+        };
       }
 
       const mathResult = evaluateMathExpression(trimmed);
       if (mathResult !== null) {
+        if (currentChat) currentChat.activeTopic = trimmed;
         return { text: mathResult, sourceUrl: "" };
       }
 
-      const detectedScript = detectScriptLanguage(trimmed);
+      const ctx = buildContextualSearchQuery(trimmed, currentChat);
+      const effectiveQuery = ctx.searchQuery;
+      const detectedScript = detectScriptLanguage(effectiveQuery);
       const sourceApiLang = detectedScript === "latin" ? "en" : (LANG_CODES_FOR_API[detectedScript] || "en");
 
-      const strippedTopic = extractTopicFromQuery(trimmed);
+      const strippedTopic = extractTopicFromQuery(effectiveQuery);
 
       let englishQuery = strippedTopic;
       if (sourceApiLang !== "en") {
@@ -1541,7 +1598,7 @@
 
       if (!answerText) {
         fetchedFromLang = "en";
-        const candidateQueries = [englishQuery, strippedTopic].filter(Boolean);
+        const candidateQueries = [englishQuery, strippedTopic, prevTopic].filter(Boolean);
 
         for (const qCandidate of candidateQueries) {
           if (answerText) break;
@@ -1583,12 +1640,24 @@
         } catch {}
       }
 
+      if (!answerText && lastReply && ctx.isFollowUp) {
+        answerText = `${prevTopic} ke mutabiq pichhla jawab: ${lastReply}`;
+      }
+
       if (!answerText) {
         return { text: "No direct result found for that query.", sourceUrl: "" };
       }
 
+      if (currentChat) {
+        if (!ctx.isFollowUp) {
+          currentChat.activeTopic = extractTopicFromQuery(trimmed);
+        } else if (!currentChat.activeTopic) {
+          currentChat.activeTopic = strippedTopic;
+        }
+      }
+
       if (targetLang === "roman") {
-        answerText = toRomanEnglishStyle(answerText);
+        answerText = toRomanEnglishStyle(answerText, ctx.isFollowUp ? prevTopic : "");
       } else if (targetLang !== "en" && fetchedFromLang === "en") {
         const destCode = LANG_CODES_FOR_API[targetLang];
         if (destCode) {
@@ -1657,7 +1726,7 @@
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Ready • Any language or Roman English</span>
+            <span>Context Brain Active • Any language or Roman English</span>
             <div class="limit-actions">
               <button class="limit-link-btn" onclick="triggerSearchMode()">Search</button>
               <button class="limit-upgrade-pill" onclick="cycleSpeedMode()">${speedLabel}</button>
@@ -1665,7 +1734,7 @@
           </div>
           ${attachHtml}
           <div class="composer-body">
-            <textarea id="prompt-input" rows="1" placeholder="Ask in any language or Roman English..."></textarea>
+            <textarea id="prompt-input" rows="1" placeholder="Ask a question or follow up on the previous answer..."></textarea>
             <div class="composer-footer">
               <div class="composer-left">
                 <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
@@ -1713,17 +1782,17 @@
         stage.innerHTML = `
           ${renderComposerCard(true)}
           <div class="starter-rows">
-            <button class="starter-row-btn" onclick="useStarter('general', 'introduce yourself')">
+            <button class="starter-row-btn" onclick="useStarter('search', 'physics kya hoti ha')">
               <span>📎</span>
+              <span>physics kya hoti ha</span>
+            </button>
+            <button class="starter-row-btn" onclick="useStarter('general', 'introduce yourself')">
+              <span>📖</span>
               <span>introduce yourself</span>
             </button>
-            <button class="starter-row-btn" onclick="useStarter('general', 'apna taaruf karwao')">
-              <span>📖</span>
-              <span>apna taaruf karwao</span>
-            </button>
-            <button class="starter-row-btn" onclick="useStarter('search', 'physics kay baray may bata')">
+            <button class="starter-row-btn" onclick="useStarter('search', 'SN2 reaction')">
               <span>💬</span>
-              <span>physics kay baray may bata</span>
+              <span>SN2 reaction</span>
             </button>
           </div>
         `;
@@ -1740,7 +1809,7 @@
           }
         });
         if (isThinking) {
-          msgsHtml += `<div class="msg-row"><div class="ai-body" style="color:var(--text-secondary);">Searching...</div></div>`;
+          msgsHtml += `<div class="msg-row"><div class="ai-body" style="color:var(--text-secondary);">Thinking...</div></div>`;
         }
         msgsHtml += `</div>`;
         stage.innerHTML = `${msgsHtml}${renderComposerCard(false)}`;
@@ -1816,7 +1885,7 @@
             text: savedFileText.slice(0, 2000)
           });
         } else {
-          const ans = await fetchDirectAnswer(finalText);
+          const ans = await fetchDirectAnswer(finalText, current);
           current.messages.push({
             role: "ai",
             text: ans.text,
