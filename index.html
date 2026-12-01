@@ -27,7 +27,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans CJK SC', sans-serif;
     }
 
     body {
@@ -354,7 +354,7 @@
       position: fixed;
       left: 64px;
       bottom: 14px;
-      width: 276px;
+      width: 288px;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
       background: var(--bg-card-elevated);
@@ -400,6 +400,17 @@
     .settings-row-sub {
       font-size: 11.5px;
       color: var(--text-muted);
+    }
+
+    .lang-select {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      outline: none;
+      cursor: pointer;
     }
 
     /* ================= MAIN AREA ================= */
@@ -935,6 +946,27 @@
     <!-- SETTINGS POPOVER MENU -->
     <div id="settings-popover" onclick="event.stopPropagation()">
       <div class="settings-group-title">Preferences</div>
+      <div class="settings-row-btn" onclick="event.stopPropagation()">
+        <span class="settings-row-left"><span>🌐</span><span>Language</span></span>
+        <select class="lang-select" id="lang-select" onchange="changeLanguagePref(this.value)">
+          <option value="auto">Auto (All + Roman)</option>
+          <option value="roman">Roman English</option>
+          <option value="en">English</option>
+          <option value="ur">اردو (Urdu)</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="tr">Türkçe</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="zh">中文</option>
+          <option value="ru">Русский</option>
+          <option value="pt">Português</option>
+          <option value="it">Italiano</option>
+        </select>
+      </div>
       <button class="settings-row-btn" onclick="toggleAppTheme()">
         <span class="settings-row-left"><span>☀</span><span>Theme</span></span>
         <span class="settings-row-sub" id="theme-status-label">Dark &gt;</span>
@@ -966,7 +998,7 @@
     <main onclick="closePopovers()">
       <header class="stage-reveal stage-delay-1">
         <div class="header-left">
-          <span class="mode-pill" id="active-mode-badge">Auto</span>
+          <span class="mode-pill" id="active-mode-badge">Auto • All Languages</span>
         </div>
 
         <div class="header-right">
@@ -989,10 +1021,47 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v7_chats";
-    const PREFS_KEY = "quartz_v7_prefs";
+    const CHATS_KEY = "quartz_v8_chats";
+    const PREFS_KEY = "quartz_v8_prefs";
     const PROXY_ENDPOINT = "";
     const IMAGE_API_ENDPOINT = "";
+
+    const LANG_LABELS = {
+      auto: "All Languages + Roman",
+      roman: "Roman English",
+      en: "English",
+      ur: "اردو",
+      ar: "العربية",
+      hi: "हिन्दी",
+      es: "Español",
+      fr: "Français",
+      de: "Deutsch",
+      tr: "Türkçe",
+      ja: "日本語",
+      ko: "한국어",
+      zh: "中文",
+      ru: "Русский",
+      pt: "Português",
+      it: "Italiano"
+    };
+
+    const LANG_CODES_FOR_API = {
+      en: "en",
+      roman: "en",
+      ur: "ur",
+      ar: "ar",
+      hi: "hi",
+      es: "es",
+      fr: "fr",
+      de: "de",
+      tr: "tr",
+      ja: "ja",
+      ko: "ko",
+      zh: "zh",
+      ru: "ru",
+      pt: "pt",
+      it: "it"
+    };
 
     let chats = loadChats();
     let activeChatId = null;
@@ -1015,10 +1084,20 @@
 
     function syncPrefsUI() {
       const prefs = getPrefs();
+      const lang = prefs.lang || "auto";
       document.body.classList.toggle("light-theme", prefs.theme === "light");
       document.getElementById("theme-status-label").innerText = prefs.theme === "light" ? "Light >" : "Dark >";
       document.getElementById("watermark-status-label").innerText = prefs.watermark === false ? "Off >" : "On >";
       document.getElementById("devmode-status-label").innerText = prefs.devMode ? "On" : "Off";
+      const sel = document.getElementById("lang-select");
+      if (sel) sel.value = lang;
+      updateBadgeText();
+    }
+
+    function changeLanguagePref(nextLang) {
+      const prefs = getPrefs();
+      prefs.lang = nextLang;
+      savePrefs(prefs);
     }
 
     function toggleAppTheme() {
@@ -1061,7 +1140,7 @@
 
       const infoMap = {
         "Keyboard shortcuts": "Enter: Send\nShift + Enter: New line\nCtrl + /: Settings",
-        "Help": "Ask any direct question or search a topic."
+        "Help": "Ask in any language or Roman English. Change language in Settings."
       };
 
       current.messages.push({
@@ -1085,8 +1164,11 @@
     }
 
     function updateBadgeText() {
+      const prefs = getPrefs();
+      const langLabel = LANG_LABELS[prefs.lang || "auto"] || "All Languages + Roman";
       const modeTag = currentMode === "search" ? "Search" : currentMode === "studies" ? "Studies" : currentMode === "image" ? "Images" : speedLabel;
-      document.getElementById("active-mode-badge").innerText = modeTag;
+      const badge = document.getElementById("active-mode-badge");
+      if (badge) badge.innerText = `${modeTag} • ${langLabel}`;
     }
 
     function cycleSpeedMode() {
@@ -1110,7 +1192,6 @@
     window.addEventListener("DOMContentLoaded", () => {
       syncPrefsUI();
       startFreshSessionSavingOldChats();
-      updateBadgeText();
 
       setTimeout(() => {
         document.getElementById("welcome-splash").classList.add("fade-out");
@@ -1260,9 +1341,25 @@
     function toggleVoiceInput() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) return;
+      const prefs = getPrefs();
       const micBtn = document.getElementById("mic-btn");
       const recognition = new SpeechRecognition();
-      recognition.lang = "en-US";
+      const voiceLangMap = {
+        ur: "ur-PK",
+        ar: "ar-SA",
+        hi: "hi-IN",
+        es: "es-ES",
+        fr: "fr-FR",
+        de: "de-DE",
+        tr: "tr-TR",
+        ja: "ja-JP",
+        ko: "ko-KR",
+        zh: "zh-CN",
+        ru: "ru-RU",
+        pt: "pt-BR",
+        it: "it-IT"
+      };
+      recognition.lang = voiceLangMap[prefs.lang] || "en-US";
       if (micBtn) micBtn.classList.add("recording");
       recognition.onresult = (event) => {
         const inp = document.getElementById("prompt-input");
@@ -1276,7 +1373,49 @@
       recognition.start();
     }
 
-    /* ================= DIRECT ANSWER ENGINE (ONLY WHAT WAS ASKED) ================= */
+    /* ================= MULTI-LANGUAGE + ROMAN ENGLISH ENGINE ================= */
+    function detectScriptLanguage(text) {
+      if (/[\u0600-\u06FF]/.test(text)) return "ur";
+      if (/[\u0900-\u097F]/.test(text)) return "hi";
+      if (/[\u4E00-\u9FFF]/.test(text)) return "zh";
+      if (/[\u3040-\u30FF]/.test(text)) return "ja";
+      if (/[\uAC00-\uD7AF]/.test(text)) return "ko";
+      if (/[\u0400-\u04FF]/.test(text)) return "ru";
+      return "latin";
+    }
+
+    function isRomanUrduOrRomanEnglish(text) {
+      return /\b(kya|hai|ha|hun|hoon|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein)\b/i.test(text);
+    }
+
+    function resolveTargetLanguage(query) {
+      const prefs = getPrefs();
+      const lower = query.toLowerCase();
+
+      if (/\b(in\s+roman\s*english|roman\s*english\s*mein|in\s+roman\s*urdu|roman\s*urdu\s*mein)\b/i.test(lower)) return "roman";
+      if (/\b(in\s+urdu|urdu\s*mein)\b/i.test(lower)) return "ur";
+      if (/\b(in\s+arabic|arabic\s*mein)\b/i.test(lower)) return "ar";
+      if (/\b(in\s+hindi|hindi\s*mein)\b/i.test(lower)) return "hi";
+      if (/\b(in\s+spanish)\b/i.test(lower)) return "es";
+      if (/\b(in\s+french)\b/i.test(lower)) return "fr";
+      if (/\b(in\s+german)\b/i.test(lower)) return "de";
+      if (/\b(in\s+turkish)\b/i.test(lower)) return "tr";
+      if (/\b(in\s+japanese)\b/i.test(lower)) return "ja";
+      if (/\b(in\s+korean)\b/i.test(lower)) return "ko";
+      if (/\b(in\s+chinese)\b/i.test(lower)) return "zh";
+      if (/\b(in\s+russian)\b/i.test(lower)) return "ru";
+      if (/\b(in\s+portuguese)\b/i.test(lower)) return "pt";
+      if (/\b(in\s+italian)\b/i.test(lower)) return "it";
+      if (/\b(in\s+english|english\s*mein)\b/i.test(lower)) return "en";
+
+      if (prefs.lang && prefs.lang !== "auto") return prefs.lang;
+
+      const script = detectScriptLanguage(query);
+      if (script !== "latin") return script;
+      if (isRomanUrduOrRomanEnglish(query)) return "roman";
+      return "en";
+    }
+
     function evaluateMathExpression(raw) {
       const cleaned = raw.trim();
       if (!/^[0-9+\-*/().%^ ]+$/.test(cleaned) || !/[0-9]/.test(cleaned) || !/[+\-*/%]/.test(cleaned)) {
@@ -1292,6 +1431,31 @@
       return null;
     }
 
+    async function translateTextViaMyMemory(text, sourceLang, targetLang) {
+      if (!text || sourceLang === targetLang) return text;
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 500))}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated && !/MYMEMORY WARNING/i.test(translated)) {
+          return translated;
+        }
+      } catch {}
+      return text;
+    }
+
+    function toRomanEnglishStyle(englishText) {
+      return englishText
+        .replace(/\bWhat is\b/gi, "Yeh kya hai:")
+        .replace(/\brefers to\b/gi, "ka matlab hai")
+        .replace(/\bis a\b/gi, "ek")
+        .replace(/\bis an\b/gi, "ek")
+        .replace(/\band\b/gi, "aur")
+        .replace(/\bused for\b/gi, "ke liye use hota hai")
+        .replace(/\bused to\b/gi, "se kiya jata hai");
+    }
+
     async function fetchDirectAnswer(query) {
       const trimmed = query.trim();
 
@@ -1300,44 +1464,101 @@
         return { text: mathResult, sourceUrl: "" };
       }
 
-      const cleanQ = trimmed
-        .replace(/^(search|find|what is|who is|define|explain|batao|bata)\s+/i, "")
+      const targetLang = resolveTargetLanguage(trimmed);
+      const detectedScript = detectScriptLanguage(trimmed);
+      const sourceApiLang = detectedScript === "latin" ? "en" : (LANG_CODES_FOR_API[detectedScript] || "en");
+
+      const strippedQuery = trimmed
+        .replace(/\b(in\s+(roman\s*english|roman\s*urdu|urdu|arabic|hindi|spanish|french|german|turkish|japanese|korean|chinese|russian|portuguese|italian|english)|(roman\s*english|roman\s*urdu|urdu|hindi|english)\s*mein)\b/gi, "")
+        .replace(/^(search|find|what is|who is|define|explain|batao|bata|kya hai)\s+/i, "")
         .trim() || trimmed;
 
-      try {
-        const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(cleanQ)}&limit=1&namespace=0&format=json&origin=*`;
-        const wsRes = await fetch(wikiSearchUrl);
-        const wsData = await wsRes.json();
-        const bestTitle = (wsData && wsData[1] && wsData[1][0]) ? wsData[1][0] : cleanQ;
-        const bestUrl = (wsData && wsData[3] && wsData[3][0]) ? wsData[3][0] : "";
+      let englishQuery = strippedQuery;
+      if (sourceApiLang !== "en") {
+        englishQuery = await translateTextViaMyMemory(strippedQuery, sourceApiLang, "en");
+      }
 
-        const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
-        const sRes = await fetch(sumUrl);
-        if (sRes.ok) {
-          const sData = await sRes.json();
-          if (sData.extract) {
-            return {
-              text: sData.extract,
-              sourceUrl: sData.content_urls?.desktop?.page || bestUrl || ""
-            };
+      const wikiLang = LANG_CODES_FOR_API[targetLang] || "en";
+      let answerText = "";
+      let sourceUrl = "";
+      let fetchedFromLang = wikiLang;
+
+      // 1. Try Wikipedia in target language first (when non-English & non-Roman)
+      if (wikiLang !== "en" && targetLang !== "roman") {
+        try {
+          const localSearchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(strippedQuery)}&limit=1&namespace=0&format=json&origin=*`;
+          const lsRes = await fetch(localSearchUrl);
+          const lsData = await lsRes.json();
+          const localTitle = (lsData && lsData[1] && lsData[1][0]) ? lsData[1][0] : strippedQuery;
+          const localUrl = (lsData && lsData[3] && lsData[3][0]) ? lsData[3][0] : "";
+
+          const localSumUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(localTitle)}`;
+          const lSumRes = await fetch(localSumUrl);
+          if (lSumRes.ok) {
+            const lSumData = await lSumRes.json();
+            if (lSumData.extract) {
+              answerText = lSumData.extract;
+              sourceUrl = lSumData.content_urls?.desktop?.page || localUrl || "";
+            }
           }
-        }
-      } catch {}
+        } catch {}
+      }
 
-      try {
-        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQ)}&format=json&no_html=1&skip_disambig=1`;
-        const dRes = await fetch(ddgUrl);
-        const dData = await dRes.json();
-        if (dData.AbstractText) {
-          return { text: dData.AbstractText, sourceUrl: dData.AbstractURL || "" };
-        }
-        if (Array.isArray(dData.RelatedTopics)) {
-          const first = dData.RelatedTopics.find((t) => t.Text);
-          if (first) return { text: first.Text, sourceUrl: first.FirstURL || "" };
-        }
-      } catch {}
+      // 2. Fallback to English Wikipedia
+      if (!answerText) {
+        fetchedFromLang = "en";
+        try {
+          const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(englishQuery)}&limit=1&namespace=0&format=json&origin=*`;
+          const wsRes = await fetch(wikiSearchUrl);
+          const wsData = await wsRes.json();
+          const bestTitle = (wsData && wsData[1] && wsData[1][0]) ? wsData[1][0] : englishQuery;
+          const bestUrl = (wsData && wsData[3] && wsData[3][0]) ? wsData[3][0] : "";
 
-      return { text: "No direct result found for that query.", sourceUrl: "" };
+          const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
+          const sRes = await fetch(sumUrl);
+          if (sRes.ok) {
+            const sData = await sRes.json();
+            if (sData.extract) {
+              answerText = sData.extract;
+              sourceUrl = sData.content_urls?.desktop?.page || bestUrl || "";
+            }
+          }
+        } catch {}
+      }
+
+      // 3. Fallback to DuckDuckGo
+      if (!answerText) {
+        try {
+          const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(englishQuery)}&format=json&no_html=1&skip_disambig=1`;
+          const dRes = await fetch(ddgUrl);
+          const dData = await dRes.json();
+          if (dData.AbstractText) {
+            answerText = dData.AbstractText;
+            sourceUrl = dData.AbstractURL || "";
+          } else if (Array.isArray(dData.RelatedTopics)) {
+            const first = dData.RelatedTopics.find((t) => t.Text);
+            if (first) {
+              answerText = first.Text;
+              sourceUrl = first.FirstURL || "";
+            }
+          }
+        } catch {}
+      }
+
+      if (!answerText) {
+        return { text: "No direct result found for that query.", sourceUrl: "" };
+      }
+
+      if (targetLang === "roman") {
+        answerText = toRomanEnglishStyle(answerText);
+      } else if (targetLang !== "en" && fetchedFromLang === "en") {
+        const destCode = LANG_CODES_FOR_API[targetLang];
+        if (destCode) {
+          answerText = await translateTextViaMyMemory(answerText, "en", destCode);
+        }
+      }
+
+      return { text: answerText, sourceUrl };
     }
 
     function buildNoticeDataUrl(labelText) {
@@ -1398,7 +1619,7 @@
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Ready • Direct answers only</span>
+            <span>Ready • Any language or Roman English</span>
             <div class="limit-actions">
               <button class="limit-link-btn" onclick="triggerSearchMode()">Search</button>
               <button class="limit-upgrade-pill" onclick="cycleSpeedMode()">${speedLabel}</button>
@@ -1406,7 +1627,7 @@
           </div>
           ${attachHtml}
           <div class="composer-body">
-            <textarea id="prompt-input" rows="1" placeholder="Type @ for connectors, skills and more"></textarea>
+            <textarea id="prompt-input" rows="1" placeholder="Ask in any language or Roman English..."></textarea>
             <div class="composer-footer">
               <div class="composer-left">
                 <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
@@ -1454,17 +1675,17 @@
         stage.innerHTML = `
           ${renderComposerCard(true)}
           <div class="starter-rows">
-            <button class="starter-row-btn" onclick="useStarter('search', 'Hantzsch-Widman nomenclature')">
+            <button class="starter-row-btn" onclick="useStarter('search', 'Hantzsch-Widman nomenclature roman english mein batao')">
               <span>📎</span>
-              <span>Hantzsch-Widman nomenclature</span>
+              <span>Hantzsch-Widman nomenclature roman english mein batao</span>
             </button>
             <button class="starter-row-btn" onclick="useStarter('search', 'SN2 reaction')">
               <span>📖</span>
               <span>SN2 reaction</span>
             </button>
-            <button class="starter-row-btn" onclick="useStarter('search', 'GitHub Pages')">
+            <button class="starter-row-btn" onclick="useStarter('search', 'GitHub Pages in urdu')">
               <span>💬</span>
-              <span>GitHub Pages</span>
+              <span>GitHub Pages in urdu</span>
             </button>
           </div>
         `;
