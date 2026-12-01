@@ -839,8 +839,13 @@
       cursor: pointer;
     }
 
-    body.light-theme .send-sq-btn { color: #FFFFFF; }
-    .send-sq-btn:hover { background: var(--accent-primary-hover); }
+    .send-sq-btn.stop-mode {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    body.light-theme .send-sq-btn:not(.stop-mode) { color: #FFFFFF; }
+    .send-sq-btn:hover { filter: brightness(1.07); }
     .send-sq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* ================= PLUS MENU + MORE TOOLS SUBMENU ================= */
@@ -1020,6 +1025,29 @@
       border-radius: 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
+    }
+
+    .ai-formatted-text pre {
+      background: rgba(9, 12, 18, 0.72);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    body.light-theme .ai-formatted-text pre {
+      background: #0F172A;
+      color: #F8FAFC;
+    }
+
+    .ai-formatted-text pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
     }
 
     .ai-body img, .user-bubble img {
@@ -1215,7 +1243,7 @@
         <button class="rail-icon-btn" onclick="toggleSettingsMenu(event)" title="Settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
           <span class="drawer-only">Settings</span>
         </button>
@@ -1338,13 +1366,14 @@
       model: "",
       imageEndpoint: "",
       defaultLang: "auto",
-      timeoutMs: 12000
+      timeoutMs: 12000,
+      maxSavedChats: 30
     };
 
-    const CHATS_KEY = "quartz_v23_chats";
-    const PREFS_KEY = "quartz_v23_prefs";
-    const LEGACY_CHATS_KEYS = ["quartz_v22_chats", "quartz_v21_chats", "quartz_v20_chats", "quartz_v19_chats", "quartz_v18_chats", "quartz_v17_chats"];
-    const LEGACY_PREFS_KEYS = ["quartz_v22_prefs", "quartz_v21_prefs", "quartz_v20_prefs", "quartz_v19_prefs", "quartz_v18_prefs", "quartz_v17_prefs"];
+    const CHATS_KEY = "quartz_v25_chats";
+    const PREFS_KEY = "quartz_v25_prefs";
+    const LEGACY_CHATS_KEYS = ["quartz_v24_chats", "quartz_v23_chats", "quartz_v22_chats", "quartz_v21_chats", "quartz_v20_chats", "quartz_v19_chats", "quartz_v18_chats", "quartz_v17_chats"];
+    const LEGACY_PREFS_KEYS = ["quartz_v24_prefs", "quartz_v23_prefs", "quartz_v22_prefs", "quartz_v21_prefs", "quartz_v20_prefs", "quartz_v19_prefs", "quartz_v18_prefs", "quartz_v17_prefs"];
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
@@ -1384,7 +1413,16 @@
     let moreToolsOpen = false;
     let activeCanvasTab = "edit";
 
-    /* ================= SECURITY & FORMATTING HELPERS ================= */
+    /* ================= SAFE STORAGE + SECURITY + FORMATTING ================= */
+    function safeStorageSet(key, valueStr) {
+      try {
+        localStorage.setItem(key, valueStr);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1395,10 +1433,23 @@
     }
 
     function formatRichTextHtml(rawStr) {
-      const safe = escapeHtml(rawStr ?? "");
-      return safe
+      const input = String(rawStr ?? "");
+      const codeBlocks = [];
+      const tokenized = input.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, codeBody) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${escapeHtml(codeBody.trim())}</code></pre>`);
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      let safe = escapeHtml(tokenized)
         .replace(/`([^`\n]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+
+      codeBlocks.forEach((blockHtml, idx) => {
+        safe = safe.replace(`@@CODEBLOCK_${idx}@@`, blockHtml);
+      });
+
+      return safe;
     }
 
     function sanitizeUrl(rawUrl, allowDataImage = false) {
@@ -1448,6 +1499,17 @@
           c.messages.forEach((m) => { m.streaming = false; });
         }
       });
+    }
+
+    function handlePrimarySendOrStop() {
+      if (isStreaming) {
+        stopStreaming();
+        saveChats();
+        renderActiveChat();
+        showToast("Generation stopped");
+        return;
+      }
+      handleSend();
     }
 
     function streamAssistantReply(currentChat, payload) {
@@ -1503,6 +1565,39 @@
       }, intervalMs);
     }
 
+    async function regenerateLastReply() {
+      if (isThinking || isStreaming) return;
+      const current = chats.find((c) => c.id === activeChatId);
+      if (!current || !Array.isArray(current.messages) || current.messages.length === 0) return;
+
+      const lastUser = [...current.messages].reverse().find((m) => m.role === "user");
+      if (!lastUser || !lastUser.text) {
+        showToast("Nothing to regenerate");
+        return;
+      }
+
+      if (current.messages[current.messages.length - 1].role === "ai") {
+        current.messages.pop();
+      }
+
+      isThinking = true;
+      renderActiveChat();
+
+      try {
+        const ans = await fetchDirectAnswer(lastUser.text, current);
+        isThinking = false;
+        streamAssistantReply(current, {
+          text: ans.text,
+          sourceUrl: ans.sourceUrl || ""
+        });
+      } catch {
+        isThinking = false;
+        streamAssistantReply(current, {
+          text: "Dobara jawab laate waqt masla aaya. Try again."
+        });
+      }
+    }
+
     /* ================= PREFERENCES & STORAGE ================= */
     function readFirstAvailableJson(primaryKey, fallbackKeys) {
       const allKeys = [primaryKey, ...fallbackKeys];
@@ -1520,7 +1615,7 @@
     }
 
     function savePrefs(next) {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      safeStorageSet(PREFS_KEY, JSON.stringify(next));
       syncPrefsUI();
     }
 
@@ -1752,7 +1847,7 @@
       const freshId = "chat_" + Date.now();
       chats.unshift({ id: freshId, title: "New chat", messages: [], activeTopic: "" });
       activeChatId = freshId;
-      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+      safeStorageSet(CHATS_KEY, JSON.stringify(chats));
       renderHistory();
       renderActiveChat();
     }
@@ -1771,7 +1866,8 @@
       }
 
       setTimeout(() => {
-        document.getElementById("welcome-splash").classList.add("fade-out");
+        const splash = document.getElementById("welcome-splash");
+        if (splash) splash.classList.add("fade-out");
         document.querySelectorAll(".stage-reveal").forEach((el) => el.classList.add("visible"));
       }, 1100);
     });
@@ -1782,13 +1878,22 @@
     }
 
     function saveChats() {
+      const maxChats = QUARTZ_CODE_CONFIG.maxSavedChats || 30;
       const persisted = chats
         .filter((c) => c.id === activeChatId || (Array.isArray(c.messages) && c.messages.length > 0))
+        .slice(0, maxChats)
         .map((c) => ({
           ...c,
-          messages: c.messages.map(({ streaming, ...cleanMsg }) => cleanMsg)
+          messages: c.messages.slice(-40).map(({ streaming, ...cleanMsg }) => cleanMsg)
         }));
-      localStorage.setItem(CHATS_KEY, JSON.stringify(persisted));
+
+      if (!safeStorageSet(CHATS_KEY, JSON.stringify(persisted))) {
+        const trimmed = persisted.slice(0, 8).map((c) => ({
+          ...c,
+          messages: c.messages.slice(-15).map(({ imageUrl, ...rest }) => rest)
+        }));
+        safeStorageSet(CHATS_KEY, JSON.stringify(trimmed));
+      }
       renderHistory();
     }
 
@@ -1835,7 +1940,9 @@
       isThinking = false;
       chats = [];
       activeChatId = null;
-      [CHATS_KEY, ...LEGACY_CHATS_KEYS].forEach((k) => localStorage.removeItem(k));
+      [CHATS_KEY, ...LEGACY_CHATS_KEYS].forEach((k) => {
+        try { localStorage.removeItem(k); } catch {}
+      });
       newChat();
       showToast("History cleared");
     }
@@ -2397,7 +2504,7 @@
       return text;
     }
 
-    /* ================= WORLD KNOWLEDGE SOURCES (COUNTRIES, BOOKS, WIKIDATA, WIKIPEDIA) ================= */
+    /* ================= WORLD KNOWLEDGE SOURCES ================= */
     async function queryCountrySource(topic) {
       try {
         const res = await fetchWithTimeout(
@@ -2718,7 +2825,6 @@
         if (translatedQ) englishQuery = translatedQ;
       }
 
-      // Dedicated world-knowledge lookups for books and countries
       if (/\b(book|kitab|novel|author|lekhak)\b/i.test(trimmed)) {
         const bookRes = await queryBookSource(englishQuery);
         if (bookRes) {
@@ -2994,8 +3100,10 @@
       const attachInner = attachedFileName
         ? `<span>📎 ${escapeHtml(attachedFileName)}</span><button class="clear-history-btn" style="color:var(--danger)" onclick="clearAttachment()">Remove ✕</button>`
         : "";
-      const busy = isThinking || isStreaming;
       const piOn = isPersonalIntelligenceEnabled();
+      const btnIcon = isStreaming
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>`
+        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
 
       return `
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
@@ -3099,11 +3207,8 @@
                     <line x1="12" y1="18" x2="12" y2="22"></line>
                   </svg>
                 </button>
-                <button class="send-sq-btn" id="send-btn" onclick="handleSend()" title="Send" ${busy ? "disabled" : ""}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                  </svg>
+                <button class="send-sq-btn ${isStreaming ? "stop-mode" : ""}" id="send-btn" onclick="handlePrimarySendOrStop()" title="${isStreaming ? "Stop" : "Send"}" ${isThinking ? "disabled" : ""}>
+                  ${btnIcon}
                 </button>
               </div>
             </div>
@@ -3187,6 +3292,7 @@
           } else {
             const safeAiImg = sanitizeUrl(m.imageUrl, true);
             const safeSrc = sanitizeUrl(m.sourceUrl, false);
+            const isLastAi = idx === current.messages.length - 1;
             const srcChip = safeSrc
               ? `<a class="source-link-chip" href="${safeSrc}" target="_blank" rel="noopener noreferrer">🔗 Source</a>`
               : "";
@@ -3196,7 +3302,12 @@
             const canvasChip = m.text
               ? `<button class="copy-msg-btn" onclick="sendMessageToCanvas(${idx})">⧉ Canvas</button>`
               : "";
-            const metaBar = (srcChip || copyChip || canvasChip) ? `<div class="ai-meta-bar">${srcChip}${copyChip}${canvasChip}</div>` : "";
+            const regenChip = (isLastAi && m.text && !isThinking && !isStreaming)
+              ? `<button class="copy-msg-btn" onclick="regenerateLastReply()">↻ Regenerate</button>`
+              : "";
+            const metaBar = (srcChip || copyChip || canvasChip || regenChip)
+              ? `<div class="ai-meta-bar">${srcChip}${copyChip}${canvasChip}${regenChip}</div>`
+              : "";
             msgsHtml += `<div class="msg-row"><div class="ai-body"><div class="ai-formatted-text">${formatRichTextHtml(m.text || "")}</div>${safeAiImg ? `<img src="${safeAiImg}" alt="Generated" />` : ""}${metaBar}</div></div>`;
           }
         });
@@ -3208,7 +3319,7 @@
         if (existingStack) {
           existingStack.innerHTML = msgsHtml;
           const sendBtn = document.getElementById("send-btn");
-          if (sendBtn) sendBtn.disabled = isThinking || isStreaming;
+          if (sendBtn) sendBtn.disabled = isThinking;
         } else {
           stage.innerHTML = `<div class="messages-stack">${msgsHtml}</div>${renderComposerCard(false)}`;
           bindInputEvents();
@@ -3290,7 +3401,7 @@
       } catch {
         isThinking = false;
         streamAssistantReply(current, {
-          text: "Something went wrong while fetching a response. Please try again."
+          text: "Jawab laate waqt network ya processing ka masla aaya. Dobara try kar ke dekho."
         });
       }
     }
