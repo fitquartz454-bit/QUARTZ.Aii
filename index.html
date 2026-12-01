@@ -148,6 +148,87 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* ================= GEMINI-STYLE TYPING DOTS + STREAMING CURSOR ================= */
+    .typing-dots-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(20, 22, 29, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 18px;
+    }
+
+    body.light-theme .typing-dots-bubble {
+      background: #FFFFFF;
+    }
+
+    .typing-dots-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 16px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      animation: dotBounce 1.15s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) {
+      background: #60A5FA;
+      animation-delay: 0s;
+    }
+
+    .typing-dot:nth-child(2) {
+      background: #A78BFA;
+      animation-delay: 0.16s;
+    }
+
+    .typing-dot:nth-child(3) {
+      background: #F472B6;
+      animation-delay: 0.32s;
+    }
+
+    @keyframes dotBounce {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.45;
+      }
+      30% {
+        transform: translateY(-6px);
+        opacity: 1;
+      }
+    }
+
+    .sparkle-spin {
+      animation: sparklePulse 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes sparklePulse {
+      0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.8; }
+      50% { transform: scale(1.1) rotate(18deg); opacity: 1; }
+    }
+
+    .stream-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 15px;
+      margin-left: 3px;
+      vertical-align: -2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #60A5FA, #A78BFA);
+      animation: cursorBlink 0.75s infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
     /* ================= APP SHELL + STAGE REVEAL ================= */
     #app-shell {
       display: flex;
@@ -307,13 +388,8 @@
       border-radius: 8px;
     }
 
-    .history-row:hover {
-      background: var(--bg-hover);
-    }
-
-    .history-row.active {
-      background: var(--bg-active);
-    }
+    .history-row:hover { background: var(--bg-hover); }
+    .history-row.active { background: var(--bg-active); }
 
     .history-item {
       flex: 1;
@@ -471,24 +547,9 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
     }
 
-    .api-modal-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .api-modal-desc {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    .api-field-label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
+    .api-modal-title { font-size: 16px; font-weight: 600; }
+    .api-modal-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+    .api-field-label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-secondary); }
 
     .api-input {
       background: var(--bg-card);
@@ -500,16 +561,8 @@
       outline: none;
     }
 
-    .api-input:focus {
-      border-color: var(--accent-blue);
-    }
-
-    .api-modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
+    .api-input:focus { border-color: var(--accent-blue); }
+    .api-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
     /* ================= MAIN AREA ================= */
     main {
@@ -529,11 +582,7 @@
       flex-shrink: 0;
     }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
 
     .mode-pill {
       font-size: 12px;
@@ -544,11 +593,7 @@
       border-radius: 8px;
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .header-right { display: flex; align-items: center; gap: 10px; }
 
     .btn-ghost-top {
       display: inline-flex;
@@ -644,11 +689,7 @@
       color: var(--text-secondary);
     }
 
-    .limit-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .limit-actions { display: flex; align-items: center; gap: 12px; }
 
     .limit-link-btn {
       background: none;
@@ -696,24 +737,9 @@
 
     textarea::placeholder { color: var(--text-muted); }
 
-    .composer-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .composer-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-    }
-
-    .composer-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .composer-footer { display: flex; align-items: center; justify-content: space-between; }
+    .composer-left { display: flex; align-items: center; gap: 8px; position: relative; }
+    .composer-right { display: flex; align-items: center; gap: 10px; }
 
     .plus-sq-btn {
       width: 32px;
@@ -778,12 +804,7 @@
     .send-sq-btn:hover { background: var(--accent-blue-hover); }
     .send-sq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .starter-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 0 6px;
-    }
+    .starter-rows { display: flex; flex-direction: column; gap: 4px; padding: 0 6px; }
 
     .starter-row-btn {
       display: flex;
@@ -806,11 +827,7 @@
       color: var(--text-main);
     }
 
-    .messages-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+    .messages-stack { display: flex; flex-direction: column; gap: 20px; }
 
     .msg-row {
       display: flex;
@@ -848,9 +865,7 @@
       word-break: break-word;
     }
 
-    body.light-theme .ai-body {
-      background: #FFFFFF;
-    }
+    body.light-theme .ai-body { background: #FFFFFF; }
 
     .ai-body img, .user-bubble img {
       display: block;
@@ -891,9 +906,7 @@
       background: rgba(37, 99, 235, 0.08);
     }
 
-    .source-link-chip:hover, .copy-msg-btn:hover {
-      background: rgba(37, 99, 235, 0.24);
-    }
+    .source-link-chip:hover, .copy-msg-btn:hover { background: rgba(37, 99, 235, 0.24); }
 
     .popover-menu {
       display: none;
@@ -1172,8 +1185,8 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v12_chats";
-    const PREFS_KEY = "quartz_v12_prefs";
+    const CHATS_KEY = "quartz_v13_chats";
+    const PREFS_KEY = "quartz_v13_prefs";
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
@@ -1217,6 +1230,8 @@
     let currentMode = "general";
     let speedLabel = "Auto";
     let isThinking = false;
+    let isStreaming = false;
+    let streamTimer = null;
     let attachedImageDataUrl = null;
     let attachedFileName = null;
     let attachedFileText = null;
@@ -1254,6 +1269,70 @@
       el.textContent = msg;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 2400);
+    }
+
+    /* ================= GEMINI-STYLE TYPING STREAMER ================= */
+    function stopStreaming() {
+      if (streamTimer) {
+        clearInterval(streamTimer);
+        streamTimer = null;
+      }
+      isStreaming = false;
+    }
+
+    function streamAssistantReply(currentChat, payload) {
+      stopStreaming();
+      const fullText = String(payload.text || "");
+      const msgObj = {
+        role: "ai",
+        text: "",
+        imageUrl: payload.imageUrl || "",
+        sourceUrl: payload.sourceUrl || "",
+        streaming: true
+      };
+      currentChat.messages.push(msgObj);
+      isStreaming = true;
+      renderActiveChat();
+
+      // If there's no text (e.g. image-only), finish immediately
+      if (!fullText) {
+        msgObj.streaming = false;
+        isStreaming = false;
+        saveChats();
+        renderActiveChat();
+        return;
+      }
+
+      // Split into natural chunks (words + whitespace) for smooth Gemini-like flow
+      const tokens = fullText.match(/\S+\s*/g) || [fullText];
+      let cursor = 0;
+
+      // Adjust pacing slightly for very long answers so it feels snappy
+      const stepSize = tokens.length > 140 ? 3 : tokens.length > 70 ? 2 : 1;
+      const intervalMs = speedLabel === "Fast" ? 22 : 34;
+
+      streamTimer = setInterval(() => {
+        cursor = Math.min(cursor + stepSize, tokens.length);
+        msgObj.text = tokens.slice(0, cursor).join("");
+
+        const activeStreamEl = document.getElementById("streaming-text-target");
+        const chatBox = document.getElementById("chat-box");
+        if (activeStreamEl) {
+          activeStreamEl.textContent = msgObj.text;
+          if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        } else {
+          renderActiveChat();
+        }
+
+        if (cursor >= tokens.length) {
+          stopStreaming();
+          msgObj.streaming = false;
+          saveChats();
+          renderActiveChat();
+          const nextInp = document.getElementById("prompt-input");
+          if (nextInp) nextInp.focus();
+        }
+      }, intervalMs);
     }
 
     /* ================= PREFERENCES & ENDPOINTS ================= */
@@ -1358,12 +1437,7 @@
         "Help": "• General / Search: Factual answers + follow-up memory\n• Studies: Structured breakdown + key points\n• Fast / Deep: Controls response length and detail\n• Upload (.txt, .md, .csv, code): Ask questions directly about your file"
       };
 
-      current.messages.push({
-        role: "ai",
-        text: infoMap[optionName] || optionName
-      });
-      saveChats();
-      renderActiveChat();
+      streamAssistantReply(current, { text: infoMap[optionName] || optionName });
     }
 
     document.addEventListener("keydown", (e) => {
@@ -1430,12 +1504,19 @@
     }
 
     function saveChats() {
-      const persisted = chats.filter((c) => c.id === activeChatId || (Array.isArray(c.messages) && c.messages.length > 0));
+      const persisted = chats
+        .filter((c) => c.id === activeChatId || (Array.isArray(c.messages) && c.messages.length > 0))
+        .map((c) => ({
+          ...c,
+          messages: c.messages.map(({ streaming, ...cleanMsg }) => cleanMsg)
+        }));
       localStorage.setItem(CHATS_KEY, JSON.stringify(persisted));
       renderHistory();
     }
 
     function newChat() {
+      stopStreaming();
+      isThinking = false;
       chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
       const id = "chat_" + Date.now();
       chats.unshift({ id, title: "New chat", messages: [], activeTopic: "" });
@@ -1445,6 +1526,8 @@
     }
 
     function selectChat(id) {
+      stopStreaming();
+      isThinking = false;
       activeChatId = id;
       renderHistory();
       renderActiveChat();
@@ -1454,6 +1537,8 @@
       e.stopPropagation();
       chats = chats.filter((c) => c.id !== id);
       if (activeChatId === id) {
+        stopStreaming();
+        isThinking = false;
         if (chats.length > 0) {
           activeChatId = chats[0].id;
         } else {
@@ -1466,6 +1551,8 @@
     }
 
     function clearAllHistory() {
+      stopStreaming();
+      isThinking = false;
       chats = [];
       activeChatId = null;
       localStorage.removeItem(CHATS_KEY);
@@ -1644,7 +1731,7 @@
       recognition.start();
     }
 
-    /* ================= SAFE SHUNTING-YARD MATH PARSER (NO eval / Function) ================= */
+    /* ================= SAFE SHUNTING-YARD MATH PARSER ================= */
     function evaluateMathExpression(raw) {
       const cleaned = raw.trim();
       if (!/^[0-9+\-*/().%^ ]+$/.test(cleaned) || !/[0-9]/.test(cleaned) || !/[+\-*/%^]/.test(cleaned)) {
@@ -1666,7 +1753,6 @@
           continue;
         }
         if ("+-*/%^()".includes(ch)) {
-          // Handle unary minus
           if (ch === "-" && (tokens.length === 0 || (typeof tokens[tokens.length - 1] === "string" && tokens[tokens.length - 1] !== ")"))) {
             tokens.push(0);
           }
@@ -1903,7 +1989,6 @@
       const words = fileText.trim().split(/\s+/).filter(Boolean);
       const q = userQuestion.toLowerCase();
 
-      // If user asked for a specific keyword or line search inside the file
       const keywords = extractTopicFromQuery(userQuestion)
         .toLowerCase()
         .split(/\s+/)
@@ -1970,7 +2055,7 @@
       if (customProxy) {
         try {
           return await queryCustomChatEndpoint(customProxy, trimmed, currentChat);
-        } catch (err) {
+        } catch {
           showToast("Custom endpoint failed, falling back to built-in engine");
         }
       }
@@ -2174,12 +2259,13 @@
       }).catch(() => showToast("Copy failed"));
     }
 
-    /* ================= SMART RENDERING (NO UNNECESSARY COMPOSER REBUILD) ================= */
+    /* ================= SMART RENDERING ================= */
     function renderComposerCard(isHero) {
       const attachStyle = attachedFileName ? 'style="display:flex;"' : "";
       const attachInner = attachedFileName
         ? `<span>📎 ${escapeHtml(attachedFileName)}</span><button class="clear-history-btn" style="color:var(--danger)" onclick="clearAttachment()">Remove ✕</button>`
         : "";
+      const busy = isThinking || isStreaming;
 
       return `
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
@@ -2218,7 +2304,7 @@
                     <line x1="12" y1="18" x2="12" y2="22"></line>
                   </svg>
                 </button>
-                <button class="send-sq-btn" id="send-btn" onclick="handleSend()" title="Send" ${isThinking ? "disabled" : ""}>
+                <button class="send-sq-btn" id="send-btn" onclick="handleSend()" title="Send" ${busy ? "disabled" : ""}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>
@@ -2244,6 +2330,30 @@
           handleSend();
         }
       });
+    }
+
+    function renderThinkingDotsHtml() {
+      return `
+        <div class="msg-row">
+          <div class="typing-dots-bubble" aria-label="Quartz is generating an answer">
+            <svg class="sparkle-spin" width="18" height="18" viewBox="0 0 28 28" fill="none">
+              <defs>
+                <linearGradient id="qGradThink" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#60A5FA"/>
+                  <stop offset="50%" stop-color="#A78BFA"/>
+                  <stop offset="100%" stop-color="#F472B6"/>
+                </linearGradient>
+              </defs>
+              <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qGradThink)"/>
+            </svg>
+            <div class="typing-dots-row">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderActiveChat() {
@@ -2277,6 +2387,8 @@
           if (m.role === "user") {
             const safeUserImg = sanitizeUrl(m.imageUrl, true);
             msgsHtml += `<div class="msg-row user"><div class="user-bubble">${escapeHtml(m.text || "")}${safeUserImg ? `<img src="${safeUserImg}" alt="Uploaded" />` : ""}</div></div>`;
+          } else if (m.streaming) {
+            msgsHtml += `<div class="msg-row"><div class="ai-body"><span id="streaming-text-target">${escapeHtml(m.text || "")}</span><span class="stream-cursor"></span></div></div>`;
           } else {
             const safeAiImg = sanitizeUrl(m.imageUrl, true);
             const safeSrc = sanitizeUrl(m.sourceUrl, false);
@@ -2291,14 +2403,14 @@
           }
         });
         if (isThinking) {
-          msgsHtml += `<div class="msg-row"><div class="ai-body" style="color:var(--text-secondary);">Thinking...</div></div>`;
+          msgsHtml += renderThinkingDotsHtml();
         }
 
         const existingStack = stage.querySelector(".messages-stack");
         if (existingStack) {
           existingStack.innerHTML = msgsHtml;
           const sendBtn = document.getElementById("send-btn");
-          if (sendBtn) sendBtn.disabled = isThinking;
+          if (sendBtn) sendBtn.disabled = isThinking || isStreaming;
         } else {
           stage.innerHTML = `<div class="messages-stack">${msgsHtml}</div>${renderComposerCard(false)}`;
           bindInputEvents();
@@ -2322,7 +2434,7 @@
       const inp = document.getElementById("prompt-input");
       const text = inp ? inp.value.trim() : "";
       const hasAttachment = Boolean(attachedImageDataUrl || attachedFileName);
-      if ((!text && !hasAttachment) || isThinking) return;
+      if ((!text && !hasAttachment) || isThinking || isStreaming) return;
 
       if (!activeChatId) newChat();
       const current = chats.find((c) => c.id === activeChatId);
@@ -2348,39 +2460,37 @@
       saveChats();
       renderActiveChat();
 
+      // Minimum brief pause so the 3 bouncing dots are visibly smooth even on fast local answers
+      const minThinkDelay = new Promise((r) => setTimeout(r, 550));
+
       try {
         if (wantsPicture(finalText)) {
-          const imgRes = await requestImageGeneration(finalText);
-          current.messages.push({
-            role: "ai",
+          const [imgRes] = await Promise.all([requestImageGeneration(finalText), minThinkDelay]);
+          isThinking = false;
+          streamAssistantReply(current, {
             text: imgRes.note || "",
             imageUrl: imgRes.imageUrl
           });
         } else if (savedFileText) {
-          current.messages.push({
-            role: "ai",
+          await minThinkDelay;
+          isThinking = false;
+          streamAssistantReply(current, {
             text: analyzeAttachedTextFile(savedFileName || "document.txt", savedFileText, finalText)
           });
         } else {
-          const ans = await fetchDirectAnswer(finalText, current);
-          current.messages.push({
-            role: "ai",
+          const [ans] = await Promise.all([fetchDirectAnswer(finalText, current), minThinkDelay]);
+          isThinking = false;
+          streamAssistantReply(current, {
             text: ans.text,
             sourceUrl: ans.sourceUrl || ""
           });
         }
       } catch {
-        current.messages.push({
-          role: "ai",
+        isThinking = false;
+        streamAssistantReply(current, {
           text: "Something went wrong while fetching a response. Please try again."
         });
       }
-
-      isThinking = false;
-      saveChats();
-      renderActiveChat();
-      const nextInp = document.getElementById("prompt-input");
-      if (nextInp) nextInp.focus();
     }
   </script>
 </body>
