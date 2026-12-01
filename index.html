@@ -1296,17 +1296,26 @@
   </div>
 
   <script>
-    /* ================= ONE-PLACE CODE CONFIG ================= */
+    /* ================= ADVANCED ONE-PLACE CODE CONFIG ================= */
     const QUARTZ_CODE_CONFIG = {
+      // Primary custom Worker/proxy endpoint (POST JSON -> { reply } or OpenAI-compatible { choices })
       proxyUrl: "",
+      // Optional extra endpoints tried automatically if primary fails
+      fallbackEndpoints: [],
+      // Optional model name forwarded to OpenAI-compatible endpoints
+      model: "",
+      // Optional image endpoint (POST JSON -> { imageUrl })
       imageEndpoint: "",
-      defaultLang: "auto"
+      // Default language mode: "auto", "roman", "en", etc.
+      defaultLang: "auto",
+      // Request timeout in milliseconds
+      timeoutMs: 12000
     };
 
-    const CHATS_KEY = "quartz_v19_chats";
-    const PREFS_KEY = "quartz_v19_prefs";
-    const LEGACY_CHATS_KEYS = ["quartz_v18_chats", "quartz_v17_chats"];
-    const LEGACY_PREFS_KEYS = ["quartz_v18_prefs", "quartz_v17_prefs"];
+    const CHATS_KEY = "quartz_v21_chats";
+    const PREFS_KEY = "quartz_v21_prefs";
+    const LEGACY_CHATS_KEYS = ["quartz_v20_chats", "quartz_v19_chats", "quartz_v18_chats", "quartz_v17_chats"];
+    const LEGACY_PREFS_KEYS = ["quartz_v20_prefs", "quartz_v19_prefs", "quartz_v18_prefs", "quartz_v17_prefs"];
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
@@ -1381,6 +1390,16 @@
       setTimeout(() => el.remove(), 2500);
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
     /* ================= GEMINI-STYLE TYPING STREAMER ================= */
     function stopStreaming() {
       if (streamTimer) {
@@ -1422,7 +1441,7 @@
       const tokens = fullText.match(/\S+\s*/g) || [fullText];
       let cursor = 0;
       const stepSize = tokens.length > 160 ? 5 : tokens.length > 80 ? 3 : 1;
-      const intervalMs = speedLabel === "Fast" ? 14 : 24;
+      const intervalMs = speedLabel === "Fast" ? 14 : 22;
 
       streamTimer = setInterval(() => {
         cursor = Math.min(cursor + stepSize, tokens.length);
@@ -1542,7 +1561,7 @@
 
       const infoMap = {
         "Keyboard shortcuts": "Enter: Send message\nShift + Enter: New line\nCtrl + /: Toggle Settings",
-        "Help": "• Roman Urdu aur English dono mein natural baat-cheet aur sawalon ke jawab\n• Legal aur general topics par clear points aur amli qadam\n• Canvas mein Editor aur Live Preview tabs"
+        "Help": "• Roman Urdu aur English dono mein natural baat-cheet aur sawalon ke jawab\n• Multi-endpoint API failover + accurate context awareness\n• Canvas mein Editor aur Live Preview tabs"
       };
 
       streamAssistantReply(current, { text: infoMap[optionName] || optionName });
@@ -2316,7 +2335,7 @@
       if (!text || sourceLang === targetLang) return text;
       try {
         const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
-        const res = await fetch(url);
+        const res = await fetchWithTimeout(url, {}, QUARTZ_CODE_CONFIG.timeoutMs);
         const data = await res.json();
         const translated = data?.responseData?.translatedText;
         if (translated && !/MYMEMORY WARNING/i.test(translated)) {
@@ -2418,45 +2437,113 @@
       return romanIntro;
     }
 
-    async function queryCustomChatEndpoint(proxyEndpoint, query, currentChat) {
+    function buildAccuracySystemPrompt(targetLang, activeTopic) {
+      const langRule = targetLang === "roman"
+        ? "Reply in clear, natural Roman Urdu with simple everyday wording. Avoid awkward word-by-word English translations."
+        : `Reply clearly and accurately in ${LANG_LABELS[targetLang] || "the user's language"}.`;
+
+      const topicRule = activeTopic
+        ? `Current conversation topic: "${activeTopic}". Keep continuity with this topic when the user asks follow-up questions.`
+        : "Track the user's topic naturally across turns.";
+
+      const depthRule = speedLabel === "Fast"
+        ? "Keep answers concise and direct."
+        : speedLabel === "Deep"
+          ? "Provide thorough, well-structured, accurate explanations with key points or examples where helpful."
+          : "Provide clear, accurate, balanced explanations.";
+
+      return [
+        "You are Quartz, a helpful and accurate AI assistant created by Subhan.",
+        langRule,
+        topicRule,
+        depthRule,
+        "Prioritize factual accuracy: if a detail or law varies by jurisdiction or is uncertain, state that clearly rather than guessing."
+      ].join(" ");
+    }
+
+    function extractReplyFromPayload(data) {
+      if (!data || typeof data !== "object") return "";
+      if (typeof data.reply === "string" && data.reply.trim()) return data.reply.trim();
+      if (typeof data.text === "string" && data.text.trim()) return data.text.trim();
+      if (typeof data.answer === "string" && data.answer.trim()) return data.answer.trim();
+      if (typeof data.output === "string" && data.output.trim()) return data.output.trim();
+      const choiceMsg = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text;
+      if (typeof choiceMsg === "string" && choiceMsg.trim()) return choiceMsg.trim();
+      return "";
+    }
+
+    async function querySingleEndpoint(endpoint, query, currentChat, targetLang) {
       const piOn = isPersonalIntelligenceEnabled();
-      const res = await fetch(proxyEndpoint, {
+      const activeTopic = piOn ? (currentChat?.activeTopic || "") : "";
+      const recentHistory = piOn
+        ? (currentChat?.messages || [])
+            .filter((m) => !m.streaming && m.text)
+            .slice(-6)
+            .map((m) => ({
+              role: m.role === "ai" ? "assistant" : "user",
+              content: String(m.text).slice(0, 1200)
+            }))
+        : [];
+
+      const systemPrompt = buildAccuracySystemPrompt(targetLang, activeTopic);
+      const bodyPayload = {
+        message: query,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...recentHistory,
+          { role: "user", content: query }
+        ],
+        ...(QUARTZ_CODE_CONFIG.model ? { model: QUARTZ_CODE_CONFIG.model } : {}),
+        mode: currentMode,
+        speed: speedLabel,
+        lang: targetLang,
+        personalIntelligence: piOn,
+        topic: activeTopic
+      };
+
+      const res = await fetchWithTimeout(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: query,
-          mode: currentMode,
-          speed: speedLabel,
-          personalIntelligence: piOn,
-          topic: piOn ? (currentChat?.activeTopic || "") : "",
-          history: piOn ? (currentChat?.messages || []).slice(-6).map((m) => ({
-            role: m.role,
-            text: m.text || ""
-          })) : []
-        })
-      });
-      if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+        body: JSON.stringify(bodyPayload)
+      }, QUARTZ_CODE_CONFIG.timeoutMs);
+
+      if (!res.ok) throw new Error("Endpoint HTTP " + res.status);
       const data = await res.json();
-      const reply = data?.reply || data?.text || data?.answer || data?.output;
-      if (!reply) throw new Error("Empty proxy response");
+      const reply = extractReplyFromPayload(data);
+      if (!reply) throw new Error("Empty endpoint reply");
       return {
-        text: String(reply),
+        text: reply,
         sourceUrl: sanitizeUrl(data?.sourceUrl || "")
       };
     }
 
+    async function queryConfiguredEndpoints(query, currentChat, targetLang) {
+      const candidates = [
+        QUARTZ_CODE_CONFIG.proxyUrl,
+        ...(Array.isArray(QUARTZ_CODE_CONFIG.fallbackEndpoints) ? QUARTZ_CODE_CONFIG.fallbackEndpoints : [])
+      ]
+        .map((u) => sanitizeUrl(u || ""))
+        .filter((u, idx, arr) => u && arr.indexOf(u) === idx);
+
+      for (const ep of candidates) {
+        try {
+          return await querySingleEndpoint(ep, query, currentChat, targetLang);
+        } catch {}
+      }
+      return null;
+    }
+
     async function fetchDirectAnswer(query, currentChat) {
       const trimmed = query.trim();
-      const customProxy = sanitizeUrl(QUARTZ_CODE_CONFIG.proxyUrl || "");
+      const prevTopic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
+      const targetLang = resolveTargetLanguage(trimmed, prevTopic);
 
-      if (customProxy) {
-        try {
-          const proxyRes = await queryCustomChatEndpoint(customProxy, trimmed, currentChat);
-          if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = extractTopicFromQuery(trimmed);
-          return proxyRes;
-        } catch {
-          showToast("Proxy endpoint unreachable, using built-in engine");
+      const endpointRes = await queryConfiguredEndpoints(trimmed, currentChat, targetLang);
+      if (endpointRes) {
+        if (currentChat && isPersonalIntelligenceEnabled() && !isFollowUpQuery(trimmed, currentChat)) {
+          currentChat.activeTopic = extractTopicFromQuery(trimmed);
         }
+        return endpointRes;
       }
 
       if (currentMode === "video" || currentMode === "music") {
@@ -2465,9 +2552,6 @@
         updateBadgeText();
         return { text: creativeText, sourceUrl: "" };
       }
-
-      const prevTopic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
-      const targetLang = resolveTargetLanguage(trimmed, prevTopic);
 
       if (isIntroQuery(trimmed)) {
         const introText = await getIntroReply(targetLang);
@@ -2518,14 +2602,14 @@
       if (wikiLang !== "en" && targetLang !== "roman") {
         try {
           const localSearchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(strippedTopic)}&limit=5&namespace=0&format=json&origin=*`;
-          const lsRes = await fetch(localSearchUrl);
+          const lsRes = await fetchWithTimeout(localSearchUrl, {}, QUARTZ_CODE_CONFIG.timeoutMs);
           const lsData = await lsRes.json();
           const localTitle = (lsData && lsData[1] && lsData[1][0]) ? lsData[1][0] : strippedTopic;
           const localUrl = (lsData && lsData[3] && lsData[3][0]) ? lsData[3][0] : "";
           if (Array.isArray(lsData?.[1])) relatedTitles = lsData[1].slice(1);
 
           const localSumUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(localTitle)}`;
-          const lSumRes = await fetch(localSumUrl);
+          const lSumRes = await fetchWithTimeout(localSumUrl, {}, QUARTZ_CODE_CONFIG.timeoutMs);
           if (lSumRes.ok) {
             const lSumData = await lSumRes.json();
             if (lSumData.extract) {
@@ -2545,14 +2629,14 @@
           if (answerText) break;
           try {
             const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(qCandidate)}&limit=5&namespace=0&format=json&origin=*`;
-            const wsRes = await fetch(wikiSearchUrl);
+            const wsRes = await fetchWithTimeout(wikiSearchUrl, {}, QUARTZ_CODE_CONFIG.timeoutMs);
             const wsData = await wsRes.json();
             const bestTitle = (wsData && wsData[1] && wsData[1][0]) ? wsData[1][0] : qCandidate;
             const bestUrl = (wsData && wsData[3] && wsData[3][0]) ? wsData[3][0] : "";
             if (Array.isArray(wsData?.[1])) relatedTitles = wsData[1].slice(1);
 
             const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
-            const sRes = await fetch(sumUrl);
+            const sRes = await fetchWithTimeout(sumUrl, {}, QUARTZ_CODE_CONFIG.timeoutMs);
             if (sRes.ok) {
               const sData = await sRes.json();
               if (sData.extract) {
@@ -2693,24 +2777,31 @@
           note: ""
         };
       }
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: promptText, type: "image", watermark: prefs.watermark !== false })
-      });
-      const data = await res.json();
-      const safeImg = sanitizeUrl(data?.imageUrl || data?.dataUrl || data?.url || "", true);
-      if (!safeImg) {
+      try {
+        const res = await fetchWithTimeout(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: promptText, type: "image", watermark: prefs.watermark !== false })
+        }, QUARTZ_CODE_CONFIG.timeoutMs);
+        const data = await res.json();
+        const safeImg = sanitizeUrl(data?.imageUrl || data?.dataUrl || data?.url || "", true);
+        if (!safeImg) {
+          return {
+            imageUrl: buildNoticeDataUrl(promptText),
+            note: ""
+          };
+        }
+        const finalImg = await applyWatermarkToImageUrl(safeImg);
+        return {
+          imageUrl: finalImg,
+          note: ""
+        };
+      } catch {
         return {
           imageUrl: buildNoticeDataUrl(promptText),
           note: ""
         };
       }
-      const finalImg = await applyWatermarkToImageUrl(safeImg);
-      return {
-        imageUrl: finalImg,
-        note: ""
-      };
     }
 
     function wantsPicture(text) {
@@ -2742,7 +2833,7 @@
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Roman Urdu &amp; English • Legal, General &amp; Natural Chat</span>
+            <span>Roman Urdu &amp; English • Advanced API &amp; Accurate Answers</span>
             <div class="limit-actions">
               <button class="limit-link-btn" onclick="triggerSearchMode()">Search</button>
               <button class="limit-upgrade-pill" id="composer-speed-pill" onclick="cycleSpeedMode()">${escapeHtml(speedLabel)}</button>
