@@ -57,49 +57,89 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
 
-    /* ================= STAGE 1: "+ ASK QUARTZ" PILL ENTRANCE ================= */
+    /* ================= QUARTZ LOGO POP-UP SPLASH ================= */
     #welcome-splash {
       position: fixed;
       inset: 0;
       z-index: 200;
-      background: #08090C;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(59, 130, 246, 0.22), rgba(167, 139, 250, 0.12) 42%, transparent 72%),
+        #08090C;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
     }
 
     #welcome-splash.fade-out {
       opacity: 0;
+      transform: scale(1.05);
       visibility: hidden;
       pointer-events: none;
     }
 
-    .splash-ask-pill {
-      width: min(560px, 88vw);
-      height: 54px;
-      border-radius: 999px;
-      background: #14161C;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-      color: #D1D5DB;
-      font-size: 16px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
-      animation: askPillPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .logo-halo {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.35) 0%, rgba(167, 139, 250, 0.18) 50%, transparent 72%);
+      filter: blur(18px);
+      animation: haloPop 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .splash-ask-left {
+    .quartz-logo-popup {
+      position: relative;
+      z-index: 2;
+      width: 86px;
+      height: 86px;
+      border-radius: 26px;
+      background: rgba(20, 22, 29, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
+      animation: logoPopBounce 1.35s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
 
-    @keyframes askPillPop {
-      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+    .splash-brand-label {
+      position: relative;
+      z-index: 2;
+      margin-top: 16px;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #60A5FA 0%, #A78BFA 45%, #F472B6 80%, #34D399 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      animation: labelPopUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards, shimmerText 3.2s linear 0.5s infinite;
+    }
+
+    @keyframes haloPop {
+      0% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 1; transform: scale(1.22); }
+      100% { opacity: 0.75; transform: scale(1.05); }
+    }
+
+    @keyframes logoPopBounce {
+      0% { opacity: 0; transform: scale(0.2) rotate(-28deg); }
+      55% { opacity: 1; transform: scale(1.16) rotate(6deg); }
+      78% { transform: scale(0.95) rotate(-3deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes labelPopUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
     }
 
     @keyframes fadeSlideUp {
@@ -107,7 +147,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= APP SHELL + AMBIENT GLOW REVEAL ================= */
+    /* ================= APP SHELL + STAGE REVEAL ================= */
     #app-shell {
       display: flex;
       height: 100vh;
@@ -119,7 +159,7 @@
 
     .stage-reveal {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(14px);
       transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -141,7 +181,7 @@
       align-items: center;
       padding: 12px 6px;
       justify-content: space-between;
-      transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.6s ease;
+      transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.6s ease, transform 0.6s ease;
       flex-shrink: 0;
       z-index: 30;
     }
@@ -229,7 +269,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 190px;
+      max-height: 210px;
     }
 
     .history-drawer-header {
@@ -736,19 +776,23 @@
 </head>
 <body>
 
-  <!-- STAGE 1: "+ ASK QUARTZ" PILL SPLASH (MATCHING VIDEO TRANSITION) -->
+  <!-- QUARTZ LOGO POP-UP ANIMATION ON OPEN -->
   <div id="welcome-splash">
-    <div class="splash-ask-pill">
-      <div class="splash-ask-left">
-        <span style="font-size:18px;color:#9CA3AF;">+</span>
-        <span>Ask Quartz</span>
-      </div>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="9" y="2" width="6" height="11" rx="3"></rect>
-        <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
-        <line x1="12" y1="18" x2="12" y2="22"></line>
+    <div class="logo-halo"></div>
+    <div class="quartz-logo-popup">
+      <svg width="46" height="46" viewBox="0 0 28 28" fill="none">
+        <defs>
+          <linearGradient id="qGradPop" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60A5FA"/>
+            <stop offset="45%" stop-color="#A78BFA"/>
+            <stop offset="80%" stop-color="#F472B6"/>
+            <stop offset="100%" stop-color="#34D399"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 2C14 8.8 19.2 14 26 14C19.2 14 14 19.2 14 26C14 19.2 8.8 14 2 14C8.8 14 14 8.8 14 2Z" fill="url(#qGradPop)"/>
       </svg>
     </div>
+    <div class="splash-brand-label">Quartz</div>
   </div>
 
   <!-- MAIN WORKSPACE -->
@@ -823,7 +867,7 @@
 
         <div class="history-drawer-box drawer-only">
           <div class="history-drawer-header">
-            <span>Recent Chats</span>
+            <span>Saved History</span>
             <button class="clear-history-btn" onclick="clearAllHistory()">Clear</button>
           </div>
           <div id="history-list"></div>
@@ -873,13 +917,13 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v3_chats";
-    const PREFS_KEY = "quartz_v3_prefs";
+    const CHATS_KEY = "quartz_v4_chats";
+    const PREFS_KEY = "quartz_v4_prefs";
     const PROXY_ENDPOINT = "";
     const IMAGE_API_ENDPOINT = "";
 
     let chats = loadChats();
-    let activeChatId = chats.length > 0 ? chats[0].id : null;
+    let activeChatId = null;
     let currentMode = "general";
     let speedLabel = "Auto";
     let isThinking = false;
@@ -915,16 +959,27 @@
       renderActiveChat();
     }
 
+    function startFreshSessionSavingOldChats() {
+      // Remove any leftover empty "New chat" entries from prior opens
+      chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
+      // Create a brand-new empty chat for the current open session while keeping old chats in History
+      const freshId = "chat_" + Date.now();
+      chats.unshift({ id: freshId, title: "New chat", messages: [] });
+      activeChatId = freshId;
+      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+      renderHistory();
+      renderActiveChat();
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       savePrefs(getPrefs());
-      if (!activeChatId) newChat();
-      else { renderHistory(); renderActiveChat(); }
+      startFreshSessionSavingOldChats();
 
-      // Stage 1 -> Stage 2 transition matching video sequence
+      // Pop up Quartz logo first, then reveal the main workspace
       setTimeout(() => {
         document.getElementById("welcome-splash").classList.add("fade-out");
         document.querySelectorAll(".stage-reveal").forEach((el) => el.classList.add("visible"));
-      }, 950);
+      }, 1450);
     });
 
     function loadChats() {
@@ -933,11 +988,13 @@
     }
 
     function saveChats() {
-      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+      const persisted = chats.filter((c) => c.id === activeChatId || (Array.isArray(c.messages) && c.messages.length > 0));
+      localStorage.setItem(CHATS_KEY, JSON.stringify(persisted));
       renderHistory();
     }
 
     function newChat() {
+      chats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
       const id = "chat_" + Date.now();
       chats.unshift({ id, title: "New chat", messages: [] });
       activeChatId = id;
@@ -974,7 +1031,15 @@
     function renderHistory() {
       const list = document.getElementById("history-list");
       list.innerHTML = "";
-      chats.forEach((c) => {
+      const savedChats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
+      if (savedChats.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "padding:6px 10px;font-size:12px;color:var(--text-muted);";
+        empty.innerText = "No saved chats yet";
+        list.appendChild(empty);
+        return;
+      }
+      savedChats.forEach((c) => {
         const btn = document.createElement("button");
         btn.className = "history-item" + (c.id === activeChatId ? " active" : "");
         btn.innerText = c.title;
@@ -1163,7 +1228,7 @@
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Ready • Local workspace active</span>
+            <span>Ready • Previous chats saved to History</span>
             <div class="limit-actions">
               <button class="limit-link-btn" onclick="newChat()">New chat</button>
               <button class="limit-upgrade-pill" onclick="cycleSpeedMode()">${speedLabel}</button>
