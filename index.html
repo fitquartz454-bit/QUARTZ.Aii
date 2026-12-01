@@ -477,49 +477,6 @@
       cursor: pointer;
     }
 
-    /* ================= OPTIONAL ENDPOINT MODAL ================= */
-    #api-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(4px);
-      z-index: 150;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .api-modal-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-card-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-    }
-
-    .api-modal-title { font-size: 16px; font-weight: 600; }
-    .api-modal-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
-    .api-field-label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-secondary); }
-
-    .api-input {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 9px 11px;
-      color: var(--text-main);
-      font-size: 13px;
-      outline: none;
-    }
-
-    .api-input:focus { border-color: var(--accent-primary); }
-    .api-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-
     /* ================= MAIN AREA + WORKSPACE SPLIT ================= */
     main {
       flex: 1;
@@ -866,7 +823,7 @@
     .send-sq-btn:hover { background: var(--accent-primary-hover); }
     .send-sq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* ================= SCREENSHOT-INSPIRED PLUS MENU + MORE TOOLS SUBMENU ================= */
+    /* ================= PLUS MENU + MORE TOOLS SUBMENU ================= */
     .plus-main-menu {
       display: none;
       position: absolute;
@@ -1242,7 +1199,7 @@
         <span class="settings-row-left"><span>🌐</span><span>Language</span></span>
         <select class="lang-select" id="lang-select" onchange="changeLanguagePref(this.value)">
           <option value="auto">Auto (All + Roman)</option>
-          <option value="roman">Roman English</option>
+          <option value="roman">Roman Urdu / English</option>
           <option value="en">English</option>
           <option value="ur">اردو (Urdu)</option>
           <option value="ar">العربية (Arabic)</option>
@@ -1267,10 +1224,6 @@
         <span class="settings-row-left"><span>🖼</span><span>Media watermark</span></span>
         <span class="settings-row-sub" id="watermark-status-label">On &gt;</span>
       </button>
-      <button class="settings-row-btn" onclick="openApiConfigModal()">
-        <span class="settings-row-left"><span>🔌</span><span>Custom Endpoints</span></span>
-        <span class="settings-row-sub" id="endpoint-status-label">Ready &gt;</span>
-      </button>
       <button class="settings-row-btn" onclick="triggerSettingAction('Keyboard shortcuts')">
         <span class="settings-row-left"><span>⌨</span><span>Keyboard shortcuts</span></span>
         <span class="settings-row-sub">Ctrl+/</span>
@@ -1284,26 +1237,6 @@
         <span class="settings-row-left"><span>?</span><span>Help</span></span>
         <span class="settings-row-sub">&gt;</span>
       </button>
-    </div>
-
-    <!-- OPTIONAL CUSTOM ENDPOINT MODAL -->
-    <div id="api-modal-backdrop" onclick="closeApiConfigModal()">
-      <div class="api-modal-card" onclick="event.stopPropagation()">
-        <div class="api-modal-title">Optional Custom Endpoints</div>
-        <div class="api-modal-desc">Quartz already works out of the box without any key. Leave blank for built-in answers, or add a custom endpoint if you ever want one.</div>
-        <label class="api-field-label">
-          <span>Custom Chat Endpoint (Optional)</span>
-          <input class="api-input" id="proxy-endpoint-input" type="url" placeholder="https://your-worker.workers.dev/chat" />
-        </label>
-        <label class="api-field-label">
-          <span>Custom Image Endpoint (Optional)</span>
-          <input class="api-input" id="image-endpoint-input" type="url" placeholder="https://your-worker.workers.dev/image" />
-        </label>
-        <div class="api-modal-actions">
-          <button class="btn-ghost-top" onclick="closeApiConfigModal()">Cancel</button>
-          <button class="btn-upgrade-top" onclick="saveApiEndpoints()">Save</button>
-        </div>
-      </div>
     </div>
 
     <!-- MAIN CONTENT -->
@@ -1363,12 +1296,19 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v17_chats";
-    const PREFS_KEY = "quartz_v17_prefs";
+    /* ================= ONE-PLACE CODE CONFIG ================= */
+    const QUARTZ_CODE_CONFIG = {
+      proxyUrl: "",
+      imageEndpoint: "",
+      defaultLang: "auto"
+    };
+
+    const CHATS_KEY = "quartz_v18_chats";
+    const PREFS_KEY = "quartz_v18_prefs";
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
-      roman: "Roman English",
+      roman: "Roman Urdu / English",
       en: "English",
       ur: "اردو",
       ar: "العربية",
@@ -1499,7 +1439,7 @@
       }, intervalMs);
     }
 
-    /* ================= PREFERENCES & ENDPOINTS ================= */
+    /* ================= PREFERENCES ================= */
     function getPrefs() {
       try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); }
       catch { return {}; }
@@ -1516,13 +1456,10 @@
 
     function syncPrefsUI() {
       const prefs = getPrefs();
-      const lang = prefs.lang || "auto";
+      const lang = prefs.lang || QUARTZ_CODE_CONFIG.defaultLang || "auto";
       document.body.classList.toggle("light-theme", prefs.theme === "light");
       document.getElementById("theme-status-label").textContent = prefs.theme === "light" ? "Light >" : "Dark >";
       document.getElementById("watermark-status-label").textContent = prefs.watermark === false ? "Off >" : "On >";
-
-      const hasCustom = Boolean((prefs.proxyEndpoint || "").trim() || (prefs.imageEndpoint || "").trim());
-      document.getElementById("endpoint-status-label").textContent = hasCustom ? "Custom >" : "Ready >";
 
       const piEnabled = prefs.personalIntelligence !== false;
       const piPill = document.getElementById("pi-status-pill");
@@ -1564,39 +1501,6 @@
       showToast(`Personal Intelligence ${nextVal ? "enabled" : "paused"}`);
     }
 
-    function openApiConfigModal() {
-      closeSettingsMenu();
-      const prefs = getPrefs();
-      document.getElementById("proxy-endpoint-input").value = prefs.proxyEndpoint || "";
-      document.getElementById("image-endpoint-input").value = prefs.imageEndpoint || "";
-      document.getElementById("api-modal-backdrop").style.display = "flex";
-    }
-
-    function closeApiConfigModal() {
-      document.getElementById("api-modal-backdrop").style.display = "none";
-    }
-
-    function saveApiEndpoints() {
-      const prefs = getPrefs();
-      const proxyRaw = document.getElementById("proxy-endpoint-input").value.trim();
-      const imageRaw = document.getElementById("image-endpoint-input").value.trim();
-
-      if (proxyRaw && !sanitizeUrl(proxyRaw)) {
-        showToast("Invalid Proxy URL (must start with http:// or https://)");
-        return;
-      }
-      if (imageRaw && !sanitizeUrl(imageRaw)) {
-        showToast("Invalid Image API URL (must start with http:// or https://)");
-        return;
-      }
-
-      prefs.proxyEndpoint = proxyRaw;
-      prefs.imageEndpoint = imageRaw;
-      savePrefs(prefs);
-      closeApiConfigModal();
-      showToast("Endpoint settings saved");
-    }
-
     function toggleSettingsMenu(e) {
       e.stopPropagation();
       closePlusPopover();
@@ -1619,7 +1523,7 @@
 
       const infoMap = {
         "Keyboard shortcuts": "Enter: Send message\nShift + Enter: New line\nCtrl + /: Toggle Settings",
-        "Help": "• No API key needed: Quartz answers general, conversational, and legal questions directly\n• Supports English, Roman English/Urdu, and multiple languages\n• Canvas has both Editor and Live Preview tabs"
+        "Help": "• Roman Urdu aur English dono mein natural baat-cheet aur sawalon ke jawab\n• Legal aur general topics par clear points aur amli qadam\n• Canvas mein Editor aur Live Preview tabs"
       };
 
       streamAssistantReply(current, { text: infoMap[optionName] || optionName });
@@ -1631,7 +1535,6 @@
         toggleSettingsMenu(e);
       } else if (e.key === "Escape") {
         closePopovers();
-        closeApiConfigModal();
       }
     });
 
@@ -1642,7 +1545,7 @@
 
     function updateBadgeText() {
       const prefs = getPrefs();
-      const langLabel = LANG_LABELS[prefs.lang || "auto"] || "All Languages + Roman";
+      const langLabel = LANG_LABELS[prefs.lang || QUARTZ_CODE_CONFIG.defaultLang || "auto"] || "All Languages + Roman";
       const modeMap = {
         search: "Search",
         studies: "Studies",
@@ -1914,10 +1817,10 @@
       const inp = document.getElementById("prompt-input");
       if (inp) {
         const placeholders = {
-          general: "Ask anything—general, legal, study, or casual chat...",
-          search: "Search topics, definitions, rules, or facts...",
-          studies: "Enter a study topic for structured notes & explanation...",
-          image: "Describe an image to create..."
+          general: "Roman Urdu ya English mein kuch bhi poochho ya baat karo...",
+          search: "Kisi topic, rule, ya concept ke baray mein search karo...",
+          studies: "Study topic likho (jaise SN2, oxiranes, thermodynamics)...",
+          image: "Tasveer ka description likho..."
         };
         inp.placeholder = placeholders[mode] || placeholders.general;
       }
@@ -1937,7 +1840,7 @@
       setMode("image");
       const inp = document.getElementById("prompt-input");
       if (inp) {
-        if (!inp.value.trim()) inp.placeholder = "Describe the image you want to create...";
+        if (!inp.value.trim()) inp.placeholder = "Tasveer ka description likho...";
         inp.focus();
       }
     }
@@ -1987,7 +1890,7 @@
         updateBadgeText();
         if (inp && userTopic) handleSend();
         else if (inp) {
-          inp.placeholder = "Enter a topic for Deep Research...";
+          inp.placeholder = "Deep research ke liye topic likho...";
           inp.focus();
         }
       } else if (toolType === "guided") {
@@ -1995,7 +1898,7 @@
         updateBadgeText();
         if (inp && userTopic) handleSend();
         else if (inp) {
-          inp.placeholder = "What concept should we learn step-by-step?";
+          inp.placeholder = "Kaunsa concept step-by-step samajhna hai?";
           inp.focus();
         }
       }
@@ -2207,7 +2110,21 @@
       return String(Number(stack[0].toFixed(10)));
     }
 
-    /* ================= BUILT-IN HUMAN CONVERSATION + LEGAL + KNOWLEDGE ENGINE ================= */
+    /* ================= NATURAL ROMAN URDU + CONVERSATION + LEGAL + KNOWLEDGE ENGINE ================= */
+    function normalizeRomanUrdu(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/\b(kia|kiya)\b/g, "kya")
+        .replace(/\b(nhi|ni|nahe)\b/g, "nahi")
+        .replace(/\b(kyu|q|kyun)\b/g, "kyun")
+        .replace(/\b(kaisy|kesy|kaise)\b/g, "kaise")
+        .replace(/\b(btao|bta|btado|bta do|bata)\b/g, "batao")
+        .replace(/\b(samjhao|samjha|smjhao)\b/g, "samjhao")
+        .replace(/\b(qanoon|kanoon|qanun)\b/g, "kanoon")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function detectScriptLanguage(text) {
       if (/[\u0600-\u06FF]/.test(text)) return "ur";
       if (/[\u0900-\u097F]/.test(text)) return "hi";
@@ -2218,132 +2135,25 @@
       return "latin";
     }
 
-    function isRomanUrduOrRomanEnglish(text) {
-      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|baray|bare|mein|may|kon|kaun|taaruf|intro|iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|faida|fayda|types|misal|misalen|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein|kanoon|qanoon|waqil|wakeel|case|court|adalat|contract|agreement|guzra|din|baat)\b/i.test(text);
+    function isRomanUrduQuery(text) {
+      const n = normalizeRomanUrdu(text);
+      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|batao|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|baray|bare|mein|may|kon|kaun|taaruf|intro|iske|is ke|iski|is ki|iska|is ka|uske|us ke|uski|us ki|uska|us ka|faida|fayda|misal|kanoon|waqil|wakeel|case|court|adalat|contract|haq|baat|din|guzra)\b/i.test(n);
     }
 
     function isIntroQuery(text) {
-      return /\b(introduce\s*yourself|introduce\s*your\s*self|who\s+are\s+you|what\s+are\s+you|tell\s+me\s+about\s+yourself|your\s+intro|your\s+introduction|apna\s+taaruf|taaruf\s+karwao|taaruf\s+karao|apna\s+intro|tum\s+kon\s+ho|tum\s+kaun\s+ho|ap\s+kon\s+hain|aap\s+kaun\s+hain|kon\s+ho\s+tum|kaun\s+ho\s+tum|khud\s+ka\s+taaruf|apne\s+baray\s+may\s+bata|apne\s+bare\s+mein\s+batao)\b/i.test(text)
+      const n = normalizeRomanUrdu(text);
+      return /\b(introduce\s*yourself|introduce\s*your\s*self|who\s+are\s+you|what\s+are\s+you|tell\s+me\s+about\s+yourself|your\s+intro|your\s+introduction|apna\s+taaruf|taaruf\s+karwao|taaruf\s+karao|apna\s+intro|tum\s+kon\s+ho|tum\s+kaun\s+ho|ap\s+kon\s+hain|aap\s+kaun\s+hain|kon\s+ho\s+tum|kaun\s+ho\s+tum|khud\s+ka\s+taaruf|apne\s+baray\s+may\s+batao|apne\s+bare\s+mein\s+batao)\b/i.test(n)
         || /تعارف|کون\s*ہو|آپ\s*کون\s*ہیں|اپنا\s*تعارف/i.test(text);
     }
 
     function isLegalQuery(text) {
-      return /\b(law|legal|lawyer|attorney|advocate|court|contract|agreement|liability|rights?|crime|criminal|civil|property|lease|tenant|landlord|copyright|trademark|patent|defamation|fraud|fir|bail|appeal|petition|statute|constitution|breach|kanoon|qanoon|adalat|wakeel|waqil|muqadma|zamanat|haqooq)\b/i.test(text);
-    }
-
-    function buildHumanConversationReply(query, targetLang) {
-      const q = query.trim().toLowerCase();
-      const roman = targetLang === "roman" || isRomanUrduOrRomanEnglish(query);
-
-      if (/^(hi|hello|hey|salam|assalam|aoa|yo|sup|good\s*(morning|afternoon|evening))\b/i.test(q) && q.length < 32) {
-        return roman
-          ? "Walaikum assalam / Hey! Bilkul theek hon, shukriya. Aaj kya chal raha hai aur kis cheez par baat karni hai ya koi sawal poochhna hai?"
-          : "Hey! Doing great, thanks for asking. What's on your mind today—anything you want to chat about, solve, or explore?";
-      }
-
-      if (/\b(kaisa\s+ha|kaisi\s+ha|kaisa\s+hai|kaisi\s+hai|how\s+are\s+you|how's\s+it\s+going|din\s+kaisa\s+guzra|kya\s+chal\s+raha)\b/i.test(q)) {
-        return roman
-          ? "Bas shukar hai, sab set chal raha hai. Main hamesha ready rehta hon baat-cheet aur kisi bhi sawal ke liye. Tum batao, aaj ka din kaisa raha aur abhi kya plan hai?"
-          : "All good on my end—ready whenever you are. How has your day been going, and what are you working on or thinking about right now?";
-      }
-
-      if (/\b(thori\s+normal\s+baat|normal\s+baat|baat\s+karo|chat\s+karo|boring|bore|stressed|thak|tired)\b/i.test(q)) {
-        return roman
-          ? "Bilkul yaar, aaram se baat karte hain. Kabhi kaam ya routine se banda thak jata hai to simple guftagu bhi kaam aati hai. Batao aaj koi dilchasp cheez hui ya bas time pass aur halka-phulka mood hai?"
-          : "Of course—let's keep it easy and natural. Sometimes a straightforward, relaxed conversation is all you need. Anything interesting happen today, or are you just unwinding?";
-      }
-
-      if (/\b(thanks|thank\s+you|shukriya|meharbani|jazakallah)\b/i.test(q) && q.length < 36) {
-        return roman
-          ? "Koi baat nahi yaar, khushi hui madad kar ke. Aur kuch poochhna ya discuss karna ho to bejhijhak batao."
-          : "Anytime! Glad I could help. Let me know if you want to dive deeper or ask something else.";
-      }
-
-      return null;
-    }
-
-    function buildConfidentLegalReply(query, targetLang) {
-      const q = query.trim().toLowerCase();
-      const roman = targetLang === "roman" || isRomanUrduOrRomanEnglish(query);
-
-      let domainTitle = "General Legal Guidance";
-      let corePoints = [];
-      let steps = [];
-
-      if (/\b(contract|agreement|breach|muahida|terms)\b/i.test(q)) {
-        domainTitle = "Contract & Breach Rights";
-        corePoints = [
-          "Jab koi party valid contract ya agreement ki sharton (terms) ko torthi hai, to doosri party ko breach of contract ka haq milta hai.",
-          "Aam taur par affected party nuqsan ka muawza (damages), contract khatam karne (termination), ya specific performance ki demand kar sakti hai."
-        ];
-        steps = [
-          "Written agreement, emails, payment receipts, aur chat/messages ko safe record mein rakhein.",
-          "Notice ya formal demand mein clear batayein ke kaunsi clause violate hui aur kya remedy chahiye.",
-          "Apne mulk/shehar ke local contract law ke mutabiq waqt par legal step lein."
-        ];
-      } else if (/\b(fir|bail|zamanat|police|arrest|criminal|crime|muqadma)\b/i.test(q)) {
-        domainTitle = "Criminal Procedure, FIR & Bail";
-        corePoints = [
-          "Criminal cases mein police investigation, FIR registration, aur court ki bail (zamanat) ke alag-alag marahil hotay hain.",
-          "Bailable aur non-bailable offences mein bail milne ka criteria mukhtalif hota hai—court offense ki noiyat, evidence, aur flight risk dekhti hai."
-        ];
-        steps = [
-          "Waqiye ki date, time, jagah, aur gawahon/sabooton ki clear timeline tayar rakhein.",
-          "Kisi bhi statement ya document par sign karne se pehle uski details achhi tarah samjhein.",
-          "Local criminal advocate se case ki exact sections ke mutabiq raye lein."
-        ];
-      } else if (/\b(rent|lease|tenant|landlord|property|kiraya|makan|zameen)\b/i.test(q)) {
-        domainTitle = "Property & Tenancy Rights";
-        corePoints = [
-          "Property aur kirayadari (tenancy) ke maamlat mein written agreement, ownership/title documents, aur notice period bohat ahem hotay hain.",
-          "Zaban-e-kalami baaton ke bajaye written receipts, rent transfer record, aur legal notice ka record hamesha mazboot rakha jata hai."
-        ];
-        steps = [
-          "Lease/rental agreement ya property papers mein notice period aur deposit terms check karein.",
-          "Har payment ka proof (bank transfer, receipt, ya digital record) mehfooz rakhein."
-        ];
-      } else {
-        domainTitle = "Legal Concept & Practical Approach";
-        corePoints = [
-          "Har legal maamle mein do cheezein sabse ahem hoti hain: applicable law/rule kya kehta hai aur aapke paas kya documentary/factual proof hai.",
-          "Qanooni maslon mein jaldbazi ya emotion ke bajaye clear facts, dates, aur written record par kaam karna hamesha faida mand rehta hai."
-        ];
-        steps = [
-          "Apna poora scenario clear dates aur facts ke saath likhein taake exact issue samajh aaye.",
-          "Relevant documents, agreements, ya notices ikhattay karein aur local legal expert se verify karwayein."
-        ];
-      }
-
-      if (roman) {
-        return [
-          `⚖️ ${domainTitle}`,
-          "",
-          "Seedhi aur clear baat:",
-          ...corePoints.map((p) => `• ${p}`),
-          "",
-          "Amli qadam (Practical Steps):",
-          ...steps.map((s, i) => `${i + 1}. ${s}`),
-          "",
-          "Note: Yeh general legal maloomat hai; apne exact case aur local qanoon ke mutabiq licensed wakeel se mashwara zaroor karein."
-        ].join("\n");
-      }
-
-      return [
-        `⚖️ ${domainTitle}`,
-        "",
-        "Key Legal Points:",
-        ...corePoints.map((p) => `• ${p}`),
-        "",
-        "Practical Next Steps:",
-        ...steps.map((s, i) => `${i + 1}. ${s}`),
-        "",
-        "Note: This is general legal information, not formal legal representation—consult a qualified lawyer in your jurisdiction for advice on your specific situation."
-      ].join("\n");
+      const n = normalizeRomanUrdu(text);
+      return /\b(law|legal|lawyer|attorney|advocate|court|contract|agreement|liability|rights?|crime|criminal|civil|property|lease|tenant|landlord|copyright|trademark|patent|defamation|fraud|fir|bail|appeal|petition|statute|constitution|breach|kanoon|adalat|wakeel|waqil|muqadma|zamanat|haqooq)\b/i.test(n);
     }
 
     function resolveTargetLanguage(query, fallbackTopic = "") {
       const prefs = getPrefs();
-      const lower = query.toLowerCase();
+      const lower = normalizeRomanUrdu(query);
 
       if (/\b(in\s+roman\s*english|roman\s*english\s*mein|in\s+roman\s*urdu|roman\s*urdu\s*mein)\b/i.test(lower)) return "roman";
       if (/\b(in\s+urdu|urdu\s*mein)\b/i.test(lower)) return "ur";
@@ -2362,12 +2172,72 @@
       if (/\b(in\s+english|english\s*mein)\b/i.test(lower)) return "en";
 
       if (prefs.lang && prefs.lang !== "auto") return prefs.lang;
+      if (QUARTZ_CODE_CONFIG.defaultLang && QUARTZ_CODE_CONFIG.defaultLang !== "auto") {
+        return QUARTZ_CODE_CONFIG.defaultLang;
+      }
 
       const script = detectScriptLanguage(query);
       if (script !== "latin") return script;
-      if (isRomanUrduOrRomanEnglish(query)) return "roman";
-      if (isPersonalIntelligenceEnabled() && fallbackTopic && isRomanUrduOrRomanEnglish(fallbackTopic)) return "roman";
+      if (isRomanUrduQuery(query)) return "roman";
+      if (isPersonalIntelligenceEnabled() && fallbackTopic && isRomanUrduQuery(fallbackTopic)) return "roman";
       return "en";
+    }
+
+    function buildNaturalRomanUrduReply(rawQuery, currentChat) {
+      const q = normalizeRomanUrdu(rawQuery);
+      const prevTopic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
+
+      if (isIntroQuery(q)) {
+        return "Main Quartz hon, aur mujhe Subhan ne banaya hai. Main aapke sawalon ka jawab dene, cheezein samjhane, aur aam baat-cheet ke liye har waqt maujood hon.";
+      }
+
+      if (/^(assalam|salam|aoa|hi|hello|hey)\b/.test(q) && q.length < 35) {
+        return "Walaikum assalam! Main bilkul theek hon, shukriya. Aap batao, aaj kya chal raha hai aur kis baat par guftagu karni hai?";
+      }
+
+      if (/\b(din kaisa guzra|kaisa guzra|kya chal raha|kaisa ha|kaisi ha|kaisa hai|how are you)\b/.test(q)) {
+        return "Mera din to acha guzar raha hai—bas aap jaise logon se baat aur sawalon ke jawab. Aap sunao, aaj aapka din kaisa raha aur abhi kya plan hai?";
+      }
+
+      if (/\b(normal baat|baat karo|chat karo|thori baat|bore|boring|thak|tired|stressed)\b/.test(q)) {
+        return "Bilkul yaar, aaram se baat karte hain. Kabhi kisi serious topic ke bajaye simple aur halka-phulka guftagu bhi achi lagti hai. Batao aaj koi nayi baat hui ya bas relax kar rahe ho?";
+      }
+
+      if (/\b(thanks|thank you|shukriya|meharbani|jazakallah)\b/.test(q) && q.length < 36) {
+        return "Koi baat nahi yaar, khushi hui madad kar ke. Aur kuch poochhna ya baat karni ho to bejhijhak batao.";
+      }
+
+      if (isLegalQuery(q)) {
+        if (/\b(contract|agreement|breach|muahida|shart)\b/.test(q)) {
+          return [
+            "Contract ya agreement ki sharton ka breach hone par seedha asar yeh hota hai ke jis party ka nuqsan hua ho, usay apna haq claim karne ka mauqa milta hai.",
+            "• Sabse pehle agreement, payment receipts, aur messages/emails ka record mehfooz rakhein.",
+            "• Jis shart ki khilaf-warzi hui hai, usay clear likh kar notice ya demand samne rakhein.",
+            "• Apne area ke kanoon aur exact kaghzat ke mutabiq kisi wakeel se mashwara zaroor karein (yeh sirf aam maloomat hai)."
+          ].join("\n");
+        }
+
+        if (/\b(fir|bail|zamanat|police|arrest|muqadma|case)\b/.test(q)) {
+          return [
+            "Police, FIR, ya bail (zamanat) ke maamle mein waqt aur sahi record bohat ahem hote hain.",
+            "• Waqiye ki date, time, jagah, aur gawahon/sabooton ki clear tafseel likh kar rakhein.",
+            "• Kisi bhi kaghzat ya bayan par dastkhat karne se pehle usay achhi tarah parh aur samajh lein.",
+            "• Case ki exact sections ke hisab se local wakeel se rabta karein (yeh sirf general maloomat hai)."
+          ].join("\n");
+        }
+
+        return [
+          "Kanooni maslon mein do cheezein sabse zaroori hoti hain: mutalqa kanoon kya kehta hai aur aapke paas kya saboot ya kaghzat hain.",
+          "• Apni situation ki clear dates aur facts likhein taake baat uljhay nahi.",
+          "• Agreements, notices, ya messages sambhal kar rakhein aur local wakeel se raye lein (yeh sirf aam maloomat hai)."
+        ].join("\n");
+      }
+
+      if (/\b(iske|is ke|iski|is ki|iska|is ka|aur batao|aur btao|types|misal|faida|fayda)\b/.test(q) && prevTopic) {
+        return `"${prevTopic}" ke baray mein aap kaunsa hissa samajhna chahte hain—iski basic definition, kaam karne ka tareeqa, ya practical misal?`;
+      }
+
+      return null;
     }
 
     function extractTopicFromQuery(raw) {
@@ -2384,11 +2254,11 @@
     function isFollowUpQuery(query, currentChat) {
       if (!isPersonalIntelligenceEnabled()) return false;
       if (!currentChat || !currentChat.activeTopic) return false;
-      const q = query.trim().toLowerCase();
-      if (/^(iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|is\s*say|is\s*se|is\s*pe|is\s*par|its|their|more|examples?|types?|branches?|benefits?|uses?|why|how)\b/i.test(q)) {
+      const q = normalizeRomanUrdu(query);
+      if (/^(iske|is ke|iski|is ki|iska|is ka|uske|us ke|uski|us ki|uska|us ka|is say|is se|is pe|is par|its|their|more|examples?|types?|branches?|benefits?|uses?|why|how)\b/i.test(q)) {
         return true;
       }
-      if (/\b(iske|is\s*ke|iski|is\s*ki|iska|is\s*ka|uske|us\s*ke|uski|us\s*ki|uska|us\s*ka|isi\s*kay|isi\s*ke|isi\s*ka|isi\s*ki|is\s*topic|aur\s+batao|aur\s+bata|types\s+batao|branches\s+batao|faide\s+batao|fayde\s+batao|examples\s+do|misalen\s+do)\b/i.test(q)) {
+      if (/\b(iske|is ke|iski|is ki|iska|is ka|uske|us ke|uski|us ki|uska|us ka|isi kay|isi ke|isi ka|isi ki|is topic|aur batao|types batao|branches batao|faide batao|fayde batao|examples do|misalen do)\b/i.test(q)) {
         return true;
       }
       return false;
@@ -2400,12 +2270,12 @@
         return { searchQuery: query, isFollowUp: false, topic };
       }
 
-      const qLower = query.toLowerCase();
+      const qLower = normalizeRomanUrdu(query);
       let suffix = query;
       if (/type|branch|qisam|aqsam/i.test(qLower)) suffix = `${topic} branches and types`;
       else if (/faida|fayda|benefit|advantage|importance|use/i.test(qLower)) suffix = `${topic} importance and applications`;
       else if (/example|misal/i.test(qLower)) suffix = `${topic} examples`;
-      else if (/aur|more|detail|samjhao|bata/i.test(qLower)) suffix = `${topic} overview`;
+      else if (/aur|more|detail|samjhao|batao/i.test(qLower)) suffix = `${topic} overview`;
       else suffix = `${topic} ${query}`;
 
       return { searchQuery: suffix, isFollowUp: true, topic };
@@ -2434,21 +2304,6 @@
         }
       } catch {}
       return text;
-    }
-
-    function toRomanEnglishStyle(englishText, topic = "") {
-      let out = englishText
-        .replace(/\bthe scientific study of\b/gi, "ka scientific mutalia")
-        .replace(/\bis the\b/gi, "ek")
-        .replace(/\bis a\b/gi, "ek")
-        .replace(/\bis an\b/gi, "ek")
-        .replace(/\band\b/gi, "aur")
-        .replace(/\bthrough\b/gi, "ke zariye")
-        .replace(/\bmatter\b/gi, "maadda (matter)");
-      if (topic) {
-        out = `${topic.toUpperCase()} — ${out}`;
-      }
-      return out;
     }
 
     function formatByDepthAndMode(rawText, title = "", relatedTitles = []) {
@@ -2508,7 +2363,7 @@
     function analyzeAttachedTextFile(fileName, fileText, userQuestion) {
       const lines = fileText.split(/\r?\n/);
       const words = fileText.trim().split(/\s+/).filter(Boolean);
-      const q = userQuestion.toLowerCase();
+      const q = normalizeRomanUrdu(userQuestion);
 
       const keywords = extractTopicFromQuery(userQuestion)
         .toLowerCase()
@@ -2529,8 +2384,8 @@
     }
 
     async function getIntroReply(targetLang) {
-      const romanIntro = "May ak model hon jo ap kay har time available ho aur mujhy Subhan nay banaya ha.";
-      const englishIntro = "I am a model that is available for you at all times, and Subhan created me.";
+      const romanIntro = "Main Quartz hon, aur mujhe Subhan ne banaya hai. Main aapke sawalon ka jawab dene, samjhane, aur baat-cheet ke liye har waqt maujood hon.";
+      const englishIntro = "I am Quartz, created by Subhan, available to help you with questions, explanations, and everyday conversation.";
 
       if (targetLang === "en") return englishIntro;
       if (targetLang === "roman" || targetLang === "auto" || !targetLang) return romanIntro;
@@ -2572,14 +2427,15 @@
 
     async function fetchDirectAnswer(query, currentChat) {
       const trimmed = query.trim();
-      const prefs = getPrefs();
-      const customProxy = sanitizeUrl(prefs.proxyEndpoint || "");
+      const customProxy = sanitizeUrl(QUARTZ_CODE_CONFIG.proxyUrl || "");
 
       if (customProxy) {
         try {
-          return await queryCustomChatEndpoint(customProxy, trimmed, currentChat);
+          const proxyRes = await queryCustomChatEndpoint(customProxy, trimmed, currentChat);
+          if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = extractTopicFromQuery(trimmed);
+          return proxyRes;
         } catch {
-          showToast("Custom endpoint unreachable, using built-in engine");
+          showToast("Proxy endpoint unreachable, using built-in engine");
         }
       }
 
@@ -2599,17 +2455,19 @@
         return { text: introText, sourceUrl: "" };
       }
 
-      if (prevTopic === "Quartz AI model created by Subhan" && /\b(subhan|banaya|creator|available|time|kab|kon|kaun)\b/i.test(trimmed)) {
+      if (prevTopic === "Quartz AI model created by Subhan" && /\b(subhan|banaya|creator|available|time|kab|kon|kaun)\b/i.test(normalizeRomanUrdu(trimmed))) {
         return {
-          text: "Mujhy Subhan nay banaya ha aur may ap kay har time available hon taake apke sawalon ka jawab de sakon.",
+          text: "Mujhe Subhan ne banaya hai aur main aapke sawalon ke jawab aur baat-cheet ke liye har waqt maujood hon.",
           sourceUrl: ""
         };
       }
 
-      const convoReply = buildHumanConversationReply(trimmed, targetLang);
-      if (convoReply) {
-        if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = "Casual conversation";
-        return { text: convoReply, sourceUrl: "" };
+      const naturalRoman = buildNaturalRomanUrduReply(trimmed, currentChat);
+      if (naturalRoman) {
+        if (currentChat && isPersonalIntelligenceEnabled() && !isFollowUpQuery(trimmed, currentChat)) {
+          currentChat.activeTopic = isLegalQuery(trimmed) ? extractTopicFromQuery(trimmed) : currentChat.activeTopic;
+        }
+        return { text: naturalRoman, sourceUrl: "" };
       }
 
       const mathResult = evaluateMathExpression(trimmed);
@@ -2687,16 +2545,9 @@
         }
       }
 
-      if (isLegalQuery(trimmed)) {
-        const legalBlock = buildConfidentLegalReply(trimmed, targetLang);
-        if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = extractTopicFromQuery(trimmed);
-        const combined = answerText ? `${legalBlock}\n\nReference Context:\n${formatByDepthAndMode(answerText, resolvedTitle, relatedTitles)}` : legalBlock;
-        return { text: combined, sourceUrl };
-      }
-
       const lastReply = getLastAssistantText(currentChat);
       if (!answerText && lastReply && ctx.isFollowUp) {
-        answerText = `${prevTopic} ke mutabiq pichhla jawab: ${lastReply}`;
+        answerText = `"${prevTopic}" ke baray mein pichhla jawab: ${lastReply}`;
       }
 
       if (!answerText) {
@@ -2704,8 +2555,8 @@
         if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = topicClean;
         return {
           text: targetLang === "roman"
-            ? `${topicClean || trimmed} ke baray mein seedhi baat yeh hai ke yeh ek ahem topic hai. Agar aap iska koi khas pehlu (definition, kaam karne ka tareeqa, ya practical example) poochhna chahte hain to clear batao, main detail mein samjha deta hon.`
-            : `Regarding "${topicClean || trimmed}": share the specific angle, situation, or detail you want to focus on, and I'll break it down clearly and directly.`,
+            ? `"${topicClean || trimmed}" ke baray mein aap kya khas jaanna chahte hain—definition, tareeqa, ya misal? Clear batao to main seedha samjha deta hon.`
+            : `What specific part of "${topicClean || trimmed}" do you want to explore—definition, how it works, or examples?`,
           sourceUrl: ""
         };
       }
@@ -2720,9 +2571,7 @@
 
       answerText = formatByDepthAndMode(answerText, resolvedTitle, relatedTitles);
 
-      if (targetLang === "roman") {
-        answerText = toRomanEnglishStyle(answerText, ctx.isFollowUp ? prevTopic : "");
-      } else if (targetLang !== "en" && fetchedFromLang === "en") {
+      if (targetLang !== "en" && targetLang !== "roman" && fetchedFromLang === "en") {
         const destCode = LANG_CODES_FOR_API[targetLang];
         if (destCode) {
           answerText = await translateTextViaMyMemory(answerText, "en", destCode);
@@ -2802,7 +2651,7 @@
 
       ctx.fillStyle = "#A9B4C7";
       ctx.font = "400 13px Inter, sans-serif";
-      ctx.fillText("Quartz Built-in Visual Card • Add a custom image endpoint in Settings for external renders.", 400, 228);
+      ctx.fillText("Quartz Built-in Visual Card", 400, 228);
 
       if (showWatermark) {
         ctx.fillStyle = "rgba(243, 246, 250, 0.58)";
@@ -2817,7 +2666,7 @@
 
     async function requestImageGeneration(promptText) {
       const prefs = getPrefs();
-      const endpoint = sanitizeUrl(prefs.imageEndpoint || prefs.proxyEndpoint || "");
+      const endpoint = sanitizeUrl(QUARTZ_CODE_CONFIG.imageEndpoint || QUARTZ_CODE_CONFIG.proxyUrl || "");
       if (!endpoint) {
         return {
           imageUrl: buildNoticeDataUrl(promptText),
@@ -2873,7 +2722,7 @@
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Ready Out of the Box • General, Legal &amp; Natural Chat</span>
+            <span>Roman Urdu &amp; English • Legal, General &amp; Natural Chat</span>
             <div class="limit-actions">
               <button class="limit-link-btn" onclick="triggerSearchMode()">Search</button>
               <button class="limit-upgrade-pill" id="composer-speed-pill" onclick="cycleSpeedMode()">${escapeHtml(speedLabel)}</button>
@@ -2881,7 +2730,7 @@
           </div>
           <div id="attach-bar" ${attachStyle}>${attachInner}</div>
           <div class="composer-body">
-            <textarea id="prompt-input" rows="1" placeholder="Ask anything—general, legal, study, or casual chat..."></textarea>
+            <textarea id="prompt-input" rows="1" placeholder="Roman Urdu ya English mein kuch bhi poochho ya baat karo..."></textarea>
             <div class="composer-footer">
               <div class="composer-left">
                 <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
@@ -2904,8 +2753,8 @@
                     <span class="plus-menu-left">
                       <span>✦</span>
                       <span class="plus-menu-text-stack">
-                        <span>Upgrade plan</span>
-                        <span class="plus-menu-sub">Limit resets at 4:10 AM</span>
+                        <span>Response depth</span>
+                        <span class="plus-menu-sub">Auto / Fast / Deep</span>
                       </span>
                     </span>
                   </button>
@@ -2913,7 +2762,7 @@
                   <div class="plus-divider"></div>
 
                   <button class="plus-menu-item" onclick="closePopovers(); triggerSearchMode();">
-                    <span class="plus-menu-left"><span>🔍</span><span>Search Google</span></span>
+                    <span class="plus-menu-left"><span>🔍</span><span>Search</span></span>
                   </button>
                   <button class="plus-menu-item" onclick="triggerImageMode()">
                     <span class="plus-menu-left"><span>🖼</span><span>Create image</span></span>
@@ -2948,7 +2797,7 @@
                         <span>✦</span>
                         <span class="plus-menu-text-stack">
                           <span>Personal Intelligence</span>
-                          <span class="plus-menu-sub">Labs</span>
+                          <span class="plus-menu-sub">Context Memory</span>
                         </span>
                       </span>
                       <span class="toggle-pill-switch ${piOn ? "on" : ""}" id="pi-toggle-switch">
@@ -3033,13 +2882,13 @@
         stage.innerHTML = `
           ${renderComposerCard(true)}
           <div class="starter-rows">
-            <button class="starter-row-btn" onclick="useStarter('general', 'kisi contract breach may kya legal rights hotay hain?')">
+            <button class="starter-row-btn" onclick="useStarter('general', 'contract breach ho jaye to kya kanooni haq hota hai?')">
               <span>⚖️</span>
-              <span>kisi contract breach may kya legal rights hotay hain?</span>
+              <span>contract breach ho jaye to kya kanooni haq hota hai?</span>
             </button>
-            <button class="starter-row-btn" onclick="useStarter('general', 'introduce yourself')">
+            <button class="starter-row-btn" onclick="useStarter('general', 'apna taaruf karwao')">
               <span>📖</span>
-              <span>introduce yourself</span>
+              <span>apna taaruf karwao</span>
             </button>
             <button class="starter-row-btn" onclick="useStarter('general', 'yar aaj ka din kaisa guzra? thori normal baat karo')">
               <span>💬</span>
