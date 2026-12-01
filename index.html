@@ -732,6 +732,7 @@
       color: var(--text-main);
       font-size: 14.5px;
       line-height: 1.68;
+      white-space: pre-wrap;
     }
 
     body.light-theme .ai-body {
@@ -765,46 +766,6 @@
 
     .source-link-chip:hover {
       background: rgba(37, 99, 235, 0.24);
-    }
-
-    .md-body p { margin-bottom: 8px; }
-    .md-body h3 { margin: 12px 0 6px; font-size: 16px; font-weight: 600; color: #93C5FD; }
-    .md-body code.inline-code {
-      background: var(--bg-card-elevated);
-      color: #93C5FD;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-family: 'Consolas', monospace;
-      font-size: 13px;
-    }
-    .code-wrap {
-      background: #0B0C10;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin: 10px 0;
-      overflow: hidden;
-    }
-    .code-header {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 12px;
-      background: #14161D;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-    }
-    .copy-code-btn {
-      background: none;
-      border: none;
-      color: #93C5FD;
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-    .code-wrap pre {
-      padding: 12px;
-      overflow-x: auto;
-      font-family: 'Consolas', monospace;
-      font-size: 13px;
-      color: #E5E7EB;
     }
 
     .popover-menu {
@@ -903,7 +864,7 @@
           <span class="drawer-only">New chat</span>
         </button>
 
-        <button class="rail-icon-btn" id="nav-search" onclick="triggerSearchMode()" title="Live search">
+        <button class="rail-icon-btn" id="nav-search" onclick="triggerSearchMode()" title="Search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -1005,7 +966,7 @@
     <main onclick="closePopovers()">
       <header class="stage-reveal stage-delay-1">
         <div class="header-left">
-          <span class="mode-pill" id="active-mode-badge">Auto + Search</span>
+          <span class="mode-pill" id="active-mode-badge">Auto</span>
         </div>
 
         <div class="header-right">
@@ -1028,8 +989,8 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v6_chats";
-    const PREFS_KEY = "quartz_v6_prefs";
+    const CHATS_KEY = "quartz_v7_chats";
+    const PREFS_KEY = "quartz_v7_prefs";
     const PROXY_ENDPOINT = "";
     const IMAGE_API_ENDPOINT = "";
 
@@ -1099,13 +1060,13 @@
       if (!current) return;
 
       const infoMap = {
-        "Keyboard shortcuts": "## Keyboard shortcuts\n\n* **Enter:** Send prompt / Search\n* **Shift + Enter:** New line\n* **Ctrl + /:** Open or close Settings menu",
-        "Help": "## Help\n\n* Quartz uses **Wikipedia + DuckDuckGo** live search plus built-in study, code, and planning brain.\n* Click **Search** on the left rail to run a search right away."
+        "Keyboard shortcuts": "Enter: Send\nShift + Enter: New line\nCtrl + /: Settings",
+        "Help": "Ask any direct question or search a topic."
       };
 
       current.messages.push({
         role: "ai",
-        text: infoMap[optionName] || `## ${optionName}\n\n* Option opened.`
+        text: infoMap[optionName] || optionName
       });
       saveChats();
       renderActiveChat();
@@ -1119,13 +1080,13 @@
     });
 
     function toggleDrawer() {
-      closeAllPopovers();
+      closePopovers();
       document.getElementById("sidebar").classList.toggle("expanded");
     }
 
     function updateBadgeText() {
       const modeTag = currentMode === "search" ? "Search" : currentMode === "studies" ? "Studies" : currentMode === "image" ? "Images" : speedLabel;
-      document.getElementById("active-mode-badge").innerText = `${modeTag} • Live Search Ready`;
+      document.getElementById("active-mode-badge").innerText = modeTag;
     }
 
     function cycleSpeedMode() {
@@ -1237,7 +1198,6 @@
       setMode("search");
       const inp = document.getElementById("prompt-input");
       if (inp) {
-        inp.placeholder = "Search anything (e.g. Hantzsch-Widman nomenclature, SN2 reaction, GitHub Pages)...";
         inp.focus();
         if (inp.value.trim()) handleSend();
       }
@@ -1316,158 +1276,68 @@
       recognition.start();
     }
 
-    /* ================= LIVE SEARCH ENGINE (WIKIPEDIA + DUCKDUCKGO) ================= */
-    async function liveSearchWeb(query) {
-      const cleanQ = query.replace(/^(search|find|what is|who is|explain|batao|bata)\s+/i, "").trim() || query.trim();
-      let summary = "";
-      let title = cleanQ;
-      let sourceUrl = "";
-      let relatedItems = [];
-
-      // 1. Try Wikipedia Summary & Search
+    /* ================= DIRECT ANSWER ENGINE (ONLY WHAT WAS ASKED) ================= */
+    function evaluateMathExpression(raw) {
+      const cleaned = raw.trim();
+      if (!/^[0-9+\-*/().%^ ]+$/.test(cleaned) || !/[0-9]/.test(cleaned) || !/[+\-*/%]/.test(cleaned)) {
+        return null;
+      }
+      const expr = cleaned.replace(/\^/g, "**");
       try {
-        const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(cleanQ)}&limit=4&namespace=0&format=json&origin=*`;
+        const result = Function(`"use strict"; return (${expr});`)();
+        if (typeof result === "number" && Number.isFinite(result)) {
+          return String(result);
+        }
+      } catch {}
+      return null;
+    }
+
+    async function fetchDirectAnswer(query) {
+      const trimmed = query.trim();
+
+      const mathResult = evaluateMathExpression(trimmed);
+      if (mathResult !== null) {
+        return { text: mathResult, sourceUrl: "" };
+      }
+
+      const cleanQ = trimmed
+        .replace(/^(search|find|what is|who is|define|explain|batao|bata)\s+/i, "")
+        .trim() || trimmed;
+
+      try {
+        const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(cleanQ)}&limit=1&namespace=0&format=json&origin=*`;
         const wsRes = await fetch(wikiSearchUrl);
         const wsData = await wsRes.json();
         const bestTitle = (wsData && wsData[1] && wsData[1][0]) ? wsData[1][0] : cleanQ;
         const bestUrl = (wsData && wsData[3] && wsData[3][0]) ? wsData[3][0] : "";
-
-        if (wsData && Array.isArray(wsData[1])) {
-          for (let i = 1; i < wsData[1].length; i++) {
-            if (wsData[1][i] && wsData[3][i]) {
-              relatedItems.push({ title: wsData[1][i], url: wsData[3][i] });
-            }
-          }
-        }
 
         const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
         const sRes = await fetch(sumUrl);
         if (sRes.ok) {
           const sData = await sRes.json();
           if (sData.extract) {
-            title = sData.title || bestTitle;
-            summary = sData.extract;
-            sourceUrl = sData.content_urls?.desktop?.page || bestUrl || "";
+            return {
+              text: sData.extract,
+              sourceUrl: sData.content_urls?.desktop?.page || bestUrl || ""
+            };
           }
         }
       } catch {}
 
-      // 2. Fallback / supplement via DuckDuckGo Instant Answer API
-      if (!summary) {
-        try {
-          const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQ)}&format=json&no_html=1&skip_disambig=1`;
-          const dRes = await fetch(ddgUrl);
-          const dData = await dRes.json();
-          if (dData.AbstractText) {
-            title = dData.Heading || cleanQ;
-            summary = dData.AbstractText;
-            sourceUrl = dData.AbstractURL || "";
-          } else if (Array.isArray(dData.RelatedTopics) && dData.RelatedTopics.length > 0) {
-            const firstTopic = dData.RelatedTopics.find((t) => t.Text);
-            if (firstTopic) {
-              summary = firstTopic.Text;
-              sourceUrl = firstTopic.FirstURL || "";
-            }
-          }
-        } catch {}
-      }
-
-      return { query: cleanQ, title, summary, sourceUrl, relatedItems };
-    }
-
-    /* ================= QUARTZ BUILT-IN BRAIN (CHEMISTRY, CODE, ROUTINE, MATH) ================= */
-    function evaluateMathExpression(raw) {
-      const expr = raw.replace(/[^0-9+\-*/().%^ ]/g, "").replace(/\^/g, "**").trim();
-      if (!expr || !/[0-9]/.test(expr) || !/[+\-*/%]/.test(expr)) return null;
       try {
-        const result = Function(`"use strict"; return (${expr});`)();
-        if (typeof result === "number" && Number.isFinite(result)) return result;
-      } catch {}
-      return null;
-    }
-
-    function buildSmartBrainReply(promptText, mode, fileName, fileText, searchResult) {
-      const clean = promptText.trim();
-      const lower = clean.toLowerCase();
-
-      const filePart = fileName
-        ? `\n\n### Imported File: ${fileName}\n` + (fileText ? `\`\`\`text\n${fileText.slice(0, 700)}\n\`\`\`` : `* Attachment included.`)
-        : "";
-
-      const mathAns = evaluateMathExpression(clean);
-      const mathBlock = mathAns !== null ? `\n\n### Quick Calculation\n* **Result:** \`${mathAns}\`` : "";
-
-      let searchBlock = "";
-      if (searchResult && searchResult.summary) {
-        searchBlock =
-          `### Search Findings: ${searchResult.title}\n` +
-          `${searchResult.summary}\n`;
-        if (searchResult.relatedItems && searchResult.relatedItems.length > 0) {
-          searchBlock += `\n### Related Topics\n` +
-            searchResult.relatedItems.slice(0, 3).map((r) => `* ${r.title}`).join("\n") + "\n";
+        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQ)}&format=json&no_html=1&skip_disambig=1`;
+        const dRes = await fetch(ddgUrl);
+        const dData = await dRes.json();
+        if (dData.AbstractText) {
+          return { text: dData.AbstractText, sourceUrl: dData.AbstractURL || "" };
         }
-      } else if (searchResult && !searchResult.summary) {
-        searchBlock =
-          `### Search Status\n` +
-          `* Direct web lookup didn't return a short summary for **"${searchResult.query}"** — generated structured guidance below.\n`;
-      }
+        if (Array.isArray(dData.RelatedTopics)) {
+          const first = dData.RelatedTopics.find((t) => t.Text);
+          if (first) return { text: first.Text, sourceUrl: first.FirstURL || "" };
+        }
+      } catch {}
 
-      if (mode === "studies" || /hantzsch|widman|oxirane|aziridine|thiirane|imidazole|benzoxazole|benzothiazole|mechanism|sn1|sn2|e1|e2|march|heterocyclic|organic chemistry/i.test(lower)) {
-        return (
-          `## Study & Concept Breakdown: ${clean}${mathBlock}\n\n` +
-          `${searchBlock}` +
-          `### Core Study Notes\n` +
-          `* **Definition & Structure:** Identify the functional group, ring size, heteroatoms, and electronic nature first.\n` +
-          `* **Mechanism / Rule:** Trace nucleophile/electrophile attack, stereochemistry (retention/inversion/ring-opening), and transition state stability.\n` +
-          `* **Exam Checkpoints:** Watch out for regioselectivity, leaving group ability, and nomenclature numbering priority.${filePart}`
-        );
-      }
-
-      if (/workout|gym|calorie|weight loss|split|muscle|protein|routine|checklist/i.test(lower)) {
-        return (
-          `## Structured Plan: ${clean}${mathBlock}\n\n` +
-          `${searchBlock}` +
-          `### Actionable Breakdown\n` +
-          `* **Consistency First:** Keep a steady weekly split and sustainable daily calorie deficit rather than extreme crash changes.\n` +
-          `* **Execution:** Pair compound movements or core tasks with clear daily targets and rest/recovery windows.\n` +
-          `* **Weekly Review:** Track progress every 7 days and adjust volume or workload gradually.${filePart}`
-        );
-      }
-
-      return (
-        `## ${clean}${mathBlock}\n\n` +
-        `${searchBlock}` +
-        `### Key Takeaways\n` +
-        `* **Direct Answer:** ${searchResult?.summary ? searchResult.summary.split(". ")[0] + "." : `Focused breakdown for **${clean}**.`}\n` +
-        `* **Next Step:** Ask for a deeper step-by-step explanation, code example, or switch to **Studies** / **Images** mode.${filePart}`
-      );
-    }
-
-    function formatMarkdown(raw) {
-      let escaped = raw
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-
-      escaped = escaped.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
-        const label = lang || "code";
-        return `<div class="code-wrap"><div class="code-header"><span>${label}</span><button class="copy-code-btn" onclick="copyCodeBlock(this)">Copy</button></div><pre>${code}</pre></div>`;
-      });
-
-      escaped = escaped.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-      escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      escaped = escaped.replace(/^### (.*)$/gm, '<h3>$1</h3>');
-      escaped = escaped.replace(/^## (.*)$/gm, '<h3 style="font-size:18px;margin-top:2px;">$1</h3>');
-      escaped = escaped.replace(/^\* (.*)$/gm, '• $1');
-      escaped = escaped.replace(/\n/g, '<br>');
-      return `<div class="md-body">${escaped}</div>`;
-    }
-
-    function copyCodeBlock(btn) {
-      const pre = btn.closest(".code-wrap").querySelector("pre");
-      navigator.clipboard.writeText(pre.innerText);
-      btn.innerText = "Copied";
-      setTimeout(() => { btn.innerText = "Copy"; }, 1500);
+      return { text: "No direct result found for that query.", sourceUrl: "" };
     }
 
     function buildNoticeDataUrl(labelText) {
@@ -1498,7 +1368,7 @@
       if (!endpoint) {
         return {
           imageUrl: buildNoticeDataUrl(promptText),
-          note: "Set `IMAGE_API_ENDPOINT` or `PROXY_ENDPOINT` to connect an external image endpoint."
+          note: "Connect IMAGE_API_ENDPOINT or PROXY_ENDPOINT for image generation."
         };
       }
       const res = await fetch(endpoint, {
@@ -1510,7 +1380,7 @@
       const url = data?.imageUrl || data?.dataUrl || data?.url || null;
       return {
         imageUrl: url || buildNoticeDataUrl(promptText),
-        note: url ? null : "Endpoint did not return an image URL."
+        note: url ? null : "No image URL returned."
       };
     }
 
@@ -1524,15 +1394,11 @@
         ? `<div id="attach-bar" style="display:flex;"><span>${attachedFileName}</span><button class="clear-history-btn" style="color:var(--danger)" onclick="clearAttachment()">Remove ✕</button></div>`
         : `<div id="attach-bar"></div>`;
 
-      const placeholderText = currentMode === "search"
-        ? "Search topic, concept, or question..."
-        : "Type @ for connectors, skills and more";
-
       return `
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Ready • Live Search + Brain active</span>
+            <span>Ready • Direct answers only</span>
             <div class="limit-actions">
               <button class="limit-link-btn" onclick="triggerSearchMode()">Search</button>
               <button class="limit-upgrade-pill" onclick="cycleSpeedMode()">${speedLabel}</button>
@@ -1540,16 +1406,16 @@
           </div>
           ${attachHtml}
           <div class="composer-body">
-            <textarea id="prompt-input" rows="1" placeholder="${placeholderText}"></textarea>
+            <textarea id="prompt-input" rows="1" placeholder="Type @ for connectors, skills and more"></textarea>
             <div class="composer-footer">
               <div class="composer-left">
                 <input type="file" id="file-upload" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none" onchange="handleFileImport(event)" />
                 <button class="plus-sq-btn" onclick="togglePlusPopover(event)" title="Add file or mode">+</button>
                 <div class="popover-menu" id="plus-popover" onclick="event.stopPropagation()">
                   <button class="popover-item" onclick="triggerFileUpload()">📎 <span>Upload file</span></button>
-                  <button class="popover-item" onclick="closePopovers(); setMode('search');">🔍 <span>Live Search</span></button>
-                  <button class="popover-item" onclick="closePopovers(); setMode('studies');">🎓 <span>Studies mode</span></button>
-                  <button class="popover-item" onclick="closePopovers(); setMode('image');">🖼 <span>Images mode</span></button>
+                  <button class="popover-item" onclick="closePopovers(); setMode('search');">🔍 <span>Search</span></button>
+                  <button class="popover-item" onclick="closePopovers(); setMode('studies');">🎓 <span>Studies</span></button>
+                  <button class="popover-item" onclick="closePopovers(); setMode('image');">🖼 <span>Images</span></button>
                 </div>
               </div>
 
@@ -1565,7 +1431,7 @@
                     <line x1="12" y1="18" x2="12" y2="22"></line>
                   </svg>
                 </button>
-                <button class="send-sq-btn" id="send-btn" onclick="handleSend()" title="Send / Search">
+                <button class="send-sq-btn" id="send-btn" onclick="handleSend()" title="Send">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>
@@ -1588,17 +1454,17 @@
         stage.innerHTML = `
           ${renderComposerCard(true)}
           <div class="starter-rows">
-            <button class="starter-row-btn" onclick="useStarter('search', 'Hantzsch-Widman nomenclature rules')">
-              <span>🔍</span>
-              <span>Search Hantzsch-Widman nomenclature rules</span>
+            <button class="starter-row-btn" onclick="useStarter('search', 'Hantzsch-Widman nomenclature')">
+              <span>📎</span>
+              <span>Hantzsch-Widman nomenclature</span>
             </button>
-            <button class="starter-row-btn" onclick="useStarter('studies', 'Explain SN2 vs E2 reaction mechanisms')">
+            <button class="starter-row-btn" onclick="useStarter('search', 'SN2 reaction')">
               <span>📖</span>
-              <span>Explain SN2 vs E2 reaction mechanisms</span>
+              <span>SN2 reaction</span>
             </button>
-            <button class="starter-row-btn" onclick="useStarter('general', 'Build a weekly routine and study plan')">
+            <button class="starter-row-btn" onclick="useStarter('search', 'GitHub Pages')">
               <span>💬</span>
-              <span>Build a weekly routine and study plan</span>
+              <span>GitHub Pages</span>
             </button>
           </div>
         `;
@@ -1609,14 +1475,13 @@
             msgsHtml += `<div class="msg-row user"><div class="user-bubble">${escapeHtml(m.text || "")}${m.imageUrl ? `<img src="${m.imageUrl}" alt="Uploaded" />` : ""}</div></div>`;
           } else {
             const srcChip = m.sourceUrl
-              ? `<a class="source-link-chip" href="${m.sourceUrl}" target="_blank" rel="noopener noreferrer">🔗 View Source</a>`
+              ? `<a class="source-link-chip" href="${m.sourceUrl}" target="_blank" rel="noopener noreferrer">🔗 Source</a>`
               : "";
-            msgsHtml += `<div class="msg-row"><div class="ai-body">${m.text ? formatMarkdown(m.text) : ""}${m.imageUrl ? `<img src="${m.imageUrl}" alt="Generated" onerror="this.src=buildNoticeDataUrl('Quartz Image')" />` : ""}${srcChip}</div></div>`;
+            msgsHtml += `<div class="msg-row"><div class="ai-body">${escapeHtml(m.text || "")}${m.imageUrl ? `<img src="${m.imageUrl}" alt="Generated" onerror="this.src=buildNoticeDataUrl('Quartz Image')" />` : ""}${srcChip}</div></div>`;
           }
         });
         if (isThinking) {
-          const thinkMsg = currentMode === "search" ? "Searching & thinking..." : "Thinking...";
-          msgsHtml += `<div class="msg-row"><div class="ai-body" style="color:var(--text-secondary);">${thinkMsg}</div></div>`;
+          msgsHtml += `<div class="msg-row"><div class="ai-body" style="color:var(--text-secondary);">Searching...</div></div>`;
         }
         msgsHtml += `</div>`;
         stage.innerHTML = `${msgsHtml}${renderComposerCard(false)}`;
@@ -1640,7 +1505,7 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function useStarter(mode, text) {
@@ -1663,12 +1528,11 @@
       const current = chats.find((c) => c.id === activeChatId);
       if (!current) return;
 
-      const finalText = text || (attachedFileName ? `Imported: ${attachedFileName}` : "Analyze attachment");
+      const finalText = text || attachedFileName || "Attachment";
       if (current.title === "New chat") {
         current.title = finalText.slice(0, 30) + (finalText.length > 30 ? "..." : "");
       }
 
-      const savedFileName = attachedFileName;
       const savedFileText = attachedFileText;
       const userObj = { role: "user", text: finalText };
       if (attachedImageDataUrl) userObj.imageUrl = attachedImageDataUrl;
@@ -1684,21 +1548,27 @@
           const imgRes = await requestImageGeneration(finalText);
           current.messages.push({
             role: "ai",
-            text: imgRes.note ? `**${finalText}**\n\n${imgRes.note}` : `Here is the result for **${finalText}**:`,
+            text: imgRes.note || "",
             imageUrl: imgRes.imageUrl
           });
-        } else {
-          const searchRes = await liveSearchWeb(finalText);
-          const replyText = buildSmartBrainReply(finalText, currentMode, savedFileName, savedFileText, searchRes);
+        } else if (savedFileText) {
           current.messages.push({
             role: "ai",
-            text: replyText,
-            sourceUrl: searchRes?.sourceUrl || ""
+            text: savedFileText.slice(0, 2000)
+          });
+        } else {
+          const ans = await fetchDirectAnswer(finalText);
+          current.messages.push({
+            role: "ai",
+            text: ans.text,
+            sourceUrl: ans.sourceUrl || ""
           });
         }
       } catch {
-        const fallbackText = buildSmartBrainReply(finalText, currentMode, savedFileName, savedFileText, null);
-        current.messages.push({ role: "ai", text: fallbackText });
+        current.messages.push({
+          role: "ai",
+          text: "No direct result found for that query."
+        });
       }
 
       isThinking = false;
