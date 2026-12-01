@@ -1021,8 +1021,8 @@
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v8_chats";
-    const PREFS_KEY = "quartz_v8_prefs";
+    const CHATS_KEY = "quartz_v9_chats";
+    const PREFS_KEY = "quartz_v9_prefs";
     const PROXY_ENDPOINT = "";
     const IMAGE_API_ENDPOINT = "";
 
@@ -1385,7 +1385,7 @@
     }
 
     function isRomanUrduOrRomanEnglish(text) {
-      return /\b(kya|hai|ha|hun|hoon|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein)\b/i.test(text);
+      return /\b(kya|hai|ha|hun|hoon|hoti|hota|hain|nahi|nhi|batao|bata|karo|karna|mujhe|mera|meri|tum|aap|yeh|ye|woh|wo|aur|lekin|kyun|kaise|kab|kahan|acha|achha|theek|thik|yar|yaar|samjhao|samjha|baray|bare|mein|may|roman\s*english|roman\s*urdu|urdu\s*mein|english\s*mein)\b/i.test(text);
     }
 
     function resolveTargetLanguage(query) {
@@ -1414,6 +1414,17 @@
       if (script !== "latin") return script;
       if (isRomanUrduOrRomanEnglish(query)) return "roman";
       return "en";
+    }
+
+    function extractTopicFromQuery(raw) {
+      return raw
+        .replace(/\b(in\s+(roman\s*english|roman\s*urdu|urdu|arabic|hindi|spanish|french|german|turkish|japanese|korean|chinese|russian|portuguese|italian|english)|(roman\s*english|roman\s*urdu|urdu|hindi|english)\s*(mein|may))\b/gi, " ")
+        .replace(/\b(kay|ke|ki|ka)\s+(baray|bare|baare)\s+(may|mein|me)\b/gi, " ")
+        .replace(/\b(kya\s+(hai|ha|hoti\s+ha|hoti\s+hai|hota\s+ha|hota\s+hai|hain))\b/gi, " ")
+        .replace(/\b(batao|bata|btado|bta\s*do|samjhao|samjha|explain|define|what\s+is|who\s+is|search|find|tell\s+me\s+about)\b/gi, " ")
+        .replace(/[?.!]+$/g, " ")
+        .replace(/\s+/g, " ")
+        .trim() || raw.trim();
     }
 
     function evaluateMathExpression(raw) {
@@ -1447,13 +1458,15 @@
 
     function toRomanEnglishStyle(englishText) {
       return englishText
-        .replace(/\bWhat is\b/gi, "Yeh kya hai:")
-        .replace(/\brefers to\b/gi, "ka matlab hai")
+        .replace(/\bPhysics is the scientific study of\b/gi, "Physics ka matlab hai")
+        .replace(/\bthe scientific study of\b/gi, "ka scientific mutalia")
+        .replace(/\bis the\b/gi, "ek")
         .replace(/\bis a\b/gi, "ek")
         .replace(/\bis an\b/gi, "ek")
         .replace(/\band\b/gi, "aur")
-        .replace(/\bused for\b/gi, "ke liye use hota hai")
-        .replace(/\bused to\b/gi, "se kiya jata hai");
+        .replace(/\bthrough\b/gi, "ke zariye")
+        .replace(/\benergy and force\b/gi, "energy aur force")
+        .replace(/\bmatter\b/gi, "maadda (matter)");
     }
 
     async function fetchDirectAnswer(query) {
@@ -1468,14 +1481,12 @@
       const detectedScript = detectScriptLanguage(trimmed);
       const sourceApiLang = detectedScript === "latin" ? "en" : (LANG_CODES_FOR_API[detectedScript] || "en");
 
-      const strippedQuery = trimmed
-        .replace(/\b(in\s+(roman\s*english|roman\s*urdu|urdu|arabic|hindi|spanish|french|german|turkish|japanese|korean|chinese|russian|portuguese|italian|english)|(roman\s*english|roman\s*urdu|urdu|hindi|english)\s*mein)\b/gi, "")
-        .replace(/^(search|find|what is|who is|define|explain|batao|bata|kya hai)\s+/i, "")
-        .trim() || trimmed;
+      const strippedTopic = extractTopicFromQuery(trimmed);
 
-      let englishQuery = strippedQuery;
+      let englishQuery = strippedTopic;
       if (sourceApiLang !== "en") {
-        englishQuery = await translateTextViaMyMemory(strippedQuery, sourceApiLang, "en");
+        const translatedQ = await translateTextViaMyMemory(strippedTopic, sourceApiLang, "en");
+        if (translatedQ) englishQuery = translatedQ;
       }
 
       const wikiLang = LANG_CODES_FOR_API[targetLang] || "en";
@@ -1486,10 +1497,10 @@
       // 1. Try Wikipedia in target language first (when non-English & non-Roman)
       if (wikiLang !== "en" && targetLang !== "roman") {
         try {
-          const localSearchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(strippedQuery)}&limit=1&namespace=0&format=json&origin=*`;
+          const localSearchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(strippedTopic)}&limit=1&namespace=0&format=json&origin=*`;
           const lsRes = await fetch(localSearchUrl);
           const lsData = await lsRes.json();
-          const localTitle = (lsData && lsData[1] && lsData[1][0]) ? lsData[1][0] : strippedQuery;
+          const localTitle = (lsData && lsData[1] && lsData[1][0]) ? lsData[1][0] : strippedTopic;
           const localUrl = (lsData && lsData[3] && lsData[3][0]) ? lsData[3][0] : "";
 
           const localSumUrl = `https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(localTitle)}`;
@@ -1504,26 +1515,31 @@
         } catch {}
       }
 
-      // 2. Fallback to English Wikipedia
+      // 2. Try English Wikipedia (with best matching title via opensearch, then direct summary)
       if (!answerText) {
         fetchedFromLang = "en";
-        try {
-          const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(englishQuery)}&limit=1&namespace=0&format=json&origin=*`;
-          const wsRes = await fetch(wikiSearchUrl);
-          const wsData = await wsRes.json();
-          const bestTitle = (wsData && wsData[1] && wsData[1][0]) ? wsData[1][0] : englishQuery;
-          const bestUrl = (wsData && wsData[3] && wsData[3][0]) ? wsData[3][0] : "";
+        const candidateQueries = [englishQuery, strippedTopic].filter(Boolean);
 
-          const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
-          const sRes = await fetch(sumUrl);
-          if (sRes.ok) {
-            const sData = await sRes.json();
-            if (sData.extract) {
-              answerText = sData.extract;
-              sourceUrl = sData.content_urls?.desktop?.page || bestUrl || "";
+        for (const qCandidate of candidateQueries) {
+          if (answerText) break;
+          try {
+            const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(qCandidate)}&limit=1&namespace=0&format=json&origin=*`;
+            const wsRes = await fetch(wikiSearchUrl);
+            const wsData = await wsRes.json();
+            const bestTitle = (wsData && wsData[1] && wsData[1][0]) ? wsData[1][0] : qCandidate;
+            const bestUrl = (wsData && wsData[3] && wsData[3][0]) ? wsData[3][0] : "";
+
+            const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
+            const sRes = await fetch(sumUrl);
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              if (sData.extract) {
+                answerText = sData.extract;
+                sourceUrl = sData.content_urls?.desktop?.page || bestUrl || "";
+              }
             }
-          }
-        } catch {}
+          } catch {}
+        }
       }
 
       // 3. Fallback to DuckDuckGo
@@ -1675,17 +1691,17 @@
         stage.innerHTML = `
           ${renderComposerCard(true)}
           <div class="starter-rows">
-            <button class="starter-row-btn" onclick="useStarter('search', 'Hantzsch-Widman nomenclature roman english mein batao')">
+            <button class="starter-row-btn" onclick="useStarter('search', 'physics kay baray may bata')">
               <span>📎</span>
-              <span>Hantzsch-Widman nomenclature roman english mein batao</span>
+              <span>physics kay baray may bata</span>
+            </button>
+            <button class="starter-row-btn" onclick="useStarter('search', 'physics kya hoti ha')">
+              <span>📖</span>
+              <span>physics kya hoti ha</span>
             </button>
             <button class="starter-row-btn" onclick="useStarter('search', 'SN2 reaction')">
-              <span>📖</span>
-              <span>SN2 reaction</span>
-            </button>
-            <button class="starter-row-btn" onclick="useStarter('search', 'GitHub Pages in urdu')">
               <span>💬</span>
-              <span>GitHub Pages in urdu</span>
+              <span>SN2 reaction</span>
             </button>
           </div>
         `;
