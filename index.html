@@ -613,16 +613,16 @@
       min-width: 0;
     }
 
-    /* ================= CANVAS PANEL ================= */
+    /* ================= CANVAS PANEL + LIVE PREVIEW ================= */
     #canvas-drawer {
       display: none;
-      width: 420px;
-      max-width: 46vw;
+      width: 450px;
+      max-width: 48vw;
       border-left: 1px solid var(--border);
       background: var(--bg-rail);
       flex-direction: column;
       padding: 14px 16px;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
@@ -643,7 +643,33 @@
       gap: 8px;
     }
 
-    .canvas-actions { display: flex; align-items: center; gap: 6px; }
+    .canvas-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .canvas-tab-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .canvas-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .canvas-tab-btn.active {
+      background: var(--bg-active);
+      color: var(--bg-active-text);
+    }
 
     .canvas-mini-btn {
       background: var(--bg-card);
@@ -665,11 +691,20 @@
       border-radius: 12px;
       padding: 12px;
       color: var(--text-main);
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.6;
       resize: none;
       outline: none;
       max-height: none;
+      min-height: 220px;
+    }
+
+    #canvas-preview-frame {
+      flex: 1;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
       min-height: 220px;
     }
 
@@ -1297,7 +1332,7 @@
           <div class="center-stage" id="center-stage"></div>
         </div>
 
-        <!-- LIVE CANVAS PANEL -->
+        <!-- LIVE CANVAS PANEL WITH EDITOR & PREVIEW -->
         <section id="canvas-drawer" onclick="event.stopPropagation()">
           <div class="canvas-header">
             <div class="canvas-title">
@@ -1306,19 +1341,26 @@
             </div>
             <div class="canvas-actions">
               <button class="canvas-mini-btn" onclick="copyCanvasContent()">Copy</button>
-              <button class="canvas-mini-btn" onclick="downloadCanvasContent()">Save .txt</button>
+              <button class="canvas-mini-btn" onclick="downloadCanvasContent()">Save</button>
               <button class="canvas-mini-btn" onclick="toggleCanvasDrawer()">✕</button>
             </div>
           </div>
-          <textarea id="canvas-editor" placeholder="Draft notes, code, study outlines, or click 'Send to Canvas' on any reply..."></textarea>
+
+          <div class="canvas-tab-bar">
+            <button class="canvas-tab-btn active" id="canvas-tab-edit" onclick="switchCanvasTab('edit')">Editor</button>
+            <button class="canvas-tab-btn" id="canvas-tab-preview" onclick="switchCanvasTab('preview')">Live Preview</button>
+          </div>
+
+          <textarea id="canvas-editor" placeholder="Write notes, Markdown, or HTML/CSS/JS code, then switch to Live Preview..."></textarea>
+          <iframe id="canvas-preview-frame" title="Canvas Live Preview" sandbox="allow-scripts" style="display:none;"></iframe>
         </section>
       </div>
     </main>
   </div>
 
   <script>
-    const CHATS_KEY = "quartz_v14_chats";
-    const PREFS_KEY = "quartz_v14_prefs";
+    const CHATS_KEY = "quartz_v15_chats";
+    const PREFS_KEY = "quartz_v15_prefs";
 
     const LANG_LABELS = {
       auto: "All Languages + Roman",
@@ -1356,6 +1398,7 @@
     let attachedFileName = null;
     let attachedFileText = null;
     let moreToolsOpen = false;
+    let activeCanvasTab = "edit";
 
     /* ================= SECURITY & SANITIZATION HELPERS ================= */
     function escapeHtml(str) {
@@ -1505,6 +1548,7 @@
       const prefs = getPrefs();
       prefs.watermark = prefs.watermark === false ? true : false;
       savePrefs(prefs);
+      showToast(`Media watermark ${prefs.watermark ? "On" : "Off"}`);
     }
 
     function togglePersonalIntelligence(e) {
@@ -1571,7 +1615,7 @@
 
       const infoMap = {
         "Keyboard shortcuts": "Enter: Send message\nShift + Enter: New line\nCtrl + /: Toggle Settings",
-        "Help": "• General / Search / Deep Research: Factual answers + context memory\n• Studies / Guided Learning: Structured breakdown & step-by-step learning\n• Canvas: Live side workspace for notes & drafts\n• + Menu: Upload files, Drive/Photos picker, Create video/music prompts, Personal Intelligence toggle"
+        "Help": "• General / Search / Deep Research: Factual answers + context memory\n• Studies / Guided Learning: Structured breakdown & step-by-step learning\n• Canvas: Live Editor + Live HTML/JS Preview\n• + Menu: Upload files, Drive/Photos picker, Create video/music prompts, Personal Intelligence toggle"
       };
 
       streamAssistantReply(current, { text: infoMap[optionName] || optionName });
@@ -1624,7 +1668,42 @@
       showToast(`Response depth: ${speedLabel}`);
     }
 
-    /* ================= CANVAS WORKSPACE ================= */
+    /* ================= CANVAS WORKSPACE + LIVE PREVIEW ================= */
+    function switchCanvasTab(tabName) {
+      activeCanvasTab = tabName === "preview" ? "preview" : "edit";
+      const editBtn = document.getElementById("canvas-tab-edit");
+      const prevBtn = document.getElementById("canvas-tab-preview");
+      const editor = document.getElementById("canvas-editor");
+      const frame = document.getElementById("canvas-preview-frame");
+
+      if (editBtn) editBtn.classList.toggle("active", activeCanvasTab === "edit");
+      if (prevBtn) prevBtn.classList.toggle("active", activeCanvasTab === "preview");
+
+      if (activeCanvasTab === "preview") {
+        if (editor) editor.style.display = "none";
+        if (frame) {
+          frame.style.display = "block";
+          renderCanvasLivePreview(editor ? editor.value : "");
+        }
+      } else {
+        if (frame) frame.style.display = "none";
+        if (editor) editor.style.display = "block";
+      }
+    }
+
+    function renderCanvasLivePreview(rawContent) {
+      const frame = document.getElementById("canvas-preview-frame");
+      if (!frame) return;
+      const content = String(rawContent || "");
+      const looksLikeHtml = /<\s*(html|body|div|section|h[1-6]|p|canvas|svg|style|script|button)\b/i.test(content);
+
+      const srcDoc = looksLikeHtml
+        ? content
+        : `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:system-ui,-apple-system,sans-serif;padding:18px;color:#0f172a;background:#f8fafc;line-height:1.6;white-space:pre-wrap;}</style></head><body>${escapeHtml(content || "Nothing in Canvas yet.")}</body></html>`;
+
+      frame.srcdoc = srcDoc;
+    }
+
     function toggleCanvasDrawer(forceOpen = null) {
       const drawer = document.getElementById("canvas-drawer");
       if (!drawer) return;
@@ -1637,6 +1716,9 @@
           const lastAi = [...(current?.messages || [])].reverse().find((m) => m.role === "ai" && m.text);
           if (lastAi) ed.value = lastAi.text;
         }
+        if (activeCanvasTab === "preview" && ed) {
+          renderCanvasLivePreview(ed.value);
+        }
       }
     }
 
@@ -1647,7 +1729,10 @@
       toggleCanvasDrawer(true);
       const ed = document.getElementById("canvas-editor");
       if (ed) {
-        ed.value = ed.value.trim() ? `${ed.value.trim()}\n\n---\n\n${msg.text}` : msg.text;
+        ed.value = ed.value.trim() ? `${ed.value.trim()}\n\n${msg.text}` : msg.text;
+        if (activeCanvasTab === "preview") {
+          renderCanvasLivePreview(ed.value);
+        }
       }
       showToast("Sent to Canvas");
     }
@@ -1664,11 +1749,12 @@
         showToast("Canvas is empty");
         return;
       }
-      const blob = new Blob([ed.value], { type: "text/plain" });
+      const isHtml = /<\s*html\b/i.test(ed.value);
+      const blob = new Blob([ed.value], { type: isHtml ? "text/html" : "text/plain" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "quartz_canvas.txt";
+      a.download = isHtml ? "quartz_canvas.html" : "quartz_canvas.txt";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -1687,6 +1773,15 @@
     window.addEventListener("DOMContentLoaded", () => {
       syncPrefsUI();
       startFreshSessionSavingOldChats();
+
+      const canvasEd = document.getElementById("canvas-editor");
+      if (canvasEd) {
+        canvasEd.addEventListener("input", () => {
+          if (activeCanvasTab === "preview") {
+            renderCanvasLivePreview(canvasEd.value);
+          }
+        });
+      }
 
       setTimeout(() => {
         document.getElementById("welcome-splash").classList.add("fade-out");
@@ -1878,7 +1973,8 @@
         toggleCanvasDrawer(true);
         const ed = document.getElementById("canvas-editor");
         if (ed && userTopic) {
-          ed.value = ed.value.trim() ? `${ed.value.trim()}\n\n# ${userTopic}\n` : `# ${userTopic}\n\n`;
+          ed.value = ed.value.trim() ? `${ed.value.trim()}\n\n${userTopic}` : userTopic;
+          if (activeCanvasTab === "preview") renderCanvasLivePreview(ed.value);
         }
         showToast("Quartz Canvas opened");
       } else if (toolType === "research") {
@@ -2370,9 +2466,8 @@
       }
 
       if (currentMode === "video" || currentMode === "music") {
-        const modeToRestore = "general";
         const creativeText = buildCreativePromptResponse(currentMode, trimmed);
-        currentMode = modeToRestore;
+        currentMode = "general";
         updateBadgeText();
         return { text: creativeText, sourceUrl: "" };
       }
@@ -2500,6 +2595,51 @@
       return { text: answerText, sourceUrl };
     }
 
+    function applyWatermarkToImageUrl(imgSrc) {
+      return new Promise((resolve) => {
+        const prefs = getPrefs();
+        if (prefs.watermark === false) {
+          resolve(imgSrc);
+          return;
+        }
+
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || 800;
+            canvas.height = img.naturalHeight || 440;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const label = "Generated with Quartz";
+            const fontSize = Math.max(12, Math.round(canvas.width * 0.017));
+            ctx.font = `500 ${fontSize}px Inter, sans-serif`;
+            const textW = ctx.measureText(label).width;
+            const padX = Math.max(8, Math.round(fontSize * 0.65));
+            const padY = Math.max(5, Math.round(fontSize * 0.4));
+            const boxW = textW + padX * 2;
+            const boxH = fontSize + padY * 2;
+            const x = canvas.width - boxW - Math.max(12, Math.round(canvas.width * 0.02));
+            const y = canvas.height - boxH - Math.max(12, Math.round(canvas.height * 0.02));
+
+            ctx.fillStyle = "rgba(9, 10, 13, 0.62)";
+            ctx.fillRect(x, y, boxW, boxH);
+            ctx.fillStyle = "rgba(243, 244, 246, 0.88)";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, x + padX, y + boxH / 2);
+
+            resolve(canvas.toDataURL("image/png"));
+          } catch {
+            resolve(imgSrc);
+          }
+        };
+        img.onerror = () => resolve(imgSrc);
+        img.src = imgSrc;
+      });
+    }
+
     function buildNoticeDataUrl(labelText) {
       const prefs = getPrefs();
       const showWatermark = prefs.watermark !== false;
@@ -2528,7 +2668,7 @@
       ctx.fillText("Configure Image API Endpoint in Settings > API Endpoints for live image generation.", 400, 228);
 
       if (showWatermark) {
-        ctx.fillStyle = "rgba(243, 244, 246, 0.45)";
+        ctx.fillStyle = "rgba(243, 244, 246, 0.55)";
         ctx.font = "500 12px Inter, sans-serif";
         ctx.textAlign = "right";
         ctx.fillText("Generated with Quartz", 765, 406);
@@ -2554,9 +2694,16 @@
       });
       const data = await res.json();
       const safeImg = sanitizeUrl(data?.imageUrl || data?.dataUrl || data?.url || "", true);
+      if (!safeImg) {
+        return {
+          imageUrl: buildNoticeDataUrl(promptText),
+          note: "Endpoint returned no valid image URL."
+        };
+      }
+      const finalImg = await applyWatermarkToImageUrl(safeImg);
       return {
-        imageUrl: safeImg || buildNoticeDataUrl(promptText),
-        note: safeImg ? "" : "Endpoint returned no valid image URL."
+        imageUrl: finalImg,
+        note: ""
       };
     }
 
