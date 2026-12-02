@@ -1319,6 +1319,7 @@
         <div class="header-left">
           <span class="mode-pill" id="active-mode-badge">Auto • All Languages + Roman</span>
           <span class="mode-pill" id="pi-status-pill">Personal Intelligence: On</span>
+          <span class="mode-pill" id="net-status-pill">Status: Online</span>
         </div>
 
         <div class="header-right">
@@ -1448,11 +1449,20 @@
       const codeBlocks = [];
       const tokenized = input.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, codeBody) => {
         const idx = codeBlocks.length;
-        codeBlocks.push(`<pre><code>${escapeHtml(codeBody.trim())}</code></pre>`);
+        const langLabel = lang ? `<div style="font-size:11px;color:#94A3B8;margin-bottom:6px;text-transform:uppercase;">${escapeHtml(lang)}</div>` : "";
+        codeBlocks.push(`<pre>${langLabel}<code>${escapeHtml(codeBody.trim())}</code></pre>`);
         return `\n@@CODEBLOCK_${idx}@@\n`;
       });
 
       let safe = escapeHtml(tokenized)
+        .replace(/^###\s+(.+)$/gm, "<div style=\"font-weight:600;font-size:15px;margin:8px 0 4px;\">$1</div>")
+        .replace(/^##\s+(.+)$/gm, "<div style=\"font-weight:700;font-size:16px;margin:10px 0 4px;\">$1</div>")
+        .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, href) => {
+          const safeHref = sanitizeUrl(href, false);
+          return safeHref
+            ? `<a href=\"${safeHref}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#34D399;text-decoration:underline;\">${label}</a>`
+            : label;
+        })
         .replace(/`([^`\n]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
 
@@ -1628,6 +1638,14 @@
     function savePrefs(next) {
       safeStorageSet(PREFS_KEY, JSON.stringify(next));
       syncPrefsUI();
+    }
+
+    function updateNetworkStatusPill() {
+      const pill = document.getElementById("net-status-pill");
+      if (!pill) return;
+      const online = navigator.onLine !== false;
+      pill.textContent = online ? "Status: Online" : "Status: Offline";
+      pill.style.color = online ? "" : "var(--danger)";
     }
 
     function isPersonalIntelligenceEnabled() {
@@ -1865,6 +1883,9 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       syncPrefsUI();
+      updateNetworkStatusPill();
+      window.addEventListener("online", updateNetworkStatusPill);
+      window.addEventListener("offline", updateNetworkStatusPill);
       startFreshSessionSavingOldChats();
 
       const canvasEd = document.getElementById("canvas-editor");
@@ -1895,7 +1916,10 @@
         .slice(0, maxChats)
         .map((c) => ({
           ...c,
-          messages: c.messages.slice(-40).map(({ streaming, ...cleanMsg }) => cleanMsg)
+          messages: c.messages.slice(-40).map(({ streaming, imageUrl, ...cleanMsg }) => {
+            const safeImg = imageUrl && !imageUrl.startsWith("data:image/") ? imageUrl : "";
+            return safeImg ? { ...cleanMsg, imageUrl: safeImg } : cleanMsg;
+          })
         }));
 
       if (!safeStorageSet(CHATS_KEY, JSON.stringify(persisted))) {
