@@ -766,11 +766,11 @@
       background: transparent;
       border: none;
       color: var(--text-main);
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 16.5px;
+      line-height: 1.55;
       resize: none;
-      min-height: 36px;
-      max-height: 150px;
+      min-height: 38px;
+      max-height: 160px;
       outline: none;
     }
 
@@ -991,29 +991,37 @@
     .msg-row.user { justify-content: flex-end; }
 
     .user-bubble {
-      max-width: 78%;
-      background: var(--bg-card-elevated);
-      border: 1px solid var(--border);
+      max-width: 82%;
+      background: transparent;
+      border: none;
       color: var(--text-main);
-      padding: 12px 16px;
-      border-radius: 16px 16px 4px 16px;
-      font-size: 14.5px;
-      line-height: 1.6;
+      padding: 6px 4px;
+      border-radius: 0;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
       white-space: pre-wrap;
       word-break: break-word;
+      text-align: right;
     }
 
     .ai-body {
       flex: 1;
       min-width: 0;
-      background: var(--bg-card);
+      background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 16px 18px;
       color: var(--text-main);
-      font-size: 14.5px;
-      line-height: 1.7;
+      font-size: 16.5px;
+      line-height: 1.78;
+      letter-spacing: -0.005em;
       word-break: break-word;
+    }
+
+    body.light-theme .ai-body {
+      background: rgba(15, 23, 42, 0.025);
     }
 
     .ai-formatted-text {
@@ -1379,7 +1387,9 @@
       imageEndpoint: "",
       defaultLang: "auto",
       timeoutMs: 12000,
-      maxSavedChats: 30
+      maxSavedChats: 30,
+      emotionSupportApi: "https://api.adviceslip.com/advice",
+      dictionaryApi: "https://api.dictionaryapi.dev/api/v2/entries/en/"
     };
 
     const CHATS_KEY = "quartz_v25_chats";
@@ -2413,6 +2423,108 @@
       return "en";
     }
 
+    /* ================= HUMAN EMOTION RECOGNITION + EMPATHETIC API ENGINE ================= */
+    function detectHumanEmotion(text) {
+      const q = normalizeRomanUrdu(text);
+      if (/ (udaas|udas|sad|cry|rona|ro raha|ro rahi|dil toot|heartbreak|tanha|akela|akeli|lonely|hopeless|depressed|dukhi|gham|afsos|hurt|dard|toot gaya|toot gayi|miss kar) /i.test(q)) {
+        return { mood: "sad", intensity: "high" };
+      }
+      if (/ (tension|pareshan|pareshaan|stress|stressed|anxiety|ghabrahat|dar|darr|khauf|nervous|overthink|bojh|pressure|exam tension|thak gaya|thak gayi|exhausted|burnout|dimagh kharab|sar dard) /i.test(q)) {
+        return { mood: "stressed", intensity: "high" };
+      }
+      if (/ (gussa|angry|mad|frustrated|irritated|chir|chid|nafrat|hate|bakwas|tang aa|tang aagaya|tang aagayi|dimagh ghoom) /i.test(q)) {
+        return { mood: "angry", intensity: "medium" };
+      }
+      if (/ (khush|happy|excited|maza|mazay|great|awesome|amazing|celebrate|pass ho|jeeta|jeet|shukar|alhamdulillah|blessed|love|pyar|mohabbat|proud) /i.test(q)) {
+        return { mood: "happy", intensity: "high" };
+      }
+      if (/ (confused|samajh nahi|samajh ni|uljhan|kya karun|kya krun|faisla|decision|lost|stuck|guide me) /i.test(q)) {
+        return { mood: "confused", intensity: "medium" };
+      }
+      return { mood: "neutral", intensity: "low" };
+    }
+
+    async function fetchEmpatheticWisdomApi() {
+      try {
+        const res = await fetchWithTimeout(QUARTZ_CODE_CONFIG.emotionSupportApi, { cache: "no-store" }, 4500);
+        if (!res.ok) return "";
+        const data = await res.json();
+        return data?.slip?.advice ? String(data.slip.advice).trim() : "";
+      } catch {
+        return "";
+      }
+    }
+
+    async function queryDictionaryApi(word) {
+      const cleanWord = String(word || "").trim().toLowerCase();
+      if (!/^[a-z]{2,24}$/.test(cleanWord)) return null;
+      try {
+        const res = await fetchWithTimeout(`${QUARTZ_CODE_CONFIG.dictionaryApi}${encodeURIComponent(cleanWord)}`, {}, 5500);
+        if (!res.ok) return null;
+        const arr = await res.json();
+        const entry = arr?.[0];
+        const meaning = entry?.meanings?.[0];
+        const def = meaning?.definitions?.[0]?.definition;
+        const ex = meaning?.definitions?.[0]?.example;
+        if (!def) return null;
+        return {
+          word: entry.word || cleanWord,
+          partOfSpeech: meaning.partOfSpeech || "",
+          definition: def,
+          example: ex || ""
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    async function buildEmpatheticHumanReply(rawQuery, targetLang) {
+      const emotion = detectHumanEmotion(rawQuery);
+      if (emotion.mood === "neutral") return null;
+
+      const isEn = targetLang === "en";
+      const wisdom = await fetchEmpatheticWisdomApi();
+      const wisdomLine = wisdom
+        ? (isEn ? `
+
+> *"${wisdom}"*` : `
+
+> **Ek choti si baat:** *"${wisdom}"*`)
+        : "";
+
+      if (emotion.mood === "sad") {
+        return (isEn
+          ? "I can hear how heavy things feel right now, and it's completely okay to feel this way. You don't have to carry everything alone—if you want to talk about what happened or just sit with it for a minute, I'm right here with you."
+          : "Main samajh sakta hon is waqt dil par bojh mehsoos ho raha hoga, aur udaas hona bilkul natural hai. Aapko har cheez akele uthane ki zaroorat nahi—agar dil halka karna ho ya baat share karni ho to main yahin hon, aaram se batao.") + wisdomLine;
+      }
+
+      if (emotion.mood === "stressed") {
+        return (isEn
+          ? "Take a slow breath for a second—when too much piles up at once, anyone can feel overwhelmed. Let's break whatever is stressing you into one small, manageable step right now. What's weighing on you the most?"
+          : "Ek gehri saans lo aur khud ko thora waqt do—jab ek saath bohat kuch chal raha ho to dimagh thak jata hai. Hum mil kar is tension ko chote hisson mein baant sakte hain. Sabse zyada kis baat ki fikar ho rahi hai?") + wisdomLine;
+      }
+
+      if (emotion.mood === "angry") {
+        return (isEn
+          ? "It sounds genuinely frustrating, and your reaction makes sense when things don't go fairly. Vent as much as you need—once it's off your chest, we can figure out the calmest, smartest next move."
+          : "Yeh waqai gussa dilane wali baat hai, aur jab cheezein theek na hon to aisa mehsoos hona banta hai. Pehle dil ki bhadas nikal lo, phir thande dimagh se dekhte hain ke iska sabse behtar hal kya ho sakta hai.");
+      }
+
+      if (emotion.mood === "happy") {
+        return (isEn
+          ? "That is wonderful to hear! Genuine moments of happiness deserve to be celebrated—tell me what made your day so good!"
+          : "Yeh sun kar bohat khushi hui! Aise ache lamhay waqai celebrate karne layak hote hain—batao aaj kya khaas khushi ki baat hui?");
+      }
+
+      if (emotion.mood === "confused") {
+        return (isEn
+          ? "Feeling stuck between options is completely normal. Tell me the choices in front of you, and we'll weigh the pros and cons together clearly."
+          : "Uljhan mein hona bilkul normal hai jab samne kai raste hon. Apne options batao, hum dono mil kar aaram se pros aur cons dekh kar sahi faisla nikalte hain.");
+      }
+
+      return null;
+    }
+
     function buildNaturalRomanUrduReply(rawQuery, currentChat) {
       const q = normalizeRomanUrdu(rawQuery);
       const prevTopic = isPersonalIntelligenceEnabled() ? (currentChat?.activeTopic || "") : "";
@@ -2720,13 +2832,17 @@
           ? "Provide thorough, well-structured, accurate explanations with key points or examples where helpful."
           : "Provide clear, accurate, balanced explanations.";
 
+      const detectedMood = detectHumanEmotion(activeTopic || "");
+      const emotionRule = "Recognize human emotions (sadness, stress, anger, joy, confusion) naturally and respond with warm, grounded empathy before giving practical help.";
       return [
-        "You are Quartz, a helpful and accurate AI assistant created by Subhan.",
+        "You are Quartz, a helpful, emotionally intelligent AI assistant created by Subhan.",
         langRule,
         topicRule,
         depthRule,
+        emotionRule,
+        detectedMood.mood !== "neutral" ? `Current emotional context: ${detectedMood.mood}.` : "",
         "Prioritize factual accuracy: if a detail or law varies by jurisdiction or is uncertain, state that clearly rather than guessing."
-      ].join(" ");
+      ].filter(Boolean).join(" ");
     }
 
     function extractReplyFromPayload(data) {
@@ -2834,12 +2950,28 @@
         };
       }
 
+      const empatheticReply = await buildEmpatheticHumanReply(trimmed, targetLang);
+      if (empatheticReply) {
+        return { text: empatheticReply, sourceUrl: "" };
+      }
+
       const naturalRoman = buildNaturalRomanUrduReply(trimmed, currentChat);
       if (naturalRoman) {
         if (currentChat && isPersonalIntelligenceEnabled() && !isFollowUpQuery(trimmed, currentChat)) {
           currentChat.activeTopic = isLegalQuery(trimmed) ? extractTopicFromQuery(trimmed) : currentChat.activeTopic;
         }
         return { text: naturalRoman, sourceUrl: "" };
+      }
+
+      if (/ (meaning|definition|define|matlab|lafz) /i.test(trimmed)) {
+        const dictHit = await queryDictionaryApi(extractTopicFromQuery(trimmed));
+        if (dictHit) {
+          if (currentChat && isPersonalIntelligenceEnabled()) currentChat.activeTopic = dictHit.word;
+          const dictText = `**${dictHit.word}** *(${dictHit.partOfSpeech})*
+• **Meaning:** ${dictHit.definition}${dictHit.example ? `
+• **Example:** "${dictHit.example}"` : ""}`;
+          return { text: dictText, sourceUrl: `https://en.wiktionary.org/wiki/${encodeURIComponent(dictHit.word)}` };
+        }
       }
 
       const mathResult = evaluateMathExpression(trimmed);
@@ -3144,7 +3276,7 @@
         ${isHero ? `<h1 class="hero-heading">Where should we start?</h1>` : ``}
         <div class="composer-card" onclick="event.stopPropagation()">
           <div class="limit-banner">
-            <span>Roman Urdu &amp; English • World Knowledge Ready</span>
+            <span>Emotion-Aware • Roman Urdu &amp; English • Live Knowledge</span>
             <div class="limit-actions">
               <button class="limit-link-btn" onclick="triggerSearchMode()">Search</button>
               <button class="limit-upgrade-pill" id="composer-speed-pill" onclick="cycleSpeedMode()">${escapeHtml(speedLabel)}</button>
