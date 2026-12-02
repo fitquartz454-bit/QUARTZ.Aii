@@ -7,23 +7,23 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpolygon points='24,4 40,13.5 40,32.5 24,42 8,32.5 8,13.5' fill='%230B0E14' stroke='%2334D399' stroke-width='4'/%3E%3Cpath d='M27.5 28.5L39 40' stroke='%2338BDF8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-main: #0B0E14;
-      --bg-rail: #0F131C;
-      --bg-card: #141925;
-      --bg-card-elevated: #1B2232;
-      --bg-hover: #242C3F;
-      --bg-active: #102A26;
-      --bg-active-text: #6EE7B7;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text-main: #F3F6FA;
-      --text-secondary: #A9B4C7;
-      --text-muted: #738096;
-      --accent-primary: #10B981;
-      --accent-primary-hover: #34D399;
-      --accent-secondary: #38BDF8;
-      --danger: #F87171;
-      --success: #34D399;
+      --bg-main: #0C0914;
+      --bg-rail: #120E1E;
+      --bg-card: #191429;
+      --bg-card-elevated: #231C38;
+      --bg-hover: #2E254A;
+      --bg-active: #2A1B47;
+      --bg-active-text: #E9D5FF;
+      --border: rgba(192, 132, 252, 0.12);
+      --border-strong: rgba(251, 191, 36, 0.24);
+      --text-main: #F8F7FC;
+      --text-secondary: #C4BBD9;
+      --text-muted: #8B7FA8;
+      --accent-primary: #F59E0B;
+      --accent-primary-hover: #FBBF24;
+      --accent-secondary: #C084FC;
+      --danger: #FB7185;
+      --success: #FBBF24;
     }
 
     * {
@@ -41,20 +41,20 @@
     }
 
     body.light-theme {
-      --bg-main: #F4F7FB;
-      --bg-rail: #EAF0F7;
+      --bg-main: #FAF7FF;
+      --bg-rail: #F2ECFC;
       --bg-card: #FFFFFF;
-      --bg-card-elevated: #F1F5F9;
-      --bg-hover: #E2E8F0;
-      --bg-active: #D1FAE5;
-      --bg-active-text: #065F46;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.16);
-      --text-main: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
-      --accent-primary: #059669;
-      --accent-primary-hover: #10B981;
+      --bg-card-elevated: #F5F0FF;
+      --bg-hover: #EAE0FF;
+      --bg-active: #FEF3C7;
+      --bg-active-text: #92400E;
+      --border: rgba(88, 28, 135, 0.10);
+      --border-strong: rgba(217, 119, 6, 0.24);
+      --text-main: #1E1333;
+      --text-secondary: #544675;
+      --text-muted: #7C6E9C;
+      --accent-primary: #D97706;
+      --accent-primary-hover: #F59E0B;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -68,8 +68,8 @@
       inset: 0;
       z-index: 200;
       background:
-        radial-gradient(circle at 50% 46%, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.1) 46%, transparent 74%),
-        #090C12;
+        radial-gradient(circle at 50% 46%, rgba(192, 132, 252, 0.22), rgba(245, 158, 11, 0.12) 48%, transparent 75%),
+        #0A0712;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -89,7 +89,7 @@
       width: 170px;
       height: 170px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, rgba(56, 189, 248, 0.14) 55%, transparent 75%);
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.32) 0%, rgba(245, 158, 11, 0.18) 55%, transparent 75%);
       filter: blur(18px);
       animation: haloPop 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -116,7 +116,7 @@
       font-size: 28px;
       font-weight: 600;
       letter-spacing: -0.025em;
-      background: linear-gradient(90deg, #34D399 0%, #38BDF8 50%, #A78BFA 100%);
+      background: linear-gradient(90deg, #FBBF24 0%, #C084FC 52%, #F472B6 100%);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -177,9 +177,9 @@
       animation: dotBounce 1.15s infinite ease-in-out;
     }
 
-    .typing-dot:nth-child(1) { background: #34D399; animation-delay: 0s; }
-    .typing-dot:nth-child(2) { background: #38BDF8; animation-delay: 0.16s; }
-    .typing-dot:nth-child(3) { background: #A78BFA; animation-delay: 0.32s; }
+    .typing-dot:nth-child(1) { background: #FBBF24; animation-delay: 0s; }
+    .typing-dot:nth-child(2) { background: #C084FC; animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { background: #F472B6; animation-delay: 0.32s; }
 
     @keyframes dotBounce {
       0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
@@ -203,7 +203,7 @@
       margin-left: 3px;
       vertical-align: -2px;
       border-radius: 2px;
-      background: linear-gradient(180deg, #34D399, #38BDF8);
+      background: linear-gradient(180deg, #FBBF24, #C084FC);
       animation: cursorBlink 0.75s infinite;
     }
 
@@ -218,7 +218,7 @@
       height: 100vh;
       width: 100%;
       background:
-        radial-gradient(ellipse 65% 55% at 55% 38%, rgba(16, 185, 129, 0.11), rgba(56, 189, 248, 0.06) 50%, transparent 76%),
+        radial-gradient(ellipse 65% 55% at 55% 38%, rgba(192, 132, 252, 0.13), rgba(245, 158, 11, 0.07) 50%, transparent 76%),
         var(--bg-main);
     }
 
@@ -405,7 +405,7 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: #059669;
+      background: linear-gradient(135deg, #D97706, #9333EA);
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 600;
@@ -549,7 +549,7 @@
       gap: 6px;
       background: var(--accent-primary);
       border: none;
-      color: #052017;
+      color: #160D24;
       padding: 7px 13px;
       border-radius: 9px;
       font-size: 12.5px;
@@ -833,7 +833,7 @@
       border-radius: 8px;
       background: var(--accent-primary);
       border: none;
-      color: #052017;
+      color: #160D24;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1063,7 +1063,7 @@
       border-radius: 5px;
       cursor: pointer;
     }
-    .code-copy-mini:hover { background: rgba(52, 211, 153, 0.25); color: #6EE7B7; }
+    .code-copy-mini:hover { background: rgba(251, 191, 36, 0.22); color: #FDE68A; }
     .ai-formatted-text pre {
       padding: 10px 12px;
       margin: 0;
@@ -1106,9 +1106,9 @@
       margin-top: 10px;
     }
     .followup-chip {
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      color: #7DD3FC;
+      background: rgba(192, 132, 252, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.30);
+      color: #E9D5FF;
       font-size: 12px;
       padding: 5px 11px;
       border-radius: 999px;
@@ -1120,7 +1120,7 @@
       background: rgba(2, 132, 199, 0.08);
     }
     .followup-chip:hover {
-      background: rgba(56, 189, 248, 0.22);
+      background: rgba(192, 132, 252, 0.25);
       transform: translateY(-1px);
     }
     .history-search-input {
@@ -1216,9 +1216,9 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 8px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      color: #6EE7B7;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.30);
+      color: #FDE68A;
       font-size: 12px;
       text-decoration: none;
       cursor: pointer;
@@ -1226,12 +1226,12 @@
 
     body.light-theme .source-link-chip,
     body.light-theme .copy-msg-btn {
-      color: #065F46;
-      background: rgba(5, 150, 105, 0.1);
+      color: #92400E;
+      background: rgba(217, 119, 6, 0.12);
     }
 
     .source-link-chip:hover, .copy-msg-btn:hover { background: rgba(16, 185, 129, 0.24); }
-    .copy-msg-btn.speaking { background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.45); color: #7DD3FC; }
+    .copy-msg-btn.speaking { background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.45); color: #E9D5FF; }
     .user-edit-btn {
       background: transparent;
       border: none;
@@ -1324,16 +1324,16 @@
       <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="quartzMainPop" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#34D399"/>
-            <stop offset="52%" stop-color="#38BDF8"/>
-            <stop offset="100%" stop-color="#A78BFA"/>
+            <stop offset="0%" stop-color="#FBBF24"/>
+            <stop offset="52%" stop-color="#C084FC"/>
+            <stop offset="100%" stop-color="#F472B6"/>
           </linearGradient>
           <linearGradient id="quartzFacetPop" x1="14" y1="10" x2="34" y2="38" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#C084FC" stop-opacity="0.08"/>
           </linearGradient>
         </defs>
-        <polygon points="24,4 40,13.5 40,32.5 24,42 8,32.5 8,13.5" stroke="url(#quartzMainPop)" stroke-width="3" fill="rgba(16, 185, 129, 0.08)" stroke-linejoin="round"/>
+        <polygon points="24,4 40,13.5 40,32.5 24,42 8,32.5 8,13.5" stroke="url(#quartzMainPop)" stroke-width="3" fill="rgba(192, 132, 252, 0.10)" stroke-linejoin="round"/>
         <polygon points="24,10 34,16.5 34,29.5 24,36 14,29.5 14,16.5" fill="url(#quartzFacetPop)" stroke="url(#quartzMainPop)" stroke-width="1.5" stroke-linejoin="round"/>
         <path d="M27.5 28.5L39 40" stroke="url(#quartzMainPop)" stroke-width="3.4" stroke-linecap="round"/>
         <circle cx="24" cy="23" r="3" fill="#F3F6FA"/>
@@ -1351,12 +1351,12 @@
           <svg width="26" height="26" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="quartzMainRail" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#34D399"/>
-                <stop offset="52%" stop-color="#38BDF8"/>
-                <stop offset="100%" stop-color="#A78BFA"/>
+                <stop offset="0%" stop-color="#FBBF24"/>
+                <stop offset="52%" stop-color="#C084FC"/>
+                <stop offset="100%" stop-color="#F472B6"/>
               </linearGradient>
             </defs>
-            <polygon points="24,4 40,13.5 40,32.5 24,42 8,32.5 8,13.5" stroke="url(#quartzMainRail)" stroke-width="3.4" fill="rgba(16, 185, 129, 0.12)" stroke-linejoin="round"/>
+            <polygon points="24,4 40,13.5 40,32.5 24,42 8,32.5 8,13.5" stroke="url(#quartzMainRail)" stroke-width="3.4" fill="rgba(192, 132, 252, 0.14)" stroke-linejoin="round"/>
             <polygon points="24,11 33.5,17 33.5,29 24,35 14.5,29 14.5,17" fill="url(#quartzMainRail)" fill-opacity="0.28"/>
             <path d="M27.5 28.5L39 40" stroke="url(#quartzMainRail)" stroke-width="3.8" stroke-linecap="round"/>
             <circle cx="24" cy="23" r="2.8" fill="#F3F6FA"/>
@@ -1697,7 +1697,7 @@
         .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, href) => {
           const safeHref = sanitizeUrl(href, false);
           return safeHref
-            ? `<a href=\"${safeHref}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#34D399;text-decoration:underline;\">${label}</a>`
+            ? `<a href=\"${safeHref}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#FBBF24;text-decoration:underline;\">${label}</a>`
             : label;
         })
         .replace(/`([^`\n]+)`/g, "<code>$1</code>")
@@ -3482,7 +3482,7 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 800, 440);
 
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.28)";
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.30)";
       ctx.lineWidth = 2;
       ctx.strokeRect(18, 18, 764, 404);
 
@@ -3777,14 +3777,14 @@
             <svg class="sparkle-spin" width="20" height="20" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="quartzMainThink" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#34D399"/>
-                  <stop offset="52%" stop-color="#38BDF8"/>
-                  <stop offset="100%" stop-color="#A78BFA"/>
+                  <stop offset="0%" stop-color="#FBBF24"/>
+                  <stop offset="52%" stop-color="#C084FC"/>
+                  <stop offset="100%" stop-color="#F472B6"/>
                 </linearGradient>
               </defs>
-              <polygon points="24,4 40,13.5 40,32.5 24,42 8,32.5 8,13.5" stroke="url(#quartzMainThink)" stroke-width="3.6" fill="rgba(56, 189, 248, 0.14)" stroke-linejoin="round"/>
+              <polygon points="24,4 40,13.5 40,32.5 24,42 8,32.5 8,13.5" stroke="url(#quartzMainThink)" stroke-width="3.6" fill="rgba(192, 132, 252, 0.16)" stroke-linejoin="round"/>
               <path d="M27.5 28.5L39 40" stroke="url(#quartzMainThink)" stroke-width="3.8" stroke-linecap="round"/>
-              <circle cx="24" cy="23" r="3" fill="#34D399"/>
+              <circle cx="24" cy="23" r="3" fill="#FBBF24"/>
             </svg>
             <div class="typing-dots-row">
               <span class="typing-dot"></span>
