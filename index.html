@@ -1465,8 +1465,10 @@
       });
 
       let safe = escapeHtml(tokenized)
-        .replace(/^###\s+(.+)$/gm, "<div style=\"font-weight:600;font-size:15px;margin:8px 0 4px;\">$1</div>")
-        .replace(/^##\s+(.+)$/gm, "<div style=\"font-weight:700;font-size:16px;margin:10px 0 4px;\">$1</div>")
+        .replace(/^&gt;\s?(.+)$/gm, "<div style=\"border-left:3px solid var(--accent-primary);padding:4px 12px;margin:6px 0;color:var(--text-secondary);font-style:italic;\">$1</div>")
+        .replace(/^###\s+(.+)$/gm, "<div style=\"font-weight:600;font-size:16px;margin:10px 0 4px;\">$1</div>")
+        .replace(/^##\s+(.+)$/gm, "<div style=\"font-weight:700;font-size:17.5px;margin:12px 0 4px;\">$1</div>")
+        .replace(/^[•-]\s+(.+)$/gm, "<div style=\"padding-left:14px;margin:2px 0;\">• $1</div>")
         .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, href) => {
           const safeHref = sanitizeUrl(href, false);
           return safeHref
@@ -2426,19 +2428,19 @@
     /* ================= HUMAN EMOTION RECOGNITION + EMPATHETIC API ENGINE ================= */
     function detectHumanEmotion(text) {
       const q = normalizeRomanUrdu(text);
-      if (/ (udaas|udas|sad|cry|rona|ro raha|ro rahi|dil toot|heartbreak|tanha|akela|akeli|lonely|hopeless|depressed|dukhi|gham|afsos|hurt|dard|toot gaya|toot gayi|miss kar) /i.test(q)) {
+      if (/\b(udaas|udas|sad|cry|rona|ro raha|ro rahi|dil toot|heartbreak|tanha|akela|akeli|lonely|hopeless|depressed|dukhi|gham|afsos|hurt|dard|toot gaya|toot gayi|miss kar|ronay|bura laga)\b/i.test(q)) {
         return { mood: "sad", intensity: "high" };
       }
-      if (/ (tension|pareshan|pareshaan|stress|stressed|anxiety|ghabrahat|dar|darr|khauf|nervous|overthink|bojh|pressure|exam tension|thak gaya|thak gayi|exhausted|burnout|dimagh kharab|sar dard) /i.test(q)) {
+      if (/\b(tension|pareshan|pareshaan|stress|stressed|anxiety|ghabrahat|dar|darr|khauf|nervous|overthink|bojh|pressure|exam tension|thak gaya|thak gayi|exhausted|burnout|dimagh kharab|sar dard|neend nahi)\b/i.test(q)) {
         return { mood: "stressed", intensity: "high" };
       }
-      if (/ (gussa|angry|mad|frustrated|irritated|chir|chid|nafrat|hate|bakwas|tang aa|tang aagaya|tang aagayi|dimagh ghoom) /i.test(q)) {
+      if (/\b(gussa|angry|mad|frustrated|irritated|chir|chid|nafrat|hate|bakwas|tang aa|tang aagaya|tang aagayi|dimagh ghoom|bhadak)\b/i.test(q)) {
         return { mood: "angry", intensity: "medium" };
       }
-      if (/ (khush|happy|excited|maza|mazay|great|awesome|amazing|celebrate|pass ho|jeeta|jeet|shukar|alhamdulillah|blessed|love|pyar|mohabbat|proud) /i.test(q)) {
+      if (/\b(khush|happy|excited|maza|mazay|great|awesome|amazing|celebrate|pass ho|jeeta|jeet|shukar|alhamdulillah|blessed|love|pyar|mohabbat|proud|acha laga)\b/i.test(q)) {
         return { mood: "happy", intensity: "high" };
       }
-      if (/ (confused|samajh nahi|samajh ni|uljhan|kya karun|kya krun|faisla|decision|lost|stuck|guide me) /i.test(q)) {
+      if (/\b(confused|samajh nahi|samajh ni|uljhan|kya karun|kya krun|faisla|decision|lost|stuck|guide me|doubt)\b/i.test(q)) {
         return { mood: "confused", intensity: "medium" };
       }
       return { mood: "neutral", intensity: "low" };
@@ -3446,6 +3448,10 @@
             <button class="starter-row-btn" onclick="useStarter('general', 'yar aaj ka din kaisa guzra? thori normal baat karo')">
               <span>💬</span>
               <span>yar aaj ka din kaisa guzra? thori normal baat karo</span>
+            </button>
+            <button class="starter-row-btn" onclick="useStarter('general', 'yar aaj bohat tension aur thakan ho rahi hai, kuch samajh nahi aa raha')">
+              <span>🫂</span>
+              <span>yar aaj bohat tension aur thakan ho rahi hai, kuch samajh nahi aa raha</span>
             </button>
           </div>
         `;
