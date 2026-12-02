@@ -1099,6 +1099,40 @@
     }
 
     .source-link-chip:hover, .copy-msg-btn:hover { background: rgba(16, 185, 129, 0.24); }
+    .copy-msg-btn.speaking { background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.45); color: #7DD3FC; }
+    .user-edit-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.14s, color 0.14s;
+      align-self: center;
+    }
+    .msg-row.user:hover .user-edit-btn { opacity: 1; }
+    .user-edit-btn:hover { color: var(--text-main); background: var(--bg-hover); }
+    .scroll-bottom-btn {
+      position: fixed;
+      bottom: 132px;
+      right: 28px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 40;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 14px;
+    }
+    .scroll-bottom-btn:hover { background: var(--bg-hover); }
 
     #attach-bar {
       display: none;
@@ -1348,9 +1382,10 @@
       </header>
 
       <div class="workspace-body">
-        <div id="chat-box" class="stage-reveal stage-delay-2">
+        <div id="chat-box" class="stage-reveal stage-delay-2" onscroll="handleChatScroll()">
           <div class="center-stage" id="center-stage"></div>
         </div>
+        <button id="scroll-bottom-btn" class="scroll-bottom-btn" onclick="scrollChatToBottom()" title="Scroll to latest">↓</button>
 
         <!-- LIVE CANVAS PANEL WITH EDITOR & PREVIEW -->
         <section id="canvas-drawer" onclick="event.stopPropagation()">
@@ -3252,6 +3287,80 @@
       return /\b(picture|photo|image|draw|pic|tasveer|bana\s*do)\b/i.test(text);
     }
 
+    let speakingMsgIdx = null;
+
+    function speakMessageText(btn, idx) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Voice playback not supported in this browser");
+        return;
+      }
+      const current = chats.find((c) => c.id === activeChatId);
+      const msg = current?.messages?.[idx];
+      if (!msg?.text) return;
+
+      if (window.speechSynthesis.speaking && speakingMsgIdx === idx) {
+        window.speechSynthesis.cancel();
+        speakingMsgIdx = null;
+        renderActiveChat();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const plainText = msg.text.replace(/[*#`>_~]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+      const utter = new SpeechSynthesisUtterance(plainText);
+      const prefs = getPrefs();
+      const voiceLangMap = {
+        ur: "ur-PK", ar: "ar-SA", hi: "hi-IN", es: "es-ES", fr: "fr-FR",
+        de: "de-DE", tr: "tr-TR", ja: "ja-JP", ko: "ko-KR", zh: "zh-CN",
+        ru: "ru-RU", pt: "pt-BR", it: "it-IT"
+      };
+      utter.lang = voiceLangMap[prefs.lang] || "en-US";
+      utter.rate = 1.02;
+      speakingMsgIdx = idx;
+      renderActiveChat();
+
+      utter.onend = () => {
+        speakingMsgIdx = null;
+        renderActiveChat();
+      };
+      utter.onerror = () => {
+        speakingMsgIdx = null;
+        renderActiveChat();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function editUserMessage(idx) {
+      if (isThinking || isStreaming) return;
+      const current = chats.find((c) => c.id === activeChatId);
+      const msg = current?.messages?.[idx];
+      if (!msg || msg.role !== "user") return;
+      const inp = document.getElementById("prompt-input");
+      if (inp) {
+        inp.value = msg.text || "";
+        inp.style.height = "auto";
+        inp.style.height = Math.min(inp.scrollHeight, 150) + "px";
+        inp.focus();
+      }
+      current.messages = current.messages.slice(0, idx);
+      saveChats();
+      renderActiveChat();
+      showToast("Edit prompt and press Enter");
+    }
+
+    function handleChatScroll() {
+      const box = document.getElementById("chat-box");
+      const btn = document.getElementById("scroll-bottom-btn");
+      if (!box || !btn) return;
+      const distFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
+      btn.style.display = distFromBottom > 180 ? "flex" : "none";
+    }
+
+    function scrollChatToBottom() {
+      const box = document.getElementById("chat-box");
+      if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+    }
+
     function copyMessageText(btn, idx) {
       const current = chats.find((c) => c.id === activeChatId);
       const msg = current?.messages?.[idx];
@@ -3461,15 +3570,22 @@
         current.messages.forEach((m, idx) => {
           if (m.role === "user") {
             const safeUserImg = sanitizeUrl(m.imageUrl, true);
-            msgsHtml += `<div class="msg-row user"><div class="user-bubble">${escapeHtml(m.text || "")}${safeUserImg ? `<img src="${safeUserImg}" alt="Uploaded" />` : ""}</div></div>`;
+            const editBtn = (!isThinking && !isStreaming && m.text)
+              ? `<button class="user-edit-btn" onclick="editUserMessage(${idx})" title="Edit prompt">✎</button>`
+              : "";
+            msgsHtml += `<div class="msg-row user">${editBtn}<div class="user-bubble">${escapeHtml(m.text || "")}${safeUserImg ? `<img src="${safeUserImg}" alt="Uploaded" />` : ""}</div></div>`;
           } else if (m.streaming) {
             msgsHtml += `<div class="msg-row"><div class="ai-body"><span class="ai-formatted-text" id="streaming-text-target">${escapeHtml(m.text || "")}</span><span class="stream-cursor"></span></div></div>`;
           } else {
             const safeAiImg = sanitizeUrl(m.imageUrl, true);
             const safeSrc = sanitizeUrl(m.sourceUrl, false);
             const isLastAi = idx === current.messages.length - 1;
+            const isSpeaking = speakingMsgIdx === idx;
             const srcChip = safeSrc
               ? `<a class="source-link-chip" href="${safeSrc}" target="_blank" rel="noopener noreferrer">🔗 Source</a>`
+              : "";
+            const speakChip = m.text
+              ? `<button class="copy-msg-btn ${isSpeaking ? "speaking" : ""}" onclick="speakMessageText(this, ${idx})">${isSpeaking ? "⏹ Stop" : "🔊 Listen"}</button>`
               : "";
             const copyChip = m.text
               ? `<button class="copy-msg-btn" onclick="copyMessageText(this, ${idx})">📋 Copy</button>`
@@ -3480,8 +3596,8 @@
             const regenChip = (isLastAi && m.text && !isThinking && !isStreaming)
               ? `<button class="copy-msg-btn" onclick="regenerateLastReply()">↻ Regenerate</button>`
               : "";
-            const metaBar = (srcChip || copyChip || canvasChip || regenChip)
-              ? `<div class="ai-meta-bar">${srcChip}${copyChip}${canvasChip}${regenChip}</div>`
+            const metaBar = (srcChip || speakChip || copyChip || canvasChip || regenChip)
+              ? `<div class="ai-meta-bar">${srcChip}${speakChip}${copyChip}${canvasChip}${regenChip}</div>`
               : "";
             msgsHtml += `<div class="msg-row"><div class="ai-body"><div class="ai-formatted-text">${formatRichTextHtml(m.text || "")}</div>${safeAiImg ? `<img src="${safeAiImg}" alt="Generated" />` : ""}${metaBar}</div></div>`;
           }
