@@ -1036,28 +1036,160 @@
       font-size: 13px;
     }
 
-    .ai-formatted-text pre {
-      background: rgba(9, 12, 18, 0.72);
+    .code-block-wrap {
+      background: rgba(9, 12, 18, 0.85);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: #94A3B8;
+      text-transform: uppercase;
+    }
+    .code-copy-mini {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #E2E8F0;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .code-copy-mini:hover { background: rgba(52, 211, 153, 0.25); color: #6EE7B7; }
+    .ai-formatted-text pre {
       padding: 10px 12px;
-      margin: 8px 0;
+      margin: 0;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12.5px;
-      line-height: 1.5;
-    }
-
-    body.light-theme .ai-formatted-text pre {
-      background: #0F172A;
+      font-size: 13px;
+      line-height: 1.55;
       color: #F8FAFC;
     }
-
     .ai-formatted-text pre code {
       background: transparent;
       padding: 0;
       color: inherit;
     }
+    .ai-table-wrap {
+      overflow-x: auto;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+    }
+    .ai-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    .ai-table th, .ai-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ai-table th {
+      background: rgba(255, 255, 255, 0.05);
+      font-weight: 600;
+      color: var(--accent-primary-hover);
+    }
+    .followup-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .followup-chip {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #7DD3FC;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    body.light-theme .followup-chip {
+      color: #0369A1;
+      background: rgba(2, 132, 199, 0.08);
+    }
+    .followup-chip:hover {
+      background: rgba(56, 189, 248, 0.22);
+      transform: translateY(-1px);
+    }
+    .history-search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      color: var(--text-main);
+      font-size: 12px;
+      margin: 4px 0 6px;
+      outline: none;
+    }
+    .history-search-input:focus { border-color: var(--accent-primary); }
+    .history-pin-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 4px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .history-row:hover .history-pin-btn,
+    .history-row.pinned .history-pin-btn { opacity: 1; }
+    .history-row.pinned .history-pin-btn { color: #FBBF24; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 180;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlideUp 0.18s ease;
+    }
+    .modal-field-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .modal-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 11px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--accent-primary); }
 
     .ai-body img, .user-bubble img {
       display: block;
@@ -1288,6 +1420,7 @@
             <span>Saved History</span>
             <button class="clear-history-btn" onclick="clearAllHistory()">Clear</button>
           </div>
+          <input type="text" id="history-search-input" class="history-search-input" placeholder="Search chats..." oninput="renderHistory()" />
           <div id="history-list"></div>
         </div>
       </div>
@@ -1349,10 +1482,43 @@
       <button class="settings-row-btn" onclick="triggerFileUpload(); closeSettingsMenu();">
         <span class="settings-row-left"><span>⤒</span><span>Import file to Quartz</span></span>
       </button>
+      <button class="settings-row-btn" onclick="openApiConfigModal()">
+        <span class="settings-row-left"><span>⚡</span><span>AI Endpoint &amp; Model</span></span>
+        <span class="settings-row-sub" id="api-status-sub">Built-in &gt;</span>
+      </button>
       <button class="settings-row-btn" onclick="triggerSettingAction('Help')">
         <span class="settings-row-left"><span>?</span><span>Help</span></span>
         <span class="settings-row-sub">&gt;</span>
       </button>
+    </div>
+
+    <!-- ADVANCED API ENDPOINT MODAL -->
+    <div id="api-config-modal" class="modal-backdrop" onclick="closeApiConfigModal()">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">⚡ Custom AI Backend / LLM</strong>
+          <button class="canvas-mini-btn" onclick="closeApiConfigModal()">✕</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.5;">
+          Connect any OpenAI-compatible or custom JSON endpoint for full LLM reasoning (leave empty to use Quartz built-in live engines).
+        </p>
+        <div>
+          <label class="modal-field-label">Chat API Endpoint URL</label>
+          <input type="url" id="cfg-proxy-url" class="modal-input" placeholder="https://your-api.example.com/v1/chat/completions" />
+        </div>
+        <div>
+          <label class="modal-field-label">Model Name (optional)</label>
+          <input type="text" id="cfg-model-name" class="modal-input" placeholder="e.g. gpt-4o-mini, llama-3.3-70b, gemini-2.5-flash" />
+        </div>
+        <div>
+          <label class="modal-field-label">Custom System Persona (optional)</label>
+          <input type="text" id="cfg-custom-persona" class="modal-input" placeholder="e.g. Answer concisely with real-world examples" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button class="canvas-mini-btn" onclick="resetApiConfig()">Reset</button>
+          <button class="btn-upgrade-top" onclick="saveApiConfig()">Save Configuration</button>
+        </div>
+      </div>
     </div>
 
     <!-- MAIN CONTENT -->
@@ -1489,21 +1655,45 @@
         .replace(/'/g, "&#39;");
     }
 
+    function copyRawCodeBlock(btn) {
+      const pre = btn.closest(".code-block-wrap")?.querySelector("code");
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.textContent || "").then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "✓ Copied";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }).catch(() => showToast("Copy failed"));
+    }
+
     function formatRichTextHtml(rawStr) {
       const input = String(rawStr ?? "");
       const codeBlocks = [];
       const tokenized = input.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, codeBody) => {
         const idx = codeBlocks.length;
-        const langLabel = lang ? `<div style="font-size:11px;color:#94A3B8;margin-bottom:6px;text-transform:uppercase;">${escapeHtml(lang)}</div>` : "";
-        codeBlocks.push(`<pre>${langLabel}<code>${escapeHtml(codeBody.trim())}</code></pre>`);
+        const langName = escapeHtml(lang || "code");
+        codeBlocks.push(`<div class="code-block-wrap"><div class="code-block-header"><span>${langName}</span><button class="code-copy-mini" onclick="copyRawCodeBlock(this)">Copy code</button></div><pre><code>${escapeHtml(codeBody.trim())}</code></pre></div>`);
         return `\n@@CODEBLOCK_${idx}@@\n`;
       });
 
-      let safe = escapeHtml(tokenized)
+      const withTables = tokenized.replace(/((?:^\|.+\|\s*$\n?){2,})/gm, (tableMatch) => {
+        const rows = tableMatch.trim().split(/\r?\n/).filter((r) => !/^\|[\s:-]+\|$/.test(r.trim()));
+        if (rows.length < 2) return tableMatch;
+        const idx = codeBlocks.length;
+        const headerCells = rows[0].split("|").slice(1, -1).map((c) => `<th>${escapeHtml(c.trim())}</th>`).join("");
+        const bodyRows = rows.slice(1).map((r) => {
+          const cells = r.split("|").slice(1, -1).map((c) => `<td>${escapeHtml(c.trim())}</td>`).join("");
+          return `<tr>${cells}</tr>`;
+        }).join("");
+        codeBlocks.push(`<div class="ai-table-wrap"><table class="ai-table"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table></div>`);
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      let safe = escapeHtml(withTables)
         .replace(/^&gt;\s?(.+)$/gm, "<div style=\"border-left:3px solid var(--accent-primary);padding:4px 12px;margin:6px 0;color:var(--text-secondary);font-style:italic;\">$1</div>")
         .replace(/^###\s+(.+)$/gm, "<div style=\"font-weight:600;font-size:16px;margin:10px 0 4px;\">$1</div>")
         .replace(/^##\s+(.+)$/gm, "<div style=\"font-weight:700;font-size:17.5px;margin:12px 0 4px;\">$1</div>")
         .replace(/^[•-]\s+(.+)$/gm, "<div style=\"padding-left:14px;margin:2px 0;\">• $1</div>")
+        .replace(/^(\d+\.)\s+(.+)$/gm, "<div style=\"padding-left:14px;margin:2px 0;\"><strong>$1</strong> $2</div>")
         .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, href) => {
           const safeHref = sanitizeUrl(href, false);
           return safeHref
@@ -1715,7 +1905,53 @@
 
       const sel = document.getElementById("lang-select");
       if (sel) sel.value = lang;
+
+      if (prefs.customProxyUrl) QUARTZ_CODE_CONFIG.proxyUrl = prefs.customProxyUrl;
+      if (prefs.customModel) QUARTZ_CODE_CONFIG.model = prefs.customModel;
+      const apiSub = document.getElementById("api-status-sub");
+      if (apiSub) apiSub.textContent = prefs.customProxyUrl ? "Custom >" : "Built-in >";
+
       updateBadgeText();
+    }
+
+    function openApiConfigModal() {
+      closeSettingsMenu();
+      const prefs = getPrefs();
+      document.getElementById("cfg-proxy-url").value = prefs.customProxyUrl || QUARTZ_CODE_CONFIG.proxyUrl || "";
+      document.getElementById("cfg-model-name").value = prefs.customModel || QUARTZ_CODE_CONFIG.model || "";
+      document.getElementById("cfg-custom-persona").value = prefs.customPersona || "";
+      document.getElementById("api-config-modal").classList.add("open");
+    }
+
+    function closeApiConfigModal() {
+      document.getElementById("api-config-modal").classList.remove("open");
+    }
+
+    function saveApiConfig() {
+      const prefs = getPrefs();
+      const urlVal = document.getElementById("cfg-proxy-url").value.trim();
+      const modelVal = document.getElementById("cfg-model-name").value.trim();
+      const personaVal = document.getElementById("cfg-custom-persona").value.trim();
+      prefs.customProxyUrl = urlVal;
+      prefs.customModel = modelVal;
+      prefs.customPersona = personaVal;
+      QUARTZ_CODE_CONFIG.proxyUrl = urlVal;
+      QUARTZ_CODE_CONFIG.model = modelVal;
+      savePrefs(prefs);
+      closeApiConfigModal();
+      showToast(urlVal ? "Custom AI endpoint connected" : "Using built-in Quartz engine");
+    }
+
+    function resetApiConfig() {
+      const prefs = getPrefs();
+      delete prefs.customProxyUrl;
+      delete prefs.customModel;
+      delete prefs.customPersona;
+      QUARTZ_CODE_CONFIG.proxyUrl = "";
+      QUARTZ_CODE_CONFIG.model = "";
+      savePrefs(prefs);
+      closeApiConfigModal();
+      showToast("Reset to built-in engine");
     }
 
     function changeLanguagePref(nextLang) {
@@ -2048,20 +2284,41 @@
       showToast("Chat exported");
     }
 
+    function togglePinChat(e, id) {
+      e.stopPropagation();
+      const target = chats.find((c) => c.id === id);
+      if (!target) return;
+      target.pinned = !target.pinned;
+      saveChats();
+      showToast(target.pinned ? "Chat pinned" : "Chat unpinned");
+    }
+
     function renderHistory() {
       const list = document.getElementById("history-list");
+      if (!list) return;
       list.innerHTML = "";
-      const savedChats = chats.filter((c) => Array.isArray(c.messages) && c.messages.length > 0);
+      const filterTerm = (document.getElementById("history-search-input")?.value || "").trim().toLowerCase();
+      const savedChats = chats
+        .filter((c) => Array.isArray(c.messages) && c.messages.length > 0)
+        .filter((c) => !filterTerm || c.title.toLowerCase().includes(filterTerm) || c.messages.some((m) => (m.text || "").toLowerCase().includes(filterTerm)))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
       if (savedChats.length === 0) {
         const empty = document.createElement("div");
         empty.style.cssText = "padding:6px 10px;font-size:12px;color:var(--text-muted);";
-        empty.textContent = "No saved chats yet";
+        empty.textContent = filterTerm ? "No matching chats" : "No saved chats yet";
         list.appendChild(empty);
         return;
       }
       savedChats.forEach((c) => {
         const row = document.createElement("div");
-        row.className = "history-row" + (c.id === activeChatId ? " active" : "");
+        row.className = "history-row" + (c.id === activeChatId ? " active" : "") + (c.pinned ? " pinned" : "");
+
+        const pin = document.createElement("button");
+        pin.className = "history-pin-btn";
+        pin.title = c.pinned ? "Unpin chat" : "Pin chat";
+        pin.textContent = "★";
+        pin.onclick = (e) => togglePinChat(e, c.id);
 
         const btn = document.createElement("button");
         btn.className = "history-item";
@@ -2074,6 +2331,7 @@
         del.textContent = "✕";
         del.onclick = (e) => deleteSingleChat(e, c.id);
 
+        row.appendChild(pin);
         row.appendChild(btn);
         row.appendChild(del);
         list.appendChild(row);
@@ -2869,6 +3127,7 @@
           ? "Provide thorough, well-structured, accurate explanations with key points or examples where helpful."
           : "Provide clear, accurate, balanced explanations.";
 
+      const customPersona = getPrefs().customPersona ? `User instruction: ${getPrefs().customPersona}.` : "";
       const detectedMood = detectHumanEmotion(activeTopic || "");
       const emotionRule = "Recognize human emotions (sadness, stress, anger, joy, confusion) naturally and respond with warm, grounded empathy before giving practical help.";
       return [
@@ -2878,6 +3137,7 @@
         depthRule,
         emotionRule,
         detectedMood.mood !== "neutral" ? `Current emotional context: ${detectedMood.mood}.` : "",
+        customPersona,
         "Prioritize factual accuracy: if a detail or law varies by jurisdiction or is uncertain, state that clearly rather than guessing."
       ].filter(Boolean).join(" ");
     }
@@ -3599,7 +3859,16 @@
             const metaBar = (srcChip || speakChip || copyChip || canvasChip || regenChip)
               ? `<div class="ai-meta-bar">${srcChip}${speakChip}${copyChip}${canvasChip}${regenChip}</div>`
               : "";
-            msgsHtml += `<div class="msg-row"><div class="ai-body"><div class="ai-formatted-text">${formatRichTextHtml(m.text || "")}</div>${safeAiImg ? `<img src="${safeAiImg}" alt="Generated" />` : ""}${metaBar}</div></div>`;
+            let followupHtml = "";
+            if (isLastAi && m.text && !isThinking && !isStreaming && current.activeTopic) {
+              const t = current.activeTopic;
+              const isRom = isRomanUrduQuery(m.text);
+              const suggestions = isRom
+                ? [`${t} ki misal do`, `${t} ke faide batao`, `Asaan lafzon mein samjhao`]
+                : [`Give examples of ${t}`, `Key benefits of ${t}`, `Explain ${t} simply`];
+              followupHtml = `<div class="followup-chips-row">${suggestions.map((s) => `<button class="followup-chip" onclick="sendQuickFollowup('${escapeHtml(s).replace(/'/g, "\'")}')">${escapeHtml(s)}</button>`).join("")}</div>`;
+            }
+            msgsHtml += `<div class="msg-row"><div class="ai-body"><div class="ai-formatted-text">${formatRichTextHtml(m.text || "")}</div>${safeAiImg ? `<img src="${safeAiImg}" alt="Generated" />` : ""}${metaBar}${followupHtml}</div></div>`;
           }
         });
         if (isThinking) {
@@ -3618,6 +3887,14 @@
       }
 
       chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendQuickFollowup(promptText) {
+      const inp = document.getElementById("prompt-input");
+      if (inp) {
+        inp.value = promptText;
+        handleSend();
+      }
     }
 
     function useStarter(mode, text) {
